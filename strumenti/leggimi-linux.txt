@@ -1,4 +1,4 @@
-CONTRORA 2.0.0
+CONTRORA 2.0.1
 
 Estrai la cartella e avvia ./Controra.x86_64
 (se serve: chmod +x Controra.x86_64).

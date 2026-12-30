@@ -6,7 +6,7 @@ Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Fatto con Go
 - `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, terra, salento).
 - Il motore non è nel repo: `strumenti/prepara-motore.sh` lo scarica in `strumenti/motore` (Linux, 1,4 GB con i modelli di esportazione).
 
-Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
+Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). `partita.json.bak` è il salvataggio prima, usato se quello buono si rovina; `partita-precedente.json` è la partita sostituita da una nuova. Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
 
 ## Com'è fatto
 - `dati/gioco.json`: numeri, mosse, nemici, oggetti, pagine, scene. `dati/griglia_*.bin`: dove si cammina e a che altezza.
@@ -43,6 +43,7 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `nemici <tipo,tipo>` | ogni mossa dei nemici indicati |
 | `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno) |
 | `storia` | passaggi, scene, dialoghi, salvataggio, finale |
+| `salvataggi` | premi dei boss, partita rovinata o messa da parte, opzioni |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |

@@ -50,6 +50,10 @@ func apri(id:String):
 			if k.chiave==tieni and not k.spenta: f=k; break
 	if sc and sv: sc.follow_focus=false; sc.set_deferred("scroll_vertical",sv)
 	if f: f.grab_focus.call_deferred()
+	if sc and not sv: _in_cima(sc)
+func _in_cima(q:ScrollContainer): # appena aperto si parte dall'alto: il fuoco, preso prima che le righe siano al loro posto, farebbe scorrere
+	for i in 2: await get_tree().process_frame
+	if is_instance_valid(q) and q==sc and primo and primo.has_focus(): q.scroll_vertical=0
 func chiudi(): pulisci(); scr=""
 func base()->String: return {titolo="titolo",fuoco="fuoco",pausa="pausa",fine="fine"}.get(g.modo,"")
 func torna():
@@ -76,8 +80,9 @@ func lame(p:Node,f:Callable,ok:=true):
 	for k in A: carta(q,A[k].n,A[k].d,"",f.bind(k),{sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
 func _lama():
 	var v:=pannello("Scegli la lama",false); testo(v,"Potrai cambiarla dallo zaino o a ogni focara."); var s=Salva.partita()
-	if s and s.time>5: testo(v,"La nuova partita prende il posto di quella salvata.",22,Color(1,.65,.5))
-	lame(v,func(k): g.comincia(k)); tasto(riga(v),"Indietro",torna,"rosso")
+	if s and s.time>5: testo(v,"La nuova partita prende il posto di quella salvata"+(", che resta da parte: la riprendi da questa schermata." if s.time>60 else "."),22,Color(1,.65,.5))
+	lame(v,func(k): g.comincia(k)); var h:=riga(v); tasto(h,"Indietro",torna,"rosso"); var b=Salva.partita(Salva.PRIMA)
+	if b: tasto(h,"Riprendi la partita da parte (livello %d, %d min)"%[b.lv.v+b.lv.r+b.lv.f+b.lv.t+1,int(b.time/60)],func(): Salva.scambia(); g.continua(Salva.partita()); chiudi())
 func _fuoco():
 	var S=g.S; var c:int=g.costo(g.livelli()); var v:=pannello("Focara"); testo(v,"%s. Livello %d."%[g.F(S.fire).n,g.livelli()+1]); capo(v,"Offri lacrime al fuoco"); var n:=0; var sp:=0
 	while sp+g.costo(g.livelli()+n)<=S.tears: sp+=g.costo(g.livelli()+n); n+=1
@@ -139,13 +144,15 @@ func _cambia(a:String,d:String):
 func scegli(p:Node,nome:String,voci:Array,ora,f:Callable):
 	var h:=HBoxContainer.new(); h.add_theme_constant_override("separation",8); h.custom_minimum_size.y=54; p.add_child(h); var l:=testo(h,nome,22); l.size_flags_vertical=4; l.custom_minimum_size.x=340; l.size_flags_horizontal=0
 	for v in voci: var k:=carta(h,v[1],"","",func(): f.call(v[0]); Salva.tieni_opzioni(); apri("opzioni"),{sel=v[0]==ora,s=21,k=nome+v[1]}); k.size_flags_vertical=4
-func cursore(p:Node,nome:String,k:String,a:float,b:float,s:float,f:Callable):
+func cursore(p:Node,nome:String,k:String,a:float,b:float,s:float,f:Callable,gradi:=false):
 	var h:=HBoxContainer.new(); h.add_theme_constant_override("separation",8); h.custom_minimum_size.y=54; p.add_child(h); var l:=testo(h,nome,22); l.size_flags_vertical=4; l.custom_minimum_size.x=340; l.size_flags_horizontal=0; var c:=HSlider.new(); c.min_value=a; c.max_value=b; c.step=s; c.value=Salva.O[k]; c.size_flags_horizontal=3; c.size_flags_vertical=4; c.custom_minimum_size.y=36; h.add_child(c)
-	var fu:=StyleBoxFlat.new(); fu.bg_color=Color(0,0,0,0); fu.border_color=ORO; fu.set_border_width_all(2); fu.set_corner_radius_all(4); c.add_theme_stylebox_override("focus",fu); var n:=testo(h,"%d%%"%roundi(c.value*100),21,ORO,FB); n.custom_minimum_size.x=64; n.autowrap_mode=0; n.size_flags_horizontal=0; n.size_flags_vertical=4; n.horizontal_alignment=2
-	c.value_changed.connect(func(x): Salva.O[k]=x; n.text="%d%%"%roundi(x*100); f.call()); c.focus_exited.connect(Salva.tieni_opzioni); c.drag_ended.connect(func(_x): Salva.tieni_opzioni()); c.tree_exiting.connect(Salva.tieni_opzioni)
+	var fu:=StyleBoxFlat.new(); fu.bg_color=Color(0,0,0,0); fu.border_color=ORO; fu.set_border_width_all(2); fu.set_corner_radius_all(4); c.add_theme_stylebox_override("focus",fu)
+	var tx:=func(x): return "%d°"%roundi(x) if gradi else "%d%%"%roundi(x*100)
+	var n:=testo(h,tx.call(c.value),21,ORO,FB); n.custom_minimum_size.x=64; n.autowrap_mode=0; n.size_flags_horizontal=0; n.size_flags_vertical=4; n.horizontal_alignment=2
+	c.value_changed.connect(func(x): Salva.O[k]=x; n.text=tx.call(x); f.call()); c.focus_exited.connect(Salva.tieni_opzioni); c.drag_ended.connect(func(_x): Salva.tieni_opzioni()); c.tree_exiting.connect(Salva.tieni_opzioni)
 func _opzioni():
 	var v:=pannello("Opzioni"); var O=Salva.O; var sn:=[[true,"Sì"],[false,"No"]]
-	scegli(v,"Qualità grafica",[[0,"Bassa"],[1,"Media"],[2,"Alta"],[3,"Ultra"]],O.q,func(x): O.q=x; g.qualita()); cursore(v,"Risoluzione interna","scala",.5,1.5,.1,g.qualita); cursore(v,"Volume","vol",0,1,.05,g.volume); cursore(v,"Velocità visuale","sens",.4,2,.1,func(): pass)
+	scegli(v,"Qualità grafica",[[0,"Bassa"],[1,"Media"],[2,"Alta"],[3,"Ultra"]],O.q,func(x): O.q=x; g.qualita()); cursore(v,"Risoluzione interna","scala",.5,1.5,.1,g.qualita); cursore(v,"Volume generale","vol",0,1,.05,g.volume); cursore(v,"Volume della musica","mus",0,1,.05,g.volume); cursore(v,"Volume degli effetti","eff",0,1,.05,g.volume); scegli(v,"Scritte e menu",[[1.0,"Normali"],[1.2,"Grandi"],[1.4,"Molto grandi"]],O.testo,func(x): O.testo=x; g.grandezza()); cursore(v,"Campo visivo","campo",50,80,1,func(): pass,true); cursore(v,"Tremolio della visuale","trem",0,1,.1,func(): pass); cursore(v,"Velocità visuale","sens",.4,2,.1,func(): pass)
 	scegli(v,"Visuale verticale invertita",sn,O.invY,func(x): O.invY=x); scegli(v,"Vibrazione del controller",sn,O.vib,func(x): O.vib=x; g.vibra(.2,.6)); scegli(v,"Mostra i fotogrammi al secondo",sn,O.fps,func(x): O.fps=x); scegli(v,"Schermo intero",sn,O.pieno,func(x): O.pieno=x; g.schermo_pieno(x)); tasto(piede(),"Indietro",torna,"rosso")
 func _fine():
 	velo(0,.8)

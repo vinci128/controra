@@ -132,7 +132,8 @@ func nuova_pagina(p):
 	S().letti.append(p.id); g.sfx("pick"); g.hud.pagina("Nuova pagina: %s"%p.n); g.M.pagU=p.id; g.salva()
 func trova(id:String):
 	if g.ha(id): return
-	S().rel.append(id); g.sfx("pick"); g.hud.reliquia(scheda(id)); g.salva()
+	S().rel.append(id); mostra(id); g.salva()
+func mostra(id:String): g.sfx("pick"); g.hud.reliquia(scheda(id))
 func scheda(id:String)->Dictionary:
 	for r in D.rel:
 		if r.id==id: return r

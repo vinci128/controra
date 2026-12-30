@@ -1,6 +1,6 @@
 class_name Salva
 # Partita, opzioni e comandi. I file stanno nella cartella dati del gioco (CONTRORA_DATI per le prove)
-static var O:={q=2,scala=1.0,vol=.7,sens=1.0,invY=false,vib=true,fps=false,pieno=true,kb={},pad={}}
+static var O:={q=2,scala=1.0,vol=.7,mus=1.0,eff=1.0,testo=1.0,campo=62.0,trem=1.0,sens=1.0,invY=false,vib=true,fps=false,pieno=true,kb={},pad={}}
 static func cartella()->String:
 	var e:=OS.get_environment("CONTRORA_DATI"); return e if e else "user://"
 static func file(n:String)->String: return cartella().path_join(n)
@@ -11,12 +11,27 @@ static func scrivi(n:String,d):
 	# prima un file a parte, poi lo scambio: se la corrente salta resta intero quello vecchio
 	var f:=FileAccess.open(file(n+".tmp"),FileAccess.WRITE)
 	if f==null: return
-	f.store_string(JSON.stringify(d)); f.close(); DirAccess.rename_absolute(file(n+".tmp"),file(n))
+	f.store_string(JSON.stringify(d)); f.close()
+	if n=="partita.json" and buona(n): DirAccess.copy_absolute(file(n),file(n+".bak"))
+	DirAccess.rename_absolute(file(n+".tmp"),file(n))
 static func nuova()->Dictionary:
 	return {w="normanna",lv={v=0,r=0,f=0,t=0},tears=0,fire=4,seen=range(13).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},uso=null,scene=[],tip={}}
-static func partita():
-	var s=leggi("partita.json")
-	return aggiusta(s) if s is Dictionary and s.has("lv") else null
+static func buona(n:String)->bool: var s=leggi(n); return s is Dictionary and s.has("lv")
+# se la partita e' rovinata si usa il salvataggio prima
+static func partita(n:="partita.json"):
+	for k in [n,n+".bak"]:
+		if buona(k): return aggiusta(leggi(k))
+	return null
+# la partita che sta per essere sostituita resta da parte; quelle di pochi secondi non scacciano la copia
+const PRIMA="partita-precedente.json"
+static func metti_da_parte():
+	var s=partita()
+	if s and s.time>60: scrivi(PRIMA,s)
+static func scambia():
+	var a=partita(); var b=partita(PRIMA)
+	if b==null: return
+	if a: scrivi(PRIMA,a)
+	scrivi("partita.json",b)
 # numeri interi dopo il JSON, campi nati dopo, partite portate dalla versione in Three.js
 static func aggiusta(s:Dictionary)->Dictionary:
 	var n:=nuova()
@@ -27,6 +42,8 @@ static func aggiusta(s:Dictionary)->Dictionary:
 	for k in s.npc: s.npc[k]=int(s.npc[k])
 	for k in s.bag: s.bag[k]=int(s.bag[k])
 	s.items=s.items.map(func(i): return int(i))
+	for b in Gioco.REL_BOSS: # fino alla 2.0.0 uscendo subito dopo un boss il premio andava perso
+		if s.boss.get(b,false) and not s.rel.has(Gioco.REL_BOSS[b]): s.rel.append(Gioco.REL_BOSS[b])
 	while s.seen.size()<13: s.seen.append(false)
 	return s
 static func opzioni():
