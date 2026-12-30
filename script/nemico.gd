@@ -195,6 +195,7 @@ func disegna(dt:float,gdt:float,f:float):
 	var c:float=(g.cam.global_position-position).length_squared()
 	if c>75*75 or st=="dead" and t>7: vis.visible=false; return
 	vis.visible=not sotto
-	if ai=="idle" and salta<=0: salta=0 if c<196 else 2 if c<900 else 5
+	var tocca:=salta<=0 # lontano e fermo: si anima un fotogramma ogni tanto (il primo sempre, o resterebbe con le braccia aperte)
 	super(dt,gdt,f)
+	if tocca: salta=0 if ai!="idle" or c<196 else 2 if c<900 else 5
 	if zampe: zampe.passo(gdt)
