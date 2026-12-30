@@ -1,0 +1,36 @@
+# Controra
+
+Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Godot 4.8, solo GDScript. Panoramica dei file e licenze: @README.md
+
+La versione Three.js (`../controra-threejs`) è archiviata: si consulta, non si modifica. Il suo README ha le fonti su luoghi e leggende e le licenze poetiche.
+
+## Comandi
+Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
+
+- Gioco: `./gioca.sh`. Editor: `./apri-editor.sh`.
+- Prova veloce, senza finestra: `CONTRORA_DATI=<cartella temporanea> CONTRORA_PROVA=1 strumenti/motore/godot --headless --path . --quit-after 300`. Contano gli errori di script. Gli avvisi all'uscita su ObjectDB e risorse ancora in uso ci sono già.
+- Dopo aver aggiunto risorse o `class_name`: `strumenti/motore/godot --headless --path . --import`.
+- Pacchetti Windows e Linux: `strumenti/esporta.sh`, risultato in `dist/`.
+
+Non ci sono test automatici nel repo.
+
+## Attenzione
+- **Partita dell'utente**: sta in `~/.local/share/godot/app_userdata/Controra`. Nelle prove impostare sempre `CONTRORA_DATI` su un'altra cartella esistente. Non toccare nemmeno `~/.config/Controra`, la partita della versione Three.js.
+- **Salvataggi compatibili**: un campo nuovo va in `Salva.nuova()`, così `Salva.aggiusta()` lo aggiunge alle partite vecchie. JSON restituisce float: gli interi vanno riconvertiti in `aggiusta()`. `items` e `seen` si riferiscono alle voci di `dati/gioco.json` per indice: aggiungere in fondo, non riordinare.
+- **`strumenti/costruisci_mondo.gd` e `costruisci_spiaggia.gd` riscrivono le scene**, comprese le modifiche fatte a mano nell'editor. Lanciarli solo se richiesto. Richiedono la scheda video, quindi niente `--headless`.
+- **Il terreno percorribile non viene dalle mesh**: sta in `dati/griglia_*.bin` (distanza dal bordo, cancello, quota). Spostare la geometria in una scena non cambia dove si cammina.
+- **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`.
+
+## Codice
+- Nomi, commenti, testi e messaggi di commit in italiano.
+- Stile compatto: tabulazioni, più istruzioni per riga con `;`, tipi dedotti con `:=`, commenti brevi. Seguirlo, senza riformattare il codice esistente.
+- Numeri, mosse, nemici, oggetti e testi vanno in `dati/gioco.json`, non negli script.
+- La logica gira a 120 passi al secondo, il disegno alla frequenza dello schermo.
+- `Gioco` (`script/gioco.gd`) tiene lo stato: `P` giocatore, `E` nemici, `S` partita, `Z` scena della zona, `T` terreno, `modo` schermata. Gli altri oggetti lo raggiungono con `g`.
+
+## Contenuti
+- Low poly curato. Luoghi riconoscibili: Peschici soprattutto, dove gli errori si notano subito. Basarsi su foto e fonti e dichiarare le parti inventate.
+- Lore dalle leggende pugliesi, musica dal repertorio popolare.
+
+## Pubblicazione
+L'utente gioca una versione prima di decidere. Niente push né release senza un suo sì esplicito.
