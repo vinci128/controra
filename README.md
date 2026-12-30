@@ -1,6 +1,6 @@
 # Controra
 
-Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Versione in Godot 4.8 dell'originale in Three.js.
+Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Fatto con Godot 4.8. La prima versione, in Three.js, è archiviata in [controra-threejs](https://github.com/vinci128/controra-threejs), con le app fino alla 1.1.2.
 
 - `./gioca.sh` avvia il gioco.
 - `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, terra, salento).
@@ -16,6 +16,7 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `strumenti/costruisci_mondo.gd` rigenera le zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
 
 ## Licenze
+- Controra: GPL-3.0 (`LICENSE`).
 - Animazioni: Universal Animation Library 1 e 2 di Quaternius, CC0 (`modelli/LICENZA-Quaternius.txt`).
 - Caratteri: Alegreya Sans e Grenze Gotisch, OFL (`font/`).
 - Suoni e musiche: resi dalla versione Three.js di Controra.
