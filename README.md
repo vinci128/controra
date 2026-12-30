@@ -1,20 +1,21 @@
-# Controra, prova in Godot
+# Controra
 
-Una sola zona di Controra rifatta in Godot 4.8 per confrontarla con la versione Three.js: la spiaggia del Pizzomunno, con tre marinai di pietra e il boss.
+Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Versione in Godot 4.8 dell'originale in Three.js.
 
-- `./gioca.sh` avvia la prova.
-- `./apri-editor.sh` apre il progetto nell'editor. Il livello è `scene/spiaggia.tscn`: si spostano oggetti, luci e punti di partenza (`Partenza`, `Boss`, `Marinaio1`...) e si salva.
-- `strumenti/costruisci_spiaggia.gd` rigenera il livello da zero e **sovrascrive** le modifiche fatte a mano.
+- `./gioca.sh` avvia il gioco.
+- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, terra, salento).
+- Il motore non è nel repo: va messo in `strumenti/motore/godot` (Godot 4.8 stable).
 
-Il motore non è nel repo: va messo in `strumenti/motore/godot` (Godot 4.8 stable).
+Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
 
 ## Com'è fatto
-- `script/mosse.gd`: numeri e mosse, gli stessi della versione attuale; ogni figura punta a una clip e ne deforma il tempo.
-- `script/animatore.gd`, `pose.gd`: mescolano passo, guardia e azione. `corpo.gd`: corpi low poly con pelle. `mantello.gd`: stoffa.
-- `script/giocatore.gd`, `nemico.gd`, `gioco.gd`, `hud.gd`: regole a 120 passi al secondo, telecamera, comandi, interfaccia.
-- `shader/`: cielo col sole nero, mare, terra, fuoco, nebbia.
+- `dati/gioco.json`: numeri, mosse, nemici, oggetti, pagine, scene. `dati/griglia_*.bin`: dove si cammina e a che altezza.
+- `script/gioco.gd`: ciclo a 120 passi al secondo, zone, boss, telecamera, comandi, musica. `menu.gd`, `hud.gd`, `carta.gd`: interfaccia. `salva.gd`: partita, opzioni, tasti.
+- `script/giocatore.gd`, `nemico.gd`, `attore.gd`, `tiri.gd`, `zampe.gd`: combattimento. `mosse.gd`, `animatore.gd`, `pose.gd`, `corpo.gd`, `mantello.gd`: animazioni e corpi.
+- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi.
+- `strumenti/costruisci_mondo.gd` rigenera le zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
 
 ## Licenze
 - Animazioni: Universal Animation Library 1 e 2 di Quaternius, CC0 (`modelli/LICENZA-Quaternius.txt`).
 - Caratteri: Alegreya Sans e Grenze Gotisch, OFL (`font/`).
-- Suoni e musiche: resi dalla versione attuale di Controra.
+- Suoni e musiche: resi dalla versione Three.js di Controra.

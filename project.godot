@@ -1,9 +1,9 @@
-; Controra, prova in Godot
+; Controra
 config_version=5
 
 [application]
 
-config/name="Controra (prova Godot)"
+config/name="Controra"
 run/main_scene="res://scene/gioco.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0.03, 0.015, 0.04, 1)

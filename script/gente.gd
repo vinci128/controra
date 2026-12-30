@@ -1,0 +1,65 @@
+class_name Gente
+# Chi e' rimasto sveglio: quando c'e', cosa dice, cosa regala. C e' l'oggetto Cose
+static func passi(C,id:String)->int: return C.S().npc.get(id,0)
+static func avanza(C,id:String,n:int): C.S().npc[id]=maxi(passi(C,id),n)
+static func c_e(C,id:String)->bool:
+	match id:
+		"mena2": return passi(C,"mena")>0
+		"cristalda": return not C.S().boss.get("pizzomunno",false)
+		"cristalda2": return C.S().boss.get("pizzomunno",false)
+		"campanaro2": return passi(C,"campanaro")>1
+	return true
+# avanza la storia di una persona e consegna il suo regalo
+static func dono(C,id:String,n:int,k:="",q:=1,t:=""):
+	avanza(C,id,n)
+	if k=="oil": C.fiasca()
+	elif k=="tears": C.lacrime(q)
+	elif k: C.dai(k,q)
+	if t: C.g.msg(t)
+static func compra(C,k:String,p:int):
+	if C.S().tears<p: return
+	C.S().tears-=p
+	if k=="oil": avanza(C,"ampolla",1); C.fiasca()
+	else: C.dai(k)
+	C.g.sfx("pick"); C.g.salva(); C.g.M.dialogo({n="Donato, pescatore",r=["L'ultima buona. Non farla cadere." if k=="oil" else "Affare fatto."],s=baratto.bind(C),resta=1})
+static func baratto(C)->Array:
+	var L:=[]
+	for q in [["frisella",90],["pepe",120],["sale",120]]: L.append(["%s, %d lacrime"%[C.D.usi[q[0]].n,q[1]],func(): compra(C,q[0],q[1]),C.S().tears<q[1]])
+	if passi(C,"ampolla")==0: L.append(["Ampolla d'olio, 500 lacrime",func(): compra(C,"oil",500),C.S().tears<500])
+	return L
+static func anello(C,t:String): avanza(C,"cristalda",2); C.g.M.dialogo({n="Cristalda",r=[t],f=C.trova.bind("anello")})
+static func forse(C): avanza(C,"cristalda",1); C.g.M.dialogo({n="Cristalda",r=["Nemmeno il mare promette. Però torna."]})
+# r = battute, f = cosa succede alla fine, s = scelte, resta = ci si puo' fermare a barattare
+static func dice(C,id:String)->Dictionary:
+	var B=C.S().boss; var p:=passi(C,id); var D:=func(a,n,k="",q=1,t=""): return func(): dono(C,a,n,k,q,t)
+	match id:
+		"mena":
+			if p==0: return {r=["Uno sveglio! Io la controra non l'ho mai dormita. Dicevano che a quest'ora gira il diavolo. Io l'ho aspettato tante volte, e non è mai venuto.","Da quando il sole si è fermato, su al Recinto Baronale una ragazza di pietra chiama suo padre. Non è cattiva. È che nessuno è tornato a prenderla.","Tieni, figlio di mamma tua: due friselle. Bagnale, e ti rimetti in piedi."],f=D.call("mena",1,"frisella",2,"Due friselle.")}
+			if B.get("dama"): return {r=["Si è zittita. Stanotte, se fosse notte, dormirebbe pure lei.","La strada buona adesso passa sotto terra, fino a Kàlena, e poi per la costa a Vieste. A mio cugino Donato, se è ancora al porto, digli che gli devo una rete."]}
+			return {r=["Quando vedi il bagliore rosso non fare l'eroe: o pari giusto giusto, o ti togli di mezzo."]}
+		"mena2":
+			if p==0: return {r=["Mi hai seguita, o ti ho seguito io? Ho preso la via vecchia, quella delle greggi. Alla mia età si cammina piano ma non ci si ferma.","Volevo vedere il sole che nasce, prima che chiunque altro. Non nasce. Allora aspetto.","Prendi quest'olio. È dell'anno buono, prima che si seccasse tutto."],f=D.call("mena2",1,"oil",1,"Un'ampolla d'olio in più.")}
+			return {r=["Se arrivi fino a Leuca e senti cantare, non rispondere. Mia nonna diceva così, e mia nonna è morta vecchia."]}
+		"donato":
+			if p==0: return {r=["Fermo lì! ... Ah, ma tu sudi. I morti non sudano. Benvenuto a Vieste.","I marinai sono diventati di pietra uno dopo l'altro, da quando le sirene sono salite in paese. Cercano lei, Cristalda. Se l'erano portata a fondo con le catene, e lei le ha sciolte.","Lacrime d'ulivo ne hai? Io ho ancora qualcosa in barca. Facciamo a cambio."],f=D.call("donato",1),s=baratto.bind(C),resta=1}
+			return {r=["Ho visto la schiuma arrivare fino ai piedi dello scoglio e fermarsi lì. In quarant'anni di mare, mai vista." if B.get("pizzomunno") else "Lui sta in fondo alla spiaggia, sotto il castello. Aspetta. Aspetta da prima di mio nonno."],s=baratto.bind(C),resta=1}
+		"cristalda":
+			if p==0: return {r=["Non sono come loro. Guarda i polsi: il segno delle catene è mio.","Una notte ogni cento anni potevo risalire e trovarlo di nuovo uomo. Una notte sola. Ma il sole si è fermato, e la notte non viene.","Aspetta da così tanto che ha dimenticato il mio viso. Colpirà chiunque scenda sulla spiaggia, anche me."],s=func(): return [["Gli dirò che sei qui.",func(): anello(C,"Allora portagli questo. È l'anello che ho spezzato. Se resta qualcosa di lui, lo riconoscerà.")],["Non posso prometterti niente.",func(): forse(C)]]}
+			if p==1: return {r=["Hai cambiato idea?"],s=func(): return [["Gli dirò che sei qui.",func(): anello(C,"Allora portagli questo. È l'anello che ho spezzato.")],["No.",C.saluta]]}
+			return {r=["La spiaggia è sotto il castello. Fagli abbassare il remo, non spezzarlo."]}
+		"cristalda2":
+			if p==0: return {r=["Ha guardato l'anello, e poi me. Ha detto il mio nome. Uno solo, ma giusto.","Adesso è di nuovo pietra, e io resto qui, all'asciutto. Una sirena che impara ad aspettare: le mie sorelle riderebbero.","Quella che canta a Leuca la conosco. Anche lei amava qualcuno che non si è voltato. Prendi le mie lacrime: sono di mare, ma valgono."] if C.g.ha("anello") else ["Sono arrivata tardi. Era già pietra.","Ma dormiva, capisci? Per la prima volta dormiva. Prendi, e va' verso sud. Quella che canta a Leuca è come me, ma nessuno le ha mai risposto."],f=D.call("cristalda2",1,"tears",600 if C.g.ha("anello") else 250)}
+			return {r=["Quando suoneranno le due verrà anche la sera. E poi, un giorno, la notte dei cento anni."]}
+		"campanaro":
+			if p<2 and C.g.ha("corda"): return {r=["Fammi vedere. ... È la mia. L'ho tirata per trent'anni, la conosco dai nodi.","Tagliata di netto, e sa di sale. Allora è vero: il batacchio l'ha preso il mare. L'ha preso lei, a Leuca, per farlo suonare quando vuole.","Senza batacchio una campana è un secchio. Portamelo laggiù, e io la suono. Intanto prendi la mia fiasca."],f=D.call("campanaro",2,"oil",1,"Un'ampolla d'olio in più.")}
+			if p==0: return {r=["Non guardarmi così. Lo so che è colpa mia.","Ero salito per suonare le due. Ho tirato la corda e mi è rimasta in mano, leggera leggera. Il resto era sparito, col batacchio.","L'ho buttata via qui tra gli ulivi, per la vergogna. Se la ritrovi, almeno capiamo chi l'ha tagliata."],f=D.call("campanaro",1)}
+			return {r=["La corda dev'essere tra gli ulivi, da qualche parte. Cerca la luce azzurra." if p<2 else "Ci vediamo dove finisce la terra. Io cammino piano, tu fatti largo."]}
+		"campanaro2":
+			if p: return {r=["Ho già le mani sulla corda. Vai."]}
+			return {r=["Sono arrivato. La campana del santuario è lì, muta come le altre.","La senti? Canta piano, adesso. Quando pianta il batacchio a terra, il suono ti corre incontro: buttatici attraverso. E se scompare, non restare fermo: guarda dove hai i piedi.","Riprendiglielo. Alle due ci penso io."],f=D.call("campanaro2",1,"sale",2,"Due manciate di sale grosso.")}
+		"rocco":
+			if p<2 and B.get("tarantata"): return {r=["Ha smesso. L'ho sentita smettere da qui. Era mia sorella.","Non dire niente. Suonavo io per lei, e mi sono fermato perché avevo le mani spaccate. Tu invece l'hai accompagnata fino alla fine."],f=D.call("rocco",2,"tears",400)}
+			if p<2 and C.g.ha("tamburello"): return {r=["Il mio tamburello. La pelle è andata, ma i sonagli tengono.","Era mia sorella, quella che balla là in fondo. Ho suonato tre giorni e tre notti, poi mi si sono spaccate le mani. È colpa mia se non ha trovato la fine.","Senti il ritmo: tre colpi corti, poi uno che si fa aspettare. È l'ultimo che fa male. Ti do il peperoncino che tenevo per restare sveglio."],f=D.call("rocco",2,"pepe",3,"Tre peperoncini.")}
+			if p==0: return {r=["Hai visto un tamburello, qui in giro? L'ho lasciato cadere e non trovo il coraggio di cercarlo."],f=D.call("rocco",1)}
+			return {r=["Il tamburello. Era vicino all'inizio della scogliera." if p<2 else "Quando avrai finito, vieni a Torrepaduli per San Rocco. Se torna agosto, si suona."]}
+	return {r=["..."]}

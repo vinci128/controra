@@ -1,9 +1,23 @@
 class_name Nemico extends Attore
-var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var lit:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
-func nasci(gioco,tp:String,p:Vector3,y:float):
-	d=Mosse.T[tp]; crea(gioco,tp,d.scale); boss=d.has("boss"); hp=d.hp; mx=hp; casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
-func allerta(): 
-	if ai=="idle": ai="chase"; cd=maxf(cd,.5); an.fermo=&"Sword_Idle"; an.stacca(.3)
+var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
+var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
+# Il viaggio si fa piu' duro e piu' generoso verso sud
+static func grado(z:float)->int: return 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
+func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
+	d=Mosse.T[tp]; id=i; capo=cp; crea(gioco,tp,d.scale*(1.16 if cp else 1.0),tp); boss=d.has("boss"); G=0 if boss else grado(p.z); var ng:float=g.S.ng if g.S else 0
+	if tp!="pietra" and tp!="pizzomunno" and tp!="cavaliere" and boss==false: mat.set_shader_parameter("tinta",Color.WHITE)
+	d=d.duplicate()
+	if capo: d.stag=d.stag*1.4; d.heavy=1; mat.set_shader_parameter("tinta",Vector3(1.25,.66,.56))
+	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return not A.has("g") or G>=A.g or capo or ng>0)
+	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
+	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
+func sveglia(): ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
+func allerta():
+	if ai!="idle": return
+	sveglia()
+	if not boss:
+		for o in g.E:
+			if o!=self and o.ai=="idle" and not o.boss and o.st!="dead" and dist(o)<6: o.sveglia()
 func libero(f:=.2): set_st("move"); an.az=null; an.stacca(f)
 func ferisci(dm:float,s:float,big:bool,hv:bool):
 	if st=="dead": return
@@ -12,36 +26,45 @@ func ferisci(dm:float,s:float,big:bool,hv:bool):
 		if hv: barcolla(); cd=1.1; s*=1.6; g.sfx("stag")
 		else: dm*=.15; s*=.4; g.sfx("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para","Sta parando: spezza la guardia con un Forte, o passagli alle spalle.")
 	hp-=dm; num=(num if show>0 else 0.0)+dm; show=3; bagliore(Color(1,.8,.6),.5); allerta()
-	var m:=mid(1.15).lerp(P.mid(1.15),.25); g.lampi.getta(m,8 if not hv else 14,Color(3,1.9,.9),5 if not hv else 7,.3,8,.028); g.schegge.getta(m,7 if not hv else 16,Color(.72,.66,.54),4.2 if not hv else 6,.8,14,.06)
+	var m:=mid(1.15).lerp(P.mid(1.15),.25); var sch:Color=Color(.72,.66,.54) if Corpo.B[tipo].has("pietra") else Color(.5,.36,.22) if tipo in ["contadino","galeotto"] else Color(.3,.02,.02) if tipo in ["schermidore","tarantata"] else Color(.25,.45,.5) if tipo in ["sirena","leucasia","pescatore"] else Color(.5,.45,.4)
+	g.lampi.getta(m,8 if not hv else 14,Color(3,1.9,.9),5 if not hv else 7,.3,8,.028); g.schegge.getta(m,7 if not hv else 16,sch,4.2 if not hv else 6,.8,14,.06)
 	an.scossa=.22 if not hv else .4; an.scdir=randf_range(-1,1)
-	if P.reg>0: var q:=minf(P.reg,dm*.38); P.hp+=q; P.reg-=q
-	if not (P.a and P.a.has("art")): P.fab=minf(300,P.fab+dm*.62)
+	if P.reg>0: var q:=minf(P.reg,dm*g.recupero()); P.hp+=q; P.reg-=q
+	if not (P.a and P.a.has("art")): P.fab=minf(300,P.fab+dm*.62*(1.15 if g.ha("nastro") else 1.0))
 	if P.oil<1:
 		P.oilc+=dm*.5
 		if P.oilc>=100: P.oilc=0; P.oil=1; g.sfx("heal"); g.msg("Un'ampolla si è riempita d'olio.")
 	if hp<=0: muori(); return
-	if st=="groggy": return
+	if st=="groggy" or st=="phase": return
 	if rdy>0 and big: ginocchio(); return
 	stordisci(s)
-	if st!="guard" and not boss and not (st=="atk" and t>a.hits[0].t-.3): barcolla(); cd=maxf(cd,.35); spingi(sin(P.verso(self))*.35,cos(P.verso(self))*.35)
+	if st!="guard" and not boss and (not d.has("heavy") or hv) and not (st=="atk" and (t>a.hits[0].t-.3 or a.has("fury"))): barcolla(); cd=maxf(cd,.35); spingi(sin(P.verso(self))*.35,cos(P.verso(self))*.35)
 func barcolla(): set_st("hit"); var c:StringName=[&"Hit_Chest",&"Hit_Head"][randi()%2]; an.azione([[0.0,c,.02,true],[.5,c,minf(.45,Pose.clip[c].l)]],.04)
 func stordisci(v:float):
 	if st=="groggy" or rdy>0: return
 	sg+=v; sgt=4
 	if sg>=d.stag: sg=d.stag; rdy=9; g.sfx("charge"); g.consiglio("pronto","La barra lampeggia: colpiscilo con un Forte caricato (tieni premuto) o un'Arte.")
 func ginocchio():
-	set_st("groggy"); sg=0; rdy=0; show=4; an.azione([[0.0,&"Hit_Knockback",.05,true],[.35,&"Hit_Knockback",.35],[.9,&"LayToIdle",.95],[4.2,&"LayToIdle",1.02],[4.6,&"LayToIdle",1.5]],.05); g.sfx("stag"); g.fermo(.14); g.scuoti(.5); g.schegge.getta(mid(1.3),30,Color(.8,.74,.62),7,1.1,12,.08); g.consiglio("gin","È in ginocchio: avvicinati e premi Colpo per il colpo fatale.")
+	set_st("groggy"); sg=0; rdy=0; show=4; an.azione([[0.0,&"Hit_Knockback",.05,true],[.35,&"Hit_Knockback",.35],[.9,&"LayToIdle",.95],[4.2,&"LayToIdle",1.02],[4.6,&"LayToIdle",1.5]],.05); g.sfx("stag"); g.fermo(.14); g.scuoti(.5); g.lampi.getta(mid(1.3),20,Color(3,2.6,1.6),7,.6,9,.03); g.consiglio("gin","È in ginocchio: avvicinati e premi Colpo per il colpo fatale.")
+func emergi():
+	if sotto: sotto=false; vis.visible=true
 func muori():
-	hp=0; set_st("dead"); exec=false; collision_layer=0; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.schegge.getta(mid(),24,Color(.8,.74,.62),4,1.2,10,.07); g.caduto(self)
+	emergi()
+	if tipo=="tarantata" and not ph2: # si rialza, e le zampe escono
+		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano=0; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
+		g.poi(1.6,func(): if st!="dead" and g.boss==self: zampe=Zampe.new(); add_child(zampe); zampe.prepara(self); g.tarantata2(self)); return
+	hp=0; set_st("dead"); exec=false; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.lampi.getta(mid(),24,Color(1.2,1.0,.7),3,1.2,-1.5,.03); g.caduto(self)
 func scegli(dd:float,al:float):
 	var P=g.P; var f:=absf(ang(yaw,al)); var gg:float=g.now-g.I.gT if g.I.guard else 0.0; var c:=[]
 	for A in d.atk:
-		if dd>=A.min and dd<=A.max and (not A.has("p2") or lit) and (f>1.5 if A.has("dietro") else f<.7): c.append(A)
+		if dd>=A.min and dd<=A.max and (not A.has("p2") or lit) and (not A.has("p3") or f3) and (f>1.5 if A.has("dietro") else f<.7): c.append(A)
 	if c.is_empty(): return null
-	if c.size()==1 and mem and c[0]==mem[0] and randf()<.7: cd=.3; return null
+	if c.size()==1 and mem and is_same(c[0],mem[0]) and randf()<.7: cd=.3; return null
+	if gal:
+		for A in c: if A.hits[0].has("cav"): return A
 	var w:=[]; var tot:=0.0
 	for A in c:
-		var v:=1.0; var i:=-1
+		var v:float=A.get("peso",1.0); var i:=-1
 		for k in mem.size():
 			if is_same(mem[k],A): i=k; break
 		if i==0: v*=.03
@@ -49,7 +72,8 @@ func scegli(dd:float,al:float):
 		if A.has("rompi"): v*=5.0 if gg>.9 else .55
 		if P.st=="heal" and dd>3 and A.max>4: v*=1.0 if A.has("fury") else 3.0
 		if A.has("dietro"): v*=5
-		if A.has("p2"): v*=1.3
+		if A.has("p3"): v*=1.7
+		elif A.has("p2"): v*=1.3
 		w.append(v); tot+=v
 	var r:=randf()*tot
 	for i in c.size():
@@ -57,20 +81,49 @@ func scegli(dd:float,al:float):
 		if r<=0: return c[i]
 	return c[0]
 func attacca(A,vel:=1.0):
-	mem.push_front(A); mem.resize(mini(mem.size(),4)); g.ult=g.now; atk(A,vel)
+	mem.push_front(A); mem.resize(mini(mem.size(),4)); g.ult=g.now; tf=null; atk(A,vel)
+	if A.hits[0].has("cav"): gal=false
 	if A.has("fury"): g.sfx("fury"); g.consiglio("furia","Bagliore rosso: solo la parata perfetta lo ferma. Oppure allontanati.")
+# cio' che succede durante la mossa: il canto che tira, il tuffo che sparisce e riemerge
+func durante(A,dd:float,al:float,dt:float):
+	var P=g.P
+	if A.has("tira") and t>A.tira[0] and t<A.tira[1]:
+		if dd>2 and P.st!="dodge" and P.st!="dead": P.spingi(-sin(al)*A.tira[2]*dt,-cos(al)*A.tira[2]*dt)
+		if randf()<dt*40: g.lampi.getta(P.mid(randf_range(.1,1.3)),1,Color(.6,2,2.6),2,.5,0,.03,.3,1.0)
+	if A.has("tuffo"):
+		var giu:bool=t>A.tuffo[0] and t<A.tuffo[1]
+		if giu:
+			if not sotto: sotto=true; vis.visible=false; g.lampi.getta(mid(.4),36,Color(.6,1.5,1.8),6,.8,9,.05,.8,.5); g.sfx("boom")
+			inv=.12
+			if tf==null and t>A.tuffo[1]-.8: tf=P.position; g.X.cerchio(self,P.position.x,P.position.z,.8/asp,d.dmg*1.2*dk,2.4)
+		elif sotto:
+			if tf and g.T.dentro(tf.x,tf.z): position=Vector3(tf.x,g.T.quota(tf.x,tf.z),tf.z); p0=position
+			emergi(); g.lampi.getta(position+Vector3.UP*.6,40,Color(.7,1.7,2),7,.9,9,.05,1.0,.5)
+func reagisci(dd:float,dt:float)->bool:
+	var P=g.P; var nuovo:bool=P.st=="atk" and (pt<0 or P.t<pt); pt=P.t if P.st=="atk" else -1.0
+	if d.has("scarta") and nuovo and dd<3.4 and randf()<d.scarta: atk(Mosse.BALZO,1.15); balzo=true; return true
+	if d.has("para") and (G>=d.get("paraG",0) or capo) and dd<4 and P.st!="hit" and randf()<dt*d.para*(3.0 if P.st=="atk" else 1.0): set_st("guard"); gd=randf_range(.9,1.7); return true
+	return false
 func regole(dt:float):
 	var P=g.P
 	if st=="dead":
-		t+=dt; mat.set_shader_parameter("svanisci",smoothstep(1.9 if not boss else 3.0,3.4 if not boss else 6.0,t)); sp=0; fisica(dt); return
-	var dd:=dist(P); show-=dt; inv=maxf(0,inv-dt); sgt-=dt
+		t+=dt; sp=0; p0=position
+		if t<7: mat.set_shader_parameter("svanisci",smoothstep(1.9 if not boss else 3.0,3.4 if not boss else 6.0,t))
+		return
+	var dd:=dist(P)
+	if dd>60 and ai=="idle": p0=position; return
+	show-=dt; inv=maxf(0,inv-dt); sgt-=dt
 	if sgt<0 and rdy<=0: sg=maxf(0,sg-dt*d.stag*.09)
-	if rdy>0: rdy-=dt; if rdy<=0: rdy=0; sg=d.stag*.55
-	var al:=verso(P); var vel:=1.1 if lit else 1.0; t+=dt*(asp if st=="atk" else 1.0); var v:=0.0; var ma:=al
-	if boss and not lit and hp<mx*.5 and st=="move" and ai=="chase": lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); g.fase2(self)
+	if rdy>0:
+		rdy-=dt
+		if rdy<=0: rdy=0; sg=d.stag*.55
+	var al:=verso(P); var vel:=(1.1 if ph2 else 1.0)*(1.16 if f3 else 1.1 if lit else 1.0); t+=dt*(asp if st=="atk" else 1.0); var v:=0.0; var ma:=al
+	if boss and st=="move" and g.boss==self:
+		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia"]; g.fase2(self)
+		elif tipo=="leucasia" and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); g.fase3(self)
 	if exec: pass
 	elif st=="phase":
-		if t>1.1: libero(.3); cd=.2
+		if t>(2.8 if tipo=="tarantata" else 1.1): libero(.3); cd=.2
 	elif st=="groggy":
 		if t>4.6: libero(.3)
 	elif st=="hit":
@@ -79,21 +132,19 @@ func regole(dt:float):
 		gd-=dt; yaw+=clampf(ang(yaw,al),-dt*3.2,dt*3.2); v=d.spd*.3; ma=al+side*PI/2
 		if gd<=0 or P.st=="dead": libero(.12); cd=.1
 	elif st=="atk":
-		an.ta=t; var A=a; var h=A.hits[hi] if hi<A.hits.size() else null
-		if A.has("tira") and t>A.tira[0] and t<A.tira[1]:
-			if dd>2 and P.st!="dodge" and P.st!="dead": P.spingi(-sin(al)*A.tira[2]*dt,-cos(al)*A.tira[2]*dt)
-			if randf()<dt*40: g.lampi.getta(P.mid(randf_range(.1,1.3)),1,Color(.6,2,2.6),2,.5,0,.03,.3,1.0)
+		an.ta=t; var A=a; var h=A.hits[hi] if hi<A.hits.size() else null; durante(A,dd,al,dt)
 		if h and t<h.t-.16: var k:=dt*(4.2 if hi else 5.5); yaw+=clampf(ang(yaw,al),-k,k)
 		avanza(dt,dd-(.9+scala*.55))
 		while hi<A.hits.size() and t>=A.hits[hi].t:
-			h=A.hits[hi]; hi+=1; var dm:float=d.dmg*h.get("m",1.0)
+			h=A.hits[hi]; hi+=1; var dm:float=d.dmg*h.get("m",1.0)*dk*(1.1 if ph2 else 1.0)
 			if h.has("finta"): continue
+			if h.has("cav"): g.X.cavalcata(self,dm); continue
 			if h.has("fx"):
-				g.effetto(self,h.fx,dm)
+				g.X.effetto(self,h.fx,dm)
 				if h.has("solo"): continue
-			if h.has("proj"): g.masso(self,dm,h.get("fan",1)); continue
-			g.sfx("swing",.6 if boss else .85); var r:float=d.reach*(1.3 if h.has("aoe") else 1.0)
-			if h.has("aoe"): g.onda(position,r,Color(1.6,.35,.15) if A.has("fury") else Color(1.2,.8,.5)); g.polvere(position,24,1.4)
+			if h.has("proj"): g.X.spara(self,h,dm); continue
+			g.sfx("swing",.6 if scala>1.25 else .85); var r:float=d.reach*(1.3 if h.has("aoe") else 1.0)
+			if h.has("aoe"): g.X.onda(position,r,Color(1.6,.35,.15) if A.has("fury") else Color(1.2,.8,.5)); g.polvere(position,24,1.4)
 			elif h.k in ["over","pianta"]: g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*r*.6,14 if boss else 7); g.scuoti(.25 if boss else .1)
 			if dd-.3<r and absf(ang(yaw,al))<h.get("arc",1.0):
 				var o:={fury=A.has("fury")}
@@ -101,22 +152,23 @@ func regole(dt:float):
 				P.subisci(self,dm,o)
 			if st!="atk": break
 		if st=="atk" and t>=A.dur:
-			libero(.25); cd=randf_range(d.cd[0],d.cd[1])/vel; side=1.0 if randf()<.5 else -1.0
-			if A.has("poi") and randf()<A.poi and dd<6 and P.st!="hit": cd=0
+			emergi(); libero(.25); cd=randf_range(d.cd[0],d.cd[1])/vel*(.8 if f3 else 1.0); side=1.0 if randf()<.5 else -1.0
+			if balzo: balzo=false; cd=randf_range(.05,.5)
+			elif A.has("poi") and randf()<A.poi and dd<6 and P.st!="hit": cd=0
 	else:
 		cd-=dt
 		if ai=="idle":
-			if not boss and P.st!="dead" and dd<(12.0 if absf(ang(yaw,al))<1.1 else 6.0 if P.sp>5 else 2.6): allerta()
+			if not boss and P.st!="dead" and dd<(12.0 if absf(ang(yaw,al))<1.1 else 6.0 if P.sp>5 else 2.6) and absf(P.position.y-position.y)<3.5 and (g.zona!="terra" or P.position.z<118 or position.z>118): allerta()
 		elif ai=="home":
 			var q:=Vector2(casa.x-position.x,casa.z-position.z)
-			if q.length()<.6: ai="idle"; yaw=yc; hp=mx; an.fermo=&"Idle"; an.stacca(.3)
+			if q.length()<.6 or sc>6: ai="idle"; yaw=yc; hp=mx; sc=0; metti(casa,yc); an.fermo=&"Idle"; an.stacca(.3)
 			else: ma=atan2(q.x,q.y); yaw+=ang(yaw,ma)*minf(1,dt*6); v=d.spd
 		elif P.st=="dead": cd=1
 		else:
-			if not boss and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()>24: ai="home"
+			if not boss and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()>32: ai="home"; sc=0
 			yaw+=clampf(ang(yaw,al),-dt*6,dt*6); var occ:=0
 			for o in g.E: if o!=self and o.st=="atk": occ+=1
-			if d.has("para") and dd<4 and P.st!="hit" and randf()<dt*d.para*(3.0 if P.st=="atk" else 1.0): set_st("guard"); gd=randf_range(.9,1.7)
+			if reagisci(dd,dt): pass
 			elif cd<=0 and P.st!="hit" and (boss or occ<2 and g.now-g.ult>.45):
 				var A=scegli(dd,al)
 				if A: attacca(A,vel)
@@ -128,12 +180,21 @@ func regole(dt:float):
 				else: v=d.spd*.38; ma=al+side*PI/2
 	if v>0:
 		spingi(sin(ma)*v*dt,cos(ma)*v*dt)
-		if is_on_wall(): sc+=dt; if sc>.7: side*=-1; sc=0
+		if bloccato: # si scosta di lato per aggirare l'ostacolo
+			sc+=dt; var s:=ma+side*1.5; spingi(sin(s)*v*dt,cos(s)*v*dt)
+			if sc>1 and ai!="home": side*=-1; sc=0
 	dirz=ang(yaw,ma)
 	for o in g.E:
 		if o!=self and o.st!="dead":
 			var q:=dist(o); var mn:float=.5*(o.scala+scala)
 			if q<mn and q>.01: spingi((position.x-o.position.x)/q*(mn-q)*.5,(position.z-o.position.z)/q*(mn-q)*.5)
 	var mn:=.4+.42*scala
-	if dd<mn and P.st!="dodge" and dd>.01: P.spingi((P.position.x-position.x)/dd*(mn-dd),(P.position.z-position.z)/dd*(mn-dd))
+	if dd<mn and P.st!="dodge" and dd>.01 and not sotto: P.spingi((P.position.x-position.x)/dd*(mn-dd),(P.position.z-position.z)/dd*(mn-dd))
 	sp+=(v-sp)*(1-exp(-dt*10)); fisica(dt)
+func disegna(dt:float,gdt:float,f:float):
+	var c:float=(g.cam.global_position-position).length_squared()
+	if c>75*75 or st=="dead" and t>7: vis.visible=false; return
+	vis.visible=not sotto
+	if ai=="idle" and salta<=0: salta=0 if c<196 else 2 if c<900 else 5
+	super(dt,gdt,f)
+	if zampe: zampe.passo(gdt)

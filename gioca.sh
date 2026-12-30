@@ -1,3 +1,3 @@
 #!/bin/sh
-# Avvia la prova di Controra in Godot
+# Avvia Controra
 cd "$(dirname "$0")" && exec strumenti/motore/godot --path . "$@"

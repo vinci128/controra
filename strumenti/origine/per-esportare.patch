@@ -1,0 +1,36 @@
+diff --git a/peschici.js b/peschici.js
+index 37264af..90d5fc7 100644
+--- a/peschici.js
++++ b/peschici.js
+@@ -195,4 +195,4 @@ const PES=(()=>{
+   [-7.6,-395.6,'Guarda nel pozzo','Il granaio scavato nella roccia. Dal fondo non sale odore di grano, ma di cavalli.'],
+   [2.6,-8.4,'Ascolta l\'acquasantiera','Viene da Kàlena. Accosti l\'orecchio: dentro si sente la risacca.']].map(([x,z,t,m])=>({x:z<-200?-x:x,z,t,m}));
+  gB.scale.x=-1;
+- return{leggi,arco,recinto,quota:(x,z)=>quota(-x,z),dentro:(x,z)=>dentro(-x,z),ostacolo:(x,y,z)=>ostacolo(-x,y,z),terra:(x,z)=>terra(-x,z),via:(x,z)=>via(-x,z),cunicolo:[-Math.sin(1.9)*12.2,-402+Math.cos(1.9)*12.2]}})();
++ return{luci,leggi,arco,recinto,quota:(x,z)=>quota(-x,z),dentro:(x,z)=>dentro(-x,z),ostacolo:(x,y,z)=>ostacolo(-x,y,z),terra:(x,z)=>terra(-x,z),via:(x,z)=>via(-x,z),cunicolo:[-Math.sin(1.9)*12.2,-402+Math.cos(1.9)*12.2]}})();
+diff --git a/salento.js b/salento.js
+index 51d99c9..079c5e5 100644
+--- a/salento.js
++++ b/salento.js
+@@ -76,4 +76,4 @@ const SAL=(()=>{
+  {const m=new THREE.Mesh(new THREE.PlaneGeometry(6.4,5),fogs[0].material.clone());m.material.uniforms.t=skyU.t;m.position.set(0,AY+1.7,1194.4);gD.add(m);fogs.push(m)}
+  // la strada che parte dalla scogliera, dove cade la Tarantata
+  {const g=new Geo();PES.arco(g,0,0,267.2,PI);scene.add(g.mesh(SM))}
+- return{quota,dentro,ostacolo,via,nave,faro,arena:[0,1213,AY]}})();
++ return{fiamme,quota,dentro,ostacolo,via,nave,faro,arena:[0,1213,AY]}})();
+diff --git a/segrete.js b/segrete.js
+index 33ba707..f8a202a 100644
+--- a/segrete.js
++++ b/segrete.js
+@@ -49,9 +49,9 @@ const SEG=(()=>{
+  // focara delle cannoniere
+  {const f={x:2.7,z:-1176.6,y:-2.6,yaw:0,n:'Segrete del castello'};focare.push(f);luci.push([f.x,f.y+1,f.z,new THREE.Color(0xff8a3c),5]);const g=K(f.x,f.z);for(let i=0;i<16;i++){const a=i*.79,r=.5-(i>>3)*.16;g.add(cyl(.06,.09,1.1,5),0x4a332a,[f.x+Math.cos(a)*r,f.y+.38+(i>>3)*.3,f.z+Math.sin(a)*r],[Math.sin(a)*.55,0,Math.cos(a)*.55])}for(let i=0;i<9;i++){const a=i*.7;g.add(ico(.24),ROCK,[f.x+Math.cos(a)*.95,f.y+.1,f.z+Math.sin(a)*.95])}cc(f.x,f.z,.75);f.fl=[];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.4-i*.1,1.5-i*.3,6),new THREE.MeshBasicMaterial({color:[0xd1431f,0xf08a33,0xffe0a0][i],transparent:true,opacity:.85,fog:false}));m.position.set(f.x,f.y+1-i*.08,f.z);gC.add(m);f.fl.push(m)}}
+  // luce dipinta: ogni vertice prende colore dalle torce vicine
+- for(const k in celle){const g=celle[k],p=g.p,c=g.c;for(let i=0;i<p.length;i+=3){let r=.5,v=.5,b=.56;for(const[x,y,z,h,R]of luci){const d=Math.hypot(p[i]-x,p[i+1]-y,p[i+2]-z)/R;if(d<1){const f=(1-d)**2*1.9;r+=h.r*f;v+=(h.g*.75+.2)*f;b+=(h.b*.8+.12)*f}}c[i]*=Math.min(r,1.4);c[i+1]*=Math.min(v,1.4);c[i+2]*=Math.min(b,1.4)}const m=g.mesh(mat);m.castShadow=false;gC.add(m)}
++ for(const k in celle){const g=celle[k],p=g.p,c=g.c;for(let i=0;i<p.length;i+=3){let r=.5,v=.5,b=.56;for(const[x,y,z,h,R]of luci){const d=Math.hypot(p[i]-x,p[i+1]-y,p[i+2]-z)/R;if(d<1){const f=(1-d)**2*1.9;r+=h.r*f;v+=(h.g*.75+.2)*f;b+=(h.b*.8+.12)*f}}}const m=g.mesh(mat);m.castShadow=false;gC.add(m)}
+  {const p=[];for(const l of luci)p.push(l[0],l[1]+.1,l[2]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));gC.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.7,map:lumM[0].map,color:0xa8602a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})))}
+  const leggi=[[2.4,-1200.6,'Leggi sul muro','Granaio, cannoniere, prigione: la rocca teneva tutto qui sotto. Più giù, solo i monaci sapevano la strada.'],[21,-1163.4,'Guarda in alto','Il pozzo del cortile, visto dal fondo. Da qui passava il grano.'],
+   [2.6,-1102,'Leggi l\'incisione','«Quando trema la terra, lascia la strada ai cavalli e cerca il muro.»'],[0,-1023.3,'Guarda la tomba','Qui il Barbarossa lasciò la figlia prediletta. Sul cuscino resta un\'impronta d\'oro: il vitello se l\'è portato lei.'],[5.4,-1014.4,'Ascolta l\'acquasantiera','La risacca è vicinissima. Il mare è appena dietro la pietra.']].map(([x,z,t,m])=>({x,z,t,m}));
+- return{quota,dentro,ostacolo,via,leggi,Y,su:[0,-1201.6],giu:[0,-1011.6],gal:[-1101.5,-1031]}})();
++ return{luci,quota,dentro,ostacolo,via,leggi,Y,su:[0,-1201.6],giu:[0,-1011.6],gal:[-1101.5,-1031]}})();
+ focare.push(focSagrato,PES.recinto);

@@ -1,147 +1,196 @@
 class_name Gioco extends Node3D
-# Regole a 120 passi al secondo, disegno alla frequenza dello schermo
-var P:Giocatore; var E:=[]; var boss=null; var mira=null; var now:=0.0; var ult:=-9.0
+# Regole a 120 passi al secondo, disegno alla frequenza dello schermo. Una zona alla volta nell'albero.
+# modo: titolo, gioco, pausa, fuoco, dialogo, scena, fine
+var P:Giocatore; var E:=[]; var boss=null; var mira=null; var now:=0.0; var ult:=-9.0; var S=null; var modo:="titolo"
 var I:={x=0.0,y=0.0,run=false,guard=false,heavy=false,buf="",bt=0.0,gT=-9.0,lastG=-9.0}
-var cy:=0.0; var cp:=.24; var cf:=Vector3.ZERO; var cd:=5.0; var cam:Camera3D; var scossa:=0.0; var stop:=0.0; var lento:=0.0; var rosso:=0.0; var nero:=1.0; var neroT:=0.0
-var L:Node3D; var hud; var schegge:Schegge; var lampi:Schegge; var tiri:=[]; var attese:=[]; var detti:={}; var vinto:=false; var pausa:=false; var pad:=false; var padT:=-9.0; var dgT:=0.0; var spT:=-1.0; var ld:=0.0; var cambT:=0.0
-var nebbia:MeshInstance3D; var muro:StaticBody3D; var luceF:OmniLight3D; var luceP:OmniLight3D; var amb:Environment; var giorno:=0.0; var giornoT:=0.0; var mus:=[]; var brano:=0; var suoni:={}; var voci:=[]; var iv:=0; var azione_ora=null; var ddt:=0.0; var qual:=1; var soleN:DirectionalLight3D
-const AZ={su=[KEY_W],giu=[KEY_S],sx=[KEY_A],dx=[KEY_D],light=["m1",JOY_BUTTON_RIGHT_SHOULDER],heavy=["m2","t5"],guard=[KEY_SHIFT,JOY_BUTTON_LEFT_SHOULDER],dodge=[KEY_SPACE,JOY_BUTTON_B],art=[KEY_F,JOY_BUTTON_Y],heal=[KEY_R,JOY_BUTTON_X],lock=[KEY_Q,JOY_BUTTON_RIGHT_STICK],cambia=[KEY_TAB,JOY_BUTTON_DPAD_RIGHT],act=[KEY_E,JOY_BUTTON_A],pausa=[KEY_ESCAPE,JOY_BUTTON_START]}
+var cy:=0.0; var cp:=.24; var cf:=Vector3.ZERO; var cd:=5.0; var cam:Camera3D; var scossa:=0.0; var stop:=0.0; var lento:=0.0; var rosso:=0.0; var nero:=1.0; var neroT:=0.0; var passo_f=null
+var zona:=""; var Z:Node3D; var cache:={}; var chieste:={}; var T:Terreno; var X:Tiri; var C:Cose; var M; var hud; var morti:={}; var base_l:={}; var fuochi:=[]; var lume:OmniLight3D
+var schegge:Schegge; var lampi:Schegge; var attese:=[]; var pad:=false; var padT:=-9.0; var spT:=-1.0; var ld:=0.0; var cambT:=0.0; var tipI:=0
+var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=0; var suoni:={}; var voci:=[]; var iv:=0; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0
+const VARCO={cavaliere=[1,0],tarantata=[3,1],dama=[4,2],leucasia=[5,3],pizzomunno=[6,4]}
+const TEMA={cavaliere=1,tarantata=2,dama=5,leucasia=6,pizzomunno=7}
+const REL_BOSS={dama="vitello",cavaliere="rosone",tarantata="nastro",leucasia="batacchio",pizzomunno="remo"}
+static func prova()->bool: return OS.has_environment("CONTRORA_PROVA")
+func F(i:int)->Dictionary: return Terreno.gioco().focare[i]
 func _ready():
-	process_mode=PROCESS_MODE_ALWAYS; Mosse.carica(); randomize()
-	for k in AZ:
-		if InputMap.has_action(k): InputMap.erase_action(k)
-		InputMap.add_action(k,.4)
-		for i in AZ[k].size():
-			var q=AZ[k][i]; var e
-			if q is String and q[0]=="m": e=InputEventMouseButton.new(); e.button_index=int(q[1])
-			elif q is String: e=InputEventJoypadMotion.new(); e.axis=int(q[1]); e.axis_value=1
-			elif i==0: e=InputEventKey.new(); e.physical_keycode=q
-			else: e=InputEventJoypadButton.new(); e.button_index=q
-			if not e is InputEventKey: e.device=-1
-			InputMap.action_add_event(k,e)
-	L=$Spiaggia; nebbia=L.get_node("Nebbia"); luceF=L.get_node("Focara/Luce"); amb=(L.get_node("Aria") as WorldEnvironment).environment; soleN=L.get_node("SoleNero")
-	muro=StaticBody3D.new(); muro.collision_layer=0; muro.collision_mask=0; var s:=CollisionShape3D.new(); var b:=BoxShape3D.new(); b.size=Vector3(14,12,.8); s.shape=b; muro.add_child(s); add_child(muro); muro.position=nebbia.position
+	process_mode=PROCESS_MODE_ALWAYS; Salva.opzioni(); Salva.applica_tasti(); Mosse.carica(); randomize()
 	cam=Camera3D.new(); cam.fov=62; cam.near=.08; cam.far=1400; add_child(cam); cam.make_current()
-	schegge=Schegge.new(false); lampi=Schegge.new(true); add_child(schegge); add_child(lampi)
+	schegge=Schegge.new(false); lampi=Schegge.new(true); add_child(schegge); add_child(lampi); X=Tiri.new(); X.g=self; add_child(X); C=Cose.new(); C.g=self; add_child(C)
 	luceP=OmniLight3D.new(); luceP.omni_range=9; luceP.light_energy=0; luceP.light_color=Color(1,.85,.55); add_child(luceP)
-	for n in ["swing","hit","block","perfect","fury","hurt","stag","charge","heal","dodge","bell","boom","step","pick"]: suoni[n]=load("res://suoni/%s.wav"%n)
-	for i in 14: var v:=AudioStreamPlayer.new(); add_child(v); voci.append(v)
-	for n in ["musica4","musica7"]: var v:=AudioStreamPlayer.new(); v.stream=load("res://suoni/%s.ogg"%n); v.stream.loop=true; v.volume_db=-60; add_child(v); mus.append(v)
-	P=Giocatore.new(); add_child(P); P.nasci(self); hud=load("res://script/hud.gd").new(); add_child(hud); hud.g=self
-	qualita(1); rinasci(true); mus[0].play(); hud.banner("Spiaggia del Pizzomunno"); topo(true)
-	poi(1.2,func(): msg("Clic sinistro: Colpo. Clic destro: Forte, tieni premuto per caricarlo. Spazio: schiva." if not pad else "RB: Colpo. RT: Forte, tieni premuto per caricarlo. B: schiva.",6))
-	poi(8.5,func(): msg("Maiusc: guardia. Alzala un attimo prima del colpo per la parata perfetta. Q aggancia." if not pad else "LB: guardia. Alzala un attimo prima del colpo per la parata perfetta. R3 aggancia.",6))
-func topo(si:bool): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if si and not OS.has_environment("CONTRORA_PROVA") else Input.MOUSE_MODE_VISIBLE
-func suolo(p:Vector3)->Vector3:
-	var q:=PhysicsRayQueryParameters3D.create(p+Vector3.UP*6,p+Vector3.DOWN*12,1); var r:=get_world_3d().direct_space_state.intersect_ray(q); return r.position if r else p
-func poi(t:float,f:Callable): attese.append([t,f])
-func rinasci(primo:=false):
-	if primo: _rinasci()
-	elif neroT<1: neroT=1; poi(.75,_rinasci)
-func _rinasci():
+	lume=OmniLight3D.new(); lume.omni_range=11; lume.light_energy=0; lume.light_color=Color(1,.72,.45); lume.omni_attenuation=1.4; lume.light_specular=.2; lume.light_volumetric_fog_energy=.15; add_child(lume)
+	for n in ["swing","hit","block","perfect","fury","hurt","stag","charge","heal","dodge","bell","boom","step","pick","grind"]: suoni[n]=load("res://suoni/%s.wav"%n)
+	for i in 16: var v:=AudioStreamPlayer.new(); add_child(v); voci.append(v)
+	for n in ["1","2","3","4","4s","5","6","7"]: mus[n]=_brano("musica"+n)
+	cicale=_brano("cicale"); P=Giocatore.new(); add_child(P); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
+	volume(); entra("terra"); P.nasci(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
+func _brano(n:String)->AudioStreamPlayer:
+	var v:=AudioStreamPlayer.new(); v.volume_db=-60; add_child(v); var f:="res://suoni/%s.ogg"%n
+	if ResourceLoader.exists(f): v.stream=load(f); v.stream.loop=true
+	return v
+func volume(): AudioServer.set_bus_volume_db(0,linear_to_db(maxf(.0001,Salva.O.vol))); AudioServer.set_bus_mute(0,Salva.O.vol<=.001)
+func schermo_pieno(si:bool): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if si else DisplayServer.WINDOW_MODE_WINDOWED)
+func topo(si:bool): Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if si and not prova() else Input.MOUSE_MODE_VISIBLE
+# ---- zone ----
+func entra(n:String):
+	if zona==n: return
+	svuota(); if Z: remove_child(Z)
+	if not cache.has(n): cache[n]=_carica(n).instantiate()
+	Z=cache[n]; add_child(Z); move_child(Z,0); zona=n; T=Terreno.di(n); amb=(Z.get_node("Aria") as WorldEnvironment).environment; soleN=Z.get_node("SoleNero")
+	if not Z.has_meta("base"): Z.set_meta("base",{e=amb.tonemap_exposure,s=soleN.light_energy,c=soleN.light_color,f=amb.fog_light_color,v=amb.volumetric_fog_albedo})
+	base_l=Z.get_meta("base"); fuochi=[]
+	for f in Z.get_node("Focare").get_children(): fuochi.append([f,int(String(f.name).substr(1))]); if not f.has_node("Braci"): _braci(f)
+	aggiorna_fuochi(); qualita(); luce_giorno(giorno); festa(false)
+func _carica(n:String)->PackedScene:
+	var f:="res://scene/zone/%s.tscn"%n; return ResourceLoader.load_threaded_get(f) if chieste.has(n) else load(f)
+# le altre zone si leggono in sottofondo, una alla volta, mentre si gioca
+func _anticipa():
+	for n in ["peschici","segrete","vieste","terra","salento"]:
+		if cache.has(n): continue
+		if not chieste.has(n): chieste[n]=1; ResourceLoader.load_threaded_request("res://scene/zone/%s.tscn"%n); return
+		if ResourceLoader.load_threaded_get_status("res://scene/zone/%s.tscn"%n)==ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+func _braci(f:Node3D): # una focara spenta si deve vedere da lontano, anche al buio
+	var s:=Sprite3D.new(); s.name="Braci"; var t:=GradientTexture2D.new(); t.fill=1; t.fill_from=Vector2(.5,.5); t.fill_to=Vector2(1,.5); t.width=64; t.height=64; t.gradient=Gradient.new(); t.gradient.offsets=PackedFloat32Array([0,.25,1]); t.gradient.colors=PackedColorArray([Color(1,.5,.2,.9),Color(.9,.25,.06,.4),Color(.5,.05,0,0)]); s.texture=t; s.pixel_size=.022; s.billboard=1; s.position.y=.42; s.shaded=false; s.render_priority=1; s.modulate=Color(1.6,1.2,1); f.add_child(s); var l:=OmniLight3D.new(); l.name="LuceBraci"; l.light_color=Color(1,.38,.12); l.light_energy=.9; l.omni_range=3.5; l.position.y=.5; f.add_child(l)
+func aggiorna_fuochi():
+	for q in fuochi:
+		var on:bool=modo=="titolo" or S!=null and S.seen[q[1]]; q[0].get_node("Fiamma").visible=on; q[0].get_node("Luce").visible=on; q[0].get_node("Braci").visible=not on; q[0].get_node("LuceBraci").visible=not on
+func festa(si:bool): # luminarie dell'arena della Tarantata
+	if zona=="terra": Z.get_node("LumiFesta1").visible=si; Z.get_node("Luminarie1").material_override.set_shader_parameter("forza",2.4 if si else .25)
+func svuota():
 	for e in E: e.queue_free()
-	E=[]; for q in tiri: q.n.queue_free()
-	tiri=[]; boss=null; mira=null; neroT=0; brano=0; vinto=false; giornoT=0
-	for q in [["pietra","Marinaio3",.4],["pietra","Marinaio1",2.6],["pietra","Marinaio2",PI],["pizzomunno","Boss",0.0]]:
-		var e:=Nemico.new(); add_child(e); e.nasci(self,q[0],(L.get_node(q[1]) as Node3D).position,q[2]); E.append(e)
-	P.metti((L.get_node("Partenza") as Node3D).position,-.25); P.riempi(); P.libero(.01); P.inv=1; cy=P.yaw; cp=.2; cf=P.position+Vector3.UP*1.5; chiudi(false); nebbia.visible=true
-func chiudi(si:bool): muro.collision_layer=2 if si else 0
-func vicino(r:float,f=null):
-	var b=null; var bd:=r
-	for e in E:
-		if e.st=="dead": continue
-		var d:float=P.dist(e)-e.scala*.3
-		if d<bd and (f==null or f.call(e,d)): b=e; bd=d
-	return b
-# --- effetti di scena
+	E=[]; X.pulisci(); boss=null; mira=null; brano=0
+func popola():
+	svuota(); festa(false); var L:Array=Terreno.gioco().spawn
+	for i in L.size():
+		var q=L[i]
+		if Terreno.zona_di(q[2])!=zona or morti.has(i) or S.boss.get(q[0],false): continue
+		var e:=Nemico.new(); add_child(e); e.nasci(self,q[0],Vector3(q[1],0,q[2]),q[3],q.size()>4,i); E.append(e)
+	for b in VARCO: nebbia(b,false)
+	T.cancello(2,not S.boss.get("cavaliere",false)); C.prepara(); aggiorna_fuochi()
+func nebbia(b:String,chiusa:bool):
+	T.cancello(VARCO[b][0],chiusa); var n=Z.get_node_or_null("Nebbie/N%d"%VARCO[b][1])
+	if n: n.visible=not (S and S.boss.get(b,false)); n.material_override.set_shader_parameter("forza",.75 if chiusa else 1.0)
+func suolo(p:Vector3)->Vector3: return Vector3(p.x,T.quota(p.x,p.z),p.z)
+func metti(x:float,z:float,y:float): P.metti(Vector3(x,0,z),y); cf=P.position+Vector3.UP*1.5; cy=y; cp=.24; cd=4; P.libero(.01); P.sp=0; P.inv=1
+func poi(t:float,f:Callable): attese.append([t,f])
+func quando_libero(t:float,f:Callable): poi(t,_se_libero.bind(f))
+func _se_libero(f:Callable):
+	if modo=="gioco" and not P.st in ["dead","exec"] and passo_f==null: f.call()
+	else: quando_libero(.3,f)
+func dissolvi(f:Callable): 
+	if passo_f==null: passo_f=f; neroT=1
+# ---- numeri di chi gioca ----
+func ha(id:String)->bool: return S!=null and S.rel.has(id)
+func vita()->float: return 100.0+S.lv.v*14 if S else 100.0
+func fiato()->float: return 100.0+S.lv.r*9 if S else 100.0
+func danno()->float: return (1+S.lv.f*.11)*(1.25 if P.pepe>now else 1.0)
+func recupero()->float: return .38+S.lv.t*.05
+func finestra()->float: return .2+minf(.06,S.lv.t*.01)+(.02 if ha("rosone") else 0.0)
+func livelli()->int: return S.lv.v+S.lv.r+S.lv.f+S.lv.t
+static func costo(n:int)->int: return roundi(70+14*n+1.3*n*n)
+# ---- partita ----
+func titolo(): modo="titolo"; S=null; giornoT=0; giorno=0; luce_giorno(0); entra("terra"); svuota(); C.prepara(); metti(-3.6,131,.15); P.vis.visible=true; nero=1; neroT=0; aggiorna_fuochi(); M.apri("titolo"); topo(false); brano=0
+func comincia(w:String): S=Salva.nuova(); S.w=w; tipI=0; morti={}; attese=[]; M.scena(Terreno.gioco().intro,func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
+func continua(s:Dictionary):
+	S=s; morti={}; attese=[]; tipI=0 if S.fire==4 else 9; giorno=0; giornoT=0
+	if S.boss.get("leucasia",false): dissolvi(func(): _rinasci(); fine())
+	else: dissolvi(func(): _rinasci(); torna(); hud.banner(F(S.fire).n))
+func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel,bag=o.bag,uso=o.uso,tip=o.tip},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
+func torna(): modo="gioco"; M.chiudi(); topo(true); vuota(); P.vis.visible=true
+func salva(): if S: Salva.scrivi("partita.json",S)
+func vuota(): I.guard=false; I.heavy=false; I.run=false; I.buf=""; spT=-1
+func rinasci(): dissolvi(_rinasci)
+func _rinasci():
+	var f:=F(S.fire); morti={}; P.pepe=0; P.sale=0; entra(Terreno.zona_di(f.z)); var c:=Vector2(f.x,f.z-1.8)
+	for q in [[0,-1.8],[1.4,-1.2],[-1.4,-1.2],[1.8,0],[-1.8,0],[1.3,1.3],[-1.3,1.3],[0,1.8]]:
+		if T.dist(f.x+q[0],f.z+q[1])>.3: c=Vector2(f.x+q[0],f.z+q[1]); break
+	popola(); metti(c.x,c.y,f.yaw); P.riempi(); P.vis.visible=true; P.set_st("move")
+func passa(x:float,z:float,y:float,n:String): dissolvi(func(): entra(Terreno.zona_di(z)); popola(); metti(x,z,y); hud.banner(n); sfx("bell"); salva())
+func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano=-1; S.deaths+=1; S.lost={x=P.position.x,z=P.position.z,n=S.tears} if S.tears else null; S.tears=0; C.aggiorna(); salva()
+func riposa(i:int):
+	S.seen[i]=true; S.fire=i; P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.0,&"Fixing_Kneeling",.7],[90.0,&"Fixing_Kneeling",.75]],.3); mira=null; sfx("heal"); modo="fuoco"; aggiorna_fuochi()
+	dissolvi(func(): morti={}; P.riempi(); popola(); salva(); topo(false); M.apri("fuoco"))
+func alzati(): torna(); P.libero(.5)
+func viaggia_focara(i:int): S.fire=i; dissolvi(func(): _rinasci(); torna(); hud.banner(F(i).n); sfx("bell"); salva())
+func scena(id:String,f:Callable):
+	if S.scene.has(id): f.call(); return
+	S.scene.append(id); var z:=P.position; var y:=P.yaw; mira=null; hud.mT=0; M.scena(Terreno.gioco().scene[id],func(): entra(Terreno.zona_di(z.z)); popola(); metti(z.x,z.z,y); torna(); f.call())
+func fine(): modo="fine"; entra("salento"); popola(); P.vis.visible=false; metti(0,1204,0); cam.position=Vector3(0,17,1190); giornoT=1; topo(false); M.apri("fine"); salva()
+# ---- effetti di scena ----
 func sfx(n:String,p:=1.0,v:=0.0): var a:AudioStreamPlayer=voci[iv]; iv=(iv+1)%voci.size(); a.stream=suoni[n]; a.pitch_scale=p*randf_range(.96,1.04); a.volume_db=v; a.play()
 func msg(t:String,d:=3.5): hud.messaggio(t,d)
 func consiglio(k:String,t:String):
-	if not detti.has(k): detti[k]=1; msg(t,5.5)
+	if S and not S.tip.has(k): S.tip[k]=1; msg(t,5.5)
 func fermo(t:float): stop=maxf(stop,t)
 func scuoti(v:float): scossa=maxf(scossa,v)
 func vibra(t:float,v:float):
-	if pad:
+	if pad and Salva.O.vib:
 		for j in Input.get_connected_joypads(): Input.start_joy_vibration(j,v*.6,v,t)
-func polvere(p:Vector3,n:int,s:=1.0): schegge.getta(suolo(p)+Vector3.UP*.06,n,Color(.62,.47,.3),2.4*s,.7,5,.05*s,.6,.35*s)
-func orma(a:Attore): 
+func terra_col()->Color: return Color(.4,.37,.36) if zona=="segrete" else Color(.62,.47,.3) if zona=="vieste" else Color(.52,.36,.25)
+func polvere(p:Vector3,n:int,s:=1.0): schegge.getta(suolo(p)+Vector3.UP*.06,n,terra_col(),2.4*s,.7,5,.05*s,.6,.35*s)
+func orma(a:Attore):
+	var c:=(a.position-P.position).length()
 	if a==P: sfx("step",1,-6)
-	elif a.boss: sfx("step",.55,2); scuoti(.05)
-	schegge.getta(a.position+Vector3.UP*.04,5 if a==P else 7,Color(.62,.47,.3),1.3 if a.sp<5 else 2.2,.5,5,.03*a.scala,.6,.12)
+	elif a.scala>1.35: sfx("step",.55,2); scuoti(.05)
+	elif c<7: sfx("step",.85,-12-c)
+	if c<20: schegge.getta(a.position+Vector3.UP*.04,4 if a==P else 5,terra_col(),1.3 if a.sp<5 else 2.2,.5,5,.03*a.scala,.6,.12)
 func lampo_luce(p:Vector3): luceP.position=p; luceP.light_energy=6
-func _anello(disco:bool,c:Vector3)->MeshInstance3D:
-	var m:=MeshInstance3D.new(); var s:=ShaderMaterial.new(); s.shader=load("res://shader/anello.gdshader"); s.set_shader_parameter("colore",c); s.set_shader_parameter("disco",1.0 if disco else 0.0)
-	if disco: var q:=PlaneMesh.new(); q.size=Vector2(2,2); m.mesh=q
-	else: var q:=CylinderMesh.new(); q.top_radius=1; q.bottom_radius=1; q.height=1; q.cap_top=false; q.cap_bottom=false; q.radial_segments=56; q.rings=0; m.mesh=q
-	m.material_override=s; m.cast_shadow=0; add_child(m); return m
-func onda(p:Vector3,r:float,c:Color): var n:=_anello(false,Vector3(c.r,c.g,c.b)); n.position=p; tiri.append({k="onda",n=n,r=r,l=.45,e=null}); scuoti(.4); sfx("boom")
-func cerchio(e,p:Vector3,w:float,dm:float,rg:=1.5):
-	var q:=suolo(p); var n:=Node3D.new(); add_child(n); n.position=q; var d:=_anello(true,Vector3(1.5,.55,.18)); d.reparent(n); d.position=Vector3.UP*.12; d.scale=Vector3.ONE*rg; var pi:=MeshInstance3D.new(); var g:=Geo.new(false,randi()); g.varia=.08
-	for i in 6: var a:=i*1.26; var c:=Geo.col([0xe9e0cd,0xcdbf9f][i%2]); g.cono(Transform3D(Basis.from_euler(Vector3(sin(a)*.32,a,-cos(a)*.32)),Vector3(cos(a)*.45,-.3,sin(a)*.45) if i<5 else Vector3(0,-.3,0)),.36 if i<5 else .5,.02,randf_range(1.5,2.3) if i<5 else 2.9,c,5)
-	pi.mesh=g.mesh(load("res://materiali/roccia.tres")); n.add_child(pi); pi.visible=false; tiri.append({k="zona",n=n,d=d,pi=pi,w=w,w0=w,l=.75,dm=dm,rg=rg,e=e})
-func effetto(e,f:Dictionary,dm:float):
-	if f.t=="anello": var n:=_anello(false,Vector3(1.5,.55,.18)); n.position=suolo(e.position); var l:float=14.0/f.get("v",8.5); tiri.append({k="anello",n=n,g=.6,v=f.get("v",8.5),l=l,l0=l,dm=dm,e=e,preso=false}); sfx("boom"); scuoti(.35); polvere(e.position,20,1.5); return
-	for i in f.n: var a:=randf()*TAU; var r:float=randf_range(.9,1)*f.sp*(.45+.55*(i%2)) if i else 0.0; cerchio(e,P.position+Vector3(sin(a),0,cos(a))*r,.95+i*.09,dm*.85)
-	sfx("charge")
-func masso(e,dm:float,fan:int):
-	var o:Vector3=e.mid(1.55)+Vector3(sin(e.yaw),0,cos(e.yaw))*.8; var q:=(P.position+Vector3.UP*1.1-o).normalized()
-	for i in fan:
-		var g:=Geo.new(false,i+3); g.sasso(Transform3D(Basis().scaled(Vector3.ONE*.6),Vector3.ZERO),Geo.col(0xe6dcc6),1,.25,i); var n:=MeshInstance3D.new(); n.mesh=g.mesh(load("res://materiali/roccia.tres")); add_child(n); n.position=o; tiri.append({k="masso",n=n,v=q.rotated(Vector3.UP,(i-(fan-1)/2.0)*.3)*13,l=3.0,dm=dm*.8,e=e,own=false})
-	sfx("swing",.5)
-func passo_tiri(dt:float):
-	for s in tiri:
-		match s.k:
-			"onda": s.l-=dt; var u:float=1-s.l/.45; s.n.scale=Vector3(s.r*(.3+.7*u),1.2*(1-u)+.05,s.r*(.3+.7*u)); s.n.material_override.set_shader_parameter("forza",1-u); s.n.position.y+=0
-			"zona":
-				if s.w>0:
-					if s.e.st=="dead": s.l=0
-					s.w-=dt; s.d.material_override.set_shader_parameter("u",1-s.w/s.w0)
-					if s.w<=0:
-						s.pi.visible=true; sfx("boom",1,-4); polvere(s.n.position,10,1.2); schegge.getta(s.n.position+Vector3.UP*.3,12,Color(.85,.8,.68),6,.9,14,.08)
-						if Vector2(P.position.x-s.n.position.x,P.position.z-s.n.position.z).length()<s.rg: P.subisci(s.e,s.dm)
-				else: s.l-=dt; s.d.material_override.set_shader_parameter("forza",maxf(0,s.l)); var y:=clampf((.75-s.l)/.07 if s.l>.4 else s.l/.4,.02,1); s.pi.scale=Vector3(s.rg/1.5,y,s.rg/1.5)
-			"anello":
-				s.l-=dt; s.g+=s.v*dt; var u:=clampf(s.l/s.l0,0,1); s.n.scale=Vector3(s.g,.5+1.0*u,s.g); s.n.material_override.set_shader_parameter("forza",.4+u); s.n.position.y=P.position.y+s.n.scale.y*.5-.05
-				if randf()<.5: var a:=randf()*TAU; polvere(s.n.position+Vector3(sin(a),0,cos(a))*s.g,1,1.2)
-				if not s.preso and absf(Vector2(P.position.x-s.n.position.x,P.position.z-s.n.position.z).length()-s.g)<.4:
-					var inv:=P.inv>0 or P.st=="dodge"; P.subisci(s.e,s.dm,{src=s.n.position}); if not inv: s.preso=true
-			"masso":
-				s.l-=dt; s.n.position+=s.v*dt; s.n.rotate_x(dt*7); s.n.rotate_y(dt*3); var pos:Vector3=s.n.position
-				if s.own:
-					if pos.distance_to(s.e.mid(1.3))<1.5: s.l=0; s.e.ferisci(14,20,false,false)
-				elif pos.distance_to(P.position+Vector3.UP*1.1)<1.0:
-					var r=P.subisci(s.e,s.dm,{src=pos-s.v*.2,shot=s}); if r!="p" and P.st!="dodge": s.l=0
-				if s.l>0 and pos.y<suolo(pos).y+.15: s.l=0
-				if s.l<=0: schegge.getta(pos,18,Color(.85,.8,.68),5,.9,13,.09); sfx("boom",1.3,-6)
-		if s.l<=0: s.n.queue_free()
-	tiri=tiri.filter(func(s): return s.l>0)
-# --- storia della zona
-func fase2(e): e.mat.set_shader_parameter("crepe",1.0); onda(e.position,6,Color(.4,1.3,1.6)); e.bagliore(Color(.2,.7,.9),1.5); sfx("bell"); msg("Le catene tornano a tendersi: qualcuno, dal fondo, tira.",4.5)
-func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano=0
+func vicino(r:float,f=null):
+	var b=null; var bd:=r
+	for e in E:
+		if e.st=="dead" or e.sotto: continue
+		var d:float=P.dist(e)-e.scala*.3
+		if d<bd and (f==null or f.call(e,d)): b=e; bd=d
+	return b
+func in_pace()->bool: return boss==null and not E.any(func(e): return e.ai=="chase" and e.st!="dead" and P.dist(e)<16)
+# ---- boss ----
+func fase2(e):
+	var c:Color=Tiri.tinta(e)[1] if e.tipo!="pizzomunno" else Color(.3,1.2,1.6); e.mat.set_shader_parameter("crepe",1.0); X.onda(e.position,6,c); e.bagliore(c,1.5); sfx("bell")
+	msg({pizzomunno="Le catene tornano a tendersi: qualcuno, dal fondo, tira.",leucasia="Leucasia canta, e il mare sale sul promontorio.",dama="Dalle segrete sale un galoppo.",cavaliere="La pietra si crepa, e dentro brucia."}[e.tipo],4.5)
+func fase3(e): X.onda(e.position,8,Color(1.6,1.4,.7)); e.bagliore(Color(1,.8,.4),1.5); sfx("bell"); poi(1.6,func(): sfx("bell")); msg("«Non farlo ripartire.» Il batacchio batte da solo.",4.5)
+func tarantata2(e): festa(true); brano=3; hud.nome_boss="La Tarantata, madre dei ragni"; X.onda(e.position,7,Color(1.7,.24,.12)); e.bagliore(Color(1,.2,.1),1.5)
 func caduto(e):
+	morti[e.id]=1; S.tears+=roundi(e.d.tears*e.tk*(1+S.ng*.8)*(1.1 if ha("vitello") else 1.0))
 	if mira==e: mira=vicino(12,func(x,_d): return x.ai!="idle")
-	if e.boss: boss=null; lento=1.4; brano=0; vinto=true; chiudi(false); nebbia.visible=false; scuoti(.8); poi(2.2,func(): sfx("bell"); hud.banner("Aspetterà ancora",4.5); giornoT=1); poi(7.5,func(): msg("La campana ha suonato le due: la controra è passata. Riposa alla focara per affrontarlo di nuovo.",9))
-func inizia_boss():
-	for e in E: if e.boss: boss=e
-	if boss==null or boss.st=="dead": boss=null; return
-	hud.mT=0; attese=attese.filter(func(q): return q[0]>9.0); detti.inizio=1; boss.allerta(); boss.cd=1.3; mira=boss; chiudi(true); brano=1; sfx("bell"); hud.banner("Pizzomunno, che aspetta",2.6); msg("«Cristalda? No. Sono passi, e il mare non cammina.»",5)
-func riposa(): P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.6,&"Fixing_Kneeling",1.4]],.3); sfx("heal"); poi(.5,rinasci); poi(1.3,func(): msg("Riposi alla focara: vita e ampolle tornano piene, e tornano anche loro."))
+	if not e.boss: return
+	S.boss[e.tipo]=true; boss=null; lento=1.4; brano=0; nebbia(e.tipo,false); scuoti(.8); salva(); if e.zampe: e.zampe.queue_free(); e.zampe=null
+	match e.tipo:
+		"cavaliere": T.cancello(2,false); poi(1.6,func(): hud.banner("Statua infranta",4); sfx("bell"))
+		"dama": poi(1.6,func(): hud.banner("La prediletta riposa",4); sfx("bell"); msg("Nel cortile si è aperta la discesa alle segrete, e al cunicolo di Kàlena.",6))
+		"tarantata": festa(false); poi(1.6,func(): hud.banner("Il ballo è finito",4); sfx("bell"); msg("Oltre l'arco in fondo comincia la strada per il Salento.",7))
+		"pizzomunno": quando_libero(5.6,func(): scena("pizzomunno",func(): C.prepara(); hud.banner("Aspetterà ancora",4); msg("Cristalda è sulla spiaggia. Oltre l'arco comincia la strada degli ulivi.",7)))
+		"leucasia": P.inv=99; quando_libero(5.2,func(): scena("finale",fine))
+	poi(.8 if e.tipo=="leucasia" else 3.2,func(): C.trova(REL_BOSS[e.tipo]))
+func inizia_boss(t:String):
+	for e in E: if e.tipo==t and e.st!="dead": boss=e
+	if boss==null: return
+	hud.nome_boss=boss.d.n; boss.sveglia(); boss.cd=1.3; mira=boss; nebbia(t,true); brano=TEMA[t]; sfx("bell"); hud.banner(boss.d.n,2.6); hud.mT=0
+	if t in ["dama","pizzomunno","leucasia"]: msg({dama="«Padre, è ancora lontana la Grotta dell'Angelo?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
 func mondo():
 	azione_ora=null
-	if P.st=="dead": return
-	var f:Vector3=luceF.position
-	if boss==null and Vector2(P.position.x-f.x,P.position.z-f.z).length()<2.4 and P.st=="move": azione_ora=["Riposa alla focara",riposa]
-	if boss==null and not vinto:
-		var c:=(L.get_node("ArenaCentro") as Node3D).position
-		if Vector2(P.position.x-c.x,P.position.z-c.z).length()<13.2: inizia_boss()
-# --- comandi
+	if P.st in ["dead","rest"] or passo_f!=null: return
+	azione_ora=C.azione(); var x:=P.position.x; var z:=P.position.z
+	if zona=="peschici" and tipI<4 and z>[-662,-647,-622,-604][tipI]: msg(consiglio_i(tipI),5.5); tipI+=1
+	if boss!=null: return
+	if zona=="terra":
+		if not S.boss.get("cavaliere") and z>127.4 and z<160: inizia_boss("cavaliere")
+		elif not S.boss.get("tarantata") and z>235.6: inizia_boss("tarantata")
+	elif zona=="vieste" and not S.boss.get("pizzomunno") and Vector2(x,z-2236).length()<13.2: inizia_boss("pizzomunno")
+	elif zona=="salento" and not S.boss.get("leucasia") and Vector2(x,z-1213).length()<13: inizia_boss("leucasia")
+	elif zona=="peschici" and not S.boss.get("dama") and Vector2(x,z+402).length()<12.6: inizia_boss("dama")
+func consiglio_i(i:int)->String:
+	return ["%s: Colpo. %s: Forte, tieni premuto per caricarlo. %s: Schiva, tieni premuto per correre."%[lab("light"),lab("heavy"),lab("dodge")],"Premi %s un attimo prima del colpo nemico: è la parata perfetta."%lab("guard"),"Se pari in ritardo perdi vita chiara: colpisci subito per riprenderla.","%s blocca lo sguardo sul nemico, %s passa a un altro. Da dietro, Colpo è fatale su chi non ti ha visto."%[lab("lock"),"la levetta destra" if pad else "la rotella"]][i]
+# ---- comandi ----
+func lab(a:String)->String: return Salva.nome(Salva.tasti("pad" if pad else "kb")[a])
 func premi(b:String):
 	match b:
 		"guard": if not I.guard: I.gT=now; I.guard=true
 		"heavy": I.heavy=true; I.buf=b; I.bt=now
 		"lock": aggancia()
 		"cambia": cambia(0)
-		"act": if azione_ora: azione_ora[1].call()
+		"act":
+			if azione_ora and P.st in ["move","guard"]: var f:Callable=azione_ora[1]; azione_ora=null; f.call()
+		"diario": pausa("taccuino")
+		"scegli": C.scegli_uso()
 		_: I.buf=b; I.bt=now
 func lascia(b:String):
 	if b=="guard": I.guard=false; I.lastG=now
@@ -161,80 +210,140 @@ func cambia(s:int):
 		var k:=absf(r) if s else (-r if r<=0 else TAU-r)
 		if k<bk: bk=k; b=e
 	if b: mira=b; cambT=t; sfx("step")
+# Steam e simili possono mandare lo stesso tasto del controller anche come tastiera o mouse: il gemello si scarta.
+# Se arriva prima del controller aspetta 60 ms, poi passa solo se era davvero la tastiera (torna con rip acceso)
+var coda:=[]; var kbOk:=false; var rip:=false
+func doppio(e,T0:float)->bool:
+	if e is InputEventJoypadButton or e is InputEventJoypadMotion and absf(e.axis_value)>.35:
+		pad=true; padT=T0; return false
+	if e is InputEventAction or e is InputEventJoypadMotion or rip: return false
+	var fr:=T0-padT<.35
+	if e is InputEventMouseMotion:
+		if not fr and pad and T0-padT>1 and e.relative.length()>2: pad=false
+		return fr
+	if not e.is_pressed(): return false
+	if Input.get_connected_joypads().is_empty(): pad=false; kbOk=true; return false
+	if fr: return true
+	if not pad and kbOk and T0-padT>10: return false
+	coda.append([T0+.06,e]); return true
+func svuota_coda():
+	var T0:=Time.get_ticks_msec()/1000.0
+	while coda and coda[0][0]<=T0:
+		var e=coda.pop_front()[1]
+		if T0-padT<.35: continue
+		pad=false; kbOk=true; rip=true; Input.parse_input_event(e); Input.flush_buffered_events(); rip=false
 func _input(e):
-	var T:=Time.get_ticks_msec()/1000.0
-	if e is InputEventJoypadButton or e is InputEventJoypadMotion and absf(e.axis_value)>.35: pad=true; padT=T
-	elif T-padT<.15: return # lo stesso comando arrivato anche come tastiera (Steam)
-	elif e is InputEventKey or e is InputEventMouseButton or e is InputEventMouseMotion and T-padT>1 and e.relative.length()>2: pad=false
+	var T0:=Time.get_ticks_msec()/1000.0
+	if doppio(e,T0): get_viewport().set_input_as_handled(); return
+	if M.cattura(e): get_viewport().set_input_as_handled(); return
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode==KEY_F11: Salva.O.pieno=not Salva.O.pieno; schermo_pieno(Salva.O.pieno); Salva.tieni_opzioni(); return
+	if modo!="gioco": M.comando(e); return
 	if e.is_echo(): return
-	if e.is_action_pressed("pausa"): in_pausa(not pausa); get_viewport().set_input_as_handled(); return
-	if pausa:
-		if e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]:
-			get_viewport().set_input_as_handled(); var q=get_viewport().gui_get_focus_owner()
-			if e.button_index==JOY_BUTTON_B: in_pausa(false)
-			elif q is Button: q.pressed.emit()
-		return
-	if e is InputEventMouseMotion and not pad and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED: guarda(e.relative.x*.0026,e.relative.y*.002)
+	if e.is_action_pressed("pausa"): pausa("pausa"); get_viewport().set_input_as_handled(); return
+	if e is InputEventMouseMotion and not pad and (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED): guarda(e.relative.x*.0026,e.relative.y*.002)
 	if e is InputEventMouseButton and e.pressed and mira and e.button_index in [4,5]: cambia(1 if e.button_index==5 else -1)
-	for k in ["light","heavy","guard","art","heal","lock","cambia","act"]:
+	for k in ["light","heavy","guard","art","heal","grind","lock","cambia","act","diario","uso","scegli"]:
 		if e.is_action_pressed(k): premi(k)
 		elif e.is_action_released(k): lascia(k)
-	if e.is_action_pressed("dodge"): premi("dodge"); spT=T
+	if modo!="gioco": get_viewport().set_input_as_handled(); return
+	if e.is_action_pressed("dodge"): premi("dodge"); spT=T0
 	if e.is_action_released("dodge"): spT=-1; I.run=false
-func guarda(dx:float,dy:float): cy-=dx; cp=clampf(cp+dy,-.45,1.15)
-func in_pausa(si:bool): pausa=si; hud.pausa(si); topo(not si); I.guard=false; I.heavy=false; I.run=false; I.buf=""
+func guarda(dx:float,dy:float): cy-=dx*Salva.O.sens; if mira==null: cp=clampf(cp+dy*Salva.O.sens*(-1 if Salva.O.invY else 1),-.45,1.15)
+func pausa(s:String):
+	if modo!="gioco" or passo_f!=null or P.st=="dead": return
+	modo="pausa"; vuota(); topo(false); salva(); M.apri(s)
 func _notification(w):
-	if w==NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and hud and not OS.has_environment("CONTRORA_PROVA") and not pausa: in_pausa(true)
+	if w==NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and M and not prova(): pausa("pausa")
+	if w==NOTIFICATION_WM_CLOSE_REQUEST and S and modo!="fine": salva()
 func leggi(dt:float):
-	if OS.has_environment("CONTRORA_PROVA"): return
+	if prova(): return
 	var v:=Vector2(Input.get_axis("sx","dx"),Input.get_axis("giu","su")); var j:=Vector2(Input.get_joy_axis(0,JOY_AXIS_LEFT_X),-Input.get_joy_axis(0,JOY_AXIS_LEFT_Y))
 	if j.length()>.16: v=j.normalized()*minf(1,(j.length()-.16)/.8)
-	I.x=v.x; I.y=v.y; I.run=spT>0 and Time.get_ticks_msec()/1000.0-spT>.2
+	I.x=v.x; I.y=v.y; I.run=spT>0 and Time.get_ticks_msec()/1000.0-spT>.22
 	var r:=Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)); if absf(r.x)<.16: r.x=0
 	if absf(r.y)<.16: r.y=0
 	if mira:
 		if absf(r.x)<.35: ld=0
 		elif ld==0 and absf(r.x)>.7: ld=1; cambia(int(signf(r.x)))
 	else: ld=1; guarda(r.x*pow(absf(r.x),.4)*2.9*dt,r.y*pow(absf(r.y),.4)*1.9*dt)
-# --- cicli
+# ---- cicli ----
 func _physics_process(dt:float):
-	if pausa: return
-	var k:=dt
+	if modo!="gioco": return
+	var k:=dt; S.time+=dt
 	if lento>0: lento-=dt; k*=.28
 	if stop>0: stop-=dt; k*=.04
+	if passo_f!=null: P.inv=maxf(P.inv,.2)
 	now+=k; ddt+=k; P.regole(k)
 	for e in E: e.regole(k)
-	passo_tiri(k); mondo()
-	for q in attese: q[0]-=dt
-	var pr:=attese.filter(func(q): return q[0]<=0); attese=attese.filter(func(q): return q[0]>0)
+	X.passo(k); C.regole(k); mondo()
+	var pr:=[]; var re:=[]
+	for q in attese: q[0]-=dt; (pr if q[0]<=0 else re).append(q)
+	attese=re
 	for q in pr: q[1].call()
 func _process(dt:float):
-	if pausa: hud.queue_redraw(); return
-	dt=minf(dt,.05); leggi(dt); var f:=Engine.get_physics_interpolation_fraction(); var g:=ddt; ddt=0
-	P.disegna(dt,g,f); P.mantello.passo(g,Vector3(-1.6,.4,-2.2)*(1+.5*sin(now*.7)))
-	for e in E:
-		if e.st!="dead" or e.t<7: e.disegna(dt,g,f)
-		elif e.vis.visible: e.vis.visible=false
-	schegge.passo(g); lampi.passo(g); luceP.light_energy*=exp(-dt*14); luceF.light_energy=2.4+sin(now*11)*.25+sin(now*17.3)*.25
-	if randf()<dt*7: lampi.getta(luceF.position+Vector3(randf_range(-.3,.3),0,randf_range(-.3,.3)),1,Color(3,1.1,.25),.6,1.8,-1.6,.016,1.0)
-	scossa=maxf(0,scossa-dt*1.6); rosso=maxf(.35 if P.hp<25 and P.st!="dead" else 0.0,rosso-dt*2); nero=move_toward(nero,neroT,dt*1.6); nebbia.material_override.set_shader_parameter("forza",.75 if boss else 1.0)
-	for i in 2: mus[i].volume_db=move_toward(mus[i].volume_db,-9.0 if i==brano and P.st!="dead" else -60.0,dt*(40 if i==brano else 22)); if i==brano and not mus[i].playing: mus[i].play()
-	if mus[1].volume_db<-58 and mus[1].playing and brano==0: mus[1].stop()
-	giorno=move_toward(giorno,giornoT,dt*.35)
-	if giorno!=giornoT or giorno>0 or soleN.light_energy!=2.0: luce_giorno(giorno)
-	telecamera(dt); hud.queue_redraw()
+	dt=minf(dt,.05); nero=move_toward(nero,neroT,dt*2.4)
+	if passo_f!=null and nero>=1: var f0:Callable=passo_f; passo_f=null; neroT=0; f0.call()
+	svuota_coda(); _anticipa(); hud.queue_redraw(); musica(dt)
+	if modo=="pausa": return
+	var gi:=modo=="gioco"; if gi: leggi(dt)
+	var f:=Engine.get_physics_interpolation_fraction() if gi else 1.0; var gd:=ddt if gi else dt; ddt=0
+	if not gi:
+		now+=dt; P.p0=P.position; P.sp=0
+		for e in E:
+			e.p0=e.position; e.sp=0
+			if e.st=="dead": e.t+=dt
+	P.disegna(dt,gd,f); P.mantello.passo(gd,Vector3(-1.6,.4,-2.2)*(1+.5*sin(now*.7))*(.15 if zona=="segrete" else 1.0))
+	for e in E: e.disegna(dt,gd,f)
+	C.disegna(dt); schegge.passo(gd); lampi.passo(gd); luceP.light_energy*=exp(-dt*14)
+	for q in fuochi:
+		if q[0].get_node("Fiamma").visible:
+			q[0].get_node("Luce").light_energy=2.6+sin(now*11+q[1])*.25+sin(now*17.3)*.25; var pf:Vector3=q[0].global_position
+			if randf()<dt*7 and pf.distance_squared_to(cam.global_position)<1600: lampi.getta(pf+Vector3(randf_range(-.3,.3),1.1,randf_range(-.3,.3)),1,Color(3,1.1,.25),.6,1.8,-1.6,.016,1.0)
+		else: q[0].get_node("Braci").modulate.a=.65+.3*sin(now*2.2+q[1])
+	scossa=maxf(0,scossa-dt*1.6); rosso=maxf(.35 if S and P.hp<vita()*.25 and P.st!="dead" else 0.0,rosso-dt*2)
+	var bui:=zona=="segrete" or zona=="salento" and P.position.z>1061 and P.position.z<1106 and absf(P.position.x)<9; lume.light_energy=move_toward(lume.light_energy,(1.5 if zona=="segrete" else .8) if bui and gi else 0.0,dt*2); lume.position=P.vis.global_position+Vector3(sin(cy)*.9,2.3,cos(cy)*.9)
+	if giorno!=giornoT: giorno=move_toward(giorno,giornoT,dt*.45); luce_giorno(giorno)
+	telecamera(dt)
+func musica(dt:float):
+	var q:="" if brano<0 or P.st=="dead" else str(brano) if brano else "4s" if zona=="segrete" and modo!="titolo" else "4"; var pa:=modo=="pausa"
+	for n in mus:
+		var v:AudioStreamPlayer=mus[n]; if v.stream==null: continue
+		if n==q and not v.playing: v.play(); v.volume_db=-40.0 if brano==0 else -14.0
+		v.volume_db=move_toward(v.volume_db,(-20.0 if pa else -9.0) if n==q else -60.0,dt*(40 if n==q else 24))
+		if v.volume_db<=-59 and v.playing and n!=q: v.stop()
+	if cicale.stream:
+		if not cicale.playing: cicale.play()
+		cicale.volume_db=move_toward(cicale.volume_db,-60.0 if zona=="segrete" and modo!="titolo" else -44.0 if brano else -28.0 if modo=="fine" else -34.0,dt*20)
 func luce_giorno(u:float):
-	amb.sky.sky_material.set_shader_parameter("giorno",u); load("res://materiali/mare.tres").set_shader_parameter("giorno",u); soleN.light_energy=lerpf(2.0,1.75,u); amb.tonemap_exposure=lerpf(.95,.72,u); soleN.light_color=Color(1,.74,.5).lerp(Color(1,.95,.86),u); amb.fog_light_color=Color(.24,.08,.07).lerp(Color(.62,.74,.84),u); amb.volumetric_fog_albedo=Color(.95,.72,.62).lerp(Color(.8,.9,1),u)
+	if zona=="segrete" or not Z: return
+	var b:=base_l; amb.sky.sky_material.set_shader_parameter("giorno",u); var m:="res://materiali/mare_%s.tres"%zona; if ResourceLoader.exists(m): load(m).set_shader_parameter("giorno",u)
+	soleN.light_energy=lerpf(b.s,1.75,u); amb.tonemap_exposure=lerpf(b.e,.72,u); soleN.light_color=(b.c as Color).lerp(Color(1,.95,.86),u); amb.fog_light_color=(b.f as Color).lerp(Color(.62,.74,.84),u); amb.volumetric_fog_albedo=(b.v as Color).lerp(Color(.8,.9,1),u)
 func telecamera(dt:float):
+	match modo:
+		"titolo": var t:=now*.05; cam.position=Vector3(sin(t)*.8-1.5,1.1,126); cam.look_at(Vector3(-3,5.2,150)); cam.fov=60; return
+		"fine": var t:=now*.06; cam.position=cam.position.lerp(Vector3(sin(t)*9,17,1190),1-exp(-dt)); cam.look_at(Vector3(0,16,1238)); return
+		"scena":
+			if inq: inqT+=dt; var c:Vector3=inq.c; var q:Vector3=inq.g; var u:=inqT*.012; cam.position=Vector3(lerpf(c.x,q.x,u)+sin(inqT*.12)*.5,c.y+inqT*.03,lerpf(c.z,q.z,u)); cam.look_at(q); cam.fov=60
+			return
+		"dialogo":
+			if C.chi: var q:Attore=C.chi; var a:=q.verso(P)+.62; cam.position=cam.position.lerp(q.position+Vector3(sin(a)*2.5,1.65,cos(a)*2.5),1-exp(-dt*6)); cam.look_at(q.position+Vector3.UP*1.2); return
 	var p:=P.vis.global_position
-	if mira:
+	if mira and modo=="gioco":
 		if mira.st=="dead" or P.dist(mira)>22: mira=null
-		else: cy+=Attore.ang(cy,P.verso(mira)+.25)*(1-exp(-dt*7)); cp+=((.13 if mira.boss else .27)-cp)*(1-exp(-dt*4))
-	var gr:bool=mira!=null and mira.boss; cf=cf.lerp(p+Vector3.UP*(1.9 if gr else 1.5),1-exp(-dt*11)); var want:=4.7+(1.5 if gr else 0.0)
+		else: cy+=Attore.ang(cy,P.verso(mira)+.25)*(1-exp(-dt*7)); cp+=((.13 if mira.scala>1.3 else .27)-cp)*(1-exp(-dt*4))
+	var gr:bool=mira!=null and mira.scala>1.3; cf=cf.lerp(p+Vector3.UP*(1.9 if gr else 1.5),1-exp(-dt*11)); var want:=4.7+(1.5 if gr else 0.0)
 	if P.st=="exec": want*=.7
+	if modo=="fuoco": want=3.8
 	var d:=Vector3(-sin(cy)*cos(cp),sin(cp),-cos(cy)*cos(cp)); var q:=PhysicsShapeQueryParameters3D.new(); var sf:=SphereShape3D.new(); sf.radius=.22; q.shape=sf; q.collision_mask=1; q.transform.origin=cf; q.motion=d*want
 	var r:=get_world_3d().direct_space_state.cast_motion(q); var ok:float=maxf(.9,want*r[0]) if r else want; cd+=(ok-cd)*(1-exp(-dt*(20.0 if ok<cd else 5.0))); var s:=scossa*.12
-	cam.position=cf+d*cd+Vector3(randf_range(-s,s),randf_range(-s,s),0); cam.look_at(cf+Vector3.UP*.1); cam.fov=lerpf(cam.fov,68.0 if P.sp>5.6 else 62.0,1-exp(-dt*4))
-func qualita(q:int):
-	qual=q; var v:=get_viewport(); v.msaa_3d=[Viewport.MSAA_2X,Viewport.MSAA_4X][q]; amb.volumetric_fog_enabled=q>0; amb.ssao_enabled=true; v.scaling_3d_scale=.8 if q==0 else 1.0
-	RenderingServer.directional_shadow_atlas_set_size([2048,4096][q],true); RenderingServer.directional_soft_shadow_filter_set_quality([2,3][q])
+	var c:=cf+d*cd; if T.dentro(c.x,c.z): c.y=maxf(c.y,T.quota(c.x,c.z)+.25)
+	cam.position=c+Vector3(randf_range(-s,s),randf_range(-s,s),0); cam.look_at(cf+Vector3.UP*.1); cam.fov=lerpf(cam.fov,68.0 if P.sp>5.6 else 62.0,1-exp(-dt*4))
+func qualita():
+	var q:int=Salva.O.q; var v:=get_viewport(); v.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X,Viewport.MSAA_4X][q]; v.screen_space_aa=1 if q==0 else 0; v.scaling_3d_scale=Salva.O.scala*(.8 if q==0 else 1.0)
+	amb.volumetric_fog_enabled=q>1; amb.ssao_enabled=q>0; amb.ssil_enabled=q>2; amb.glow_enabled=true
+	RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096,8192][q],true); RenderingServer.directional_soft_shadow_filter_set_quality([0,2,3,4][q]); soleN.directional_shadow_max_distance=[45,70,95,130][q]
+	for n in ["Erba","Papaveri","Foglie"]:
+		var N=Z.get_node_or_null(n)
+		if N:
+			for m in N.get_children():
+				if m is MultiMeshInstance3D: m.multimesh.visible_instance_count=int(m.multimesh.instance_count*[.35,.7,1.0,1.0][q]) if n!="Foglie" else -1
