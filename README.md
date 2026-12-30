@@ -4,7 +4,7 @@ Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Fatto con Go
 
 - `./gioca.sh` avvia il gioco.
 - `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, terra, salento).
-- Il motore non è nel repo: va messo in `strumenti/motore/godot` (Godot 4.8 stable).
+- Il motore non è nel repo: `strumenti/prepara-motore.sh` lo scarica in `strumenti/motore` (Linux, 1,4 GB con i modelli di esportazione).
 
 Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
 
@@ -21,8 +21,15 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - Caratteri: Alegreya Sans e Grenze Gotisch, OFL (`font/`).
 - Suoni e musiche: resi dalla versione Three.js di Controra.
 
-## Preparare i file per gli altri
-`strumenti/esporta.sh` crea in `dist/` lo zip per Windows e il tar.gz per Linux. Servono in `strumenti/motore/modelli/` i file `windows_release_x86_64.exe` e `linux_release.x86_64` dei modelli di esportazione ufficiali di Godot 4.8. La versione si cambia in `project.godot` (`config/version`), in `export_presets.cfg` e nei due `strumenti/leggimi-*.txt`.
+## Pacchetti e release
+A ogni push su `main` GitHub prepara i pacchetti Windows e Linux, controlla che i due programmi partano (senza schermo) e li lascia tra gli allegati dell'esecuzione (`.github/workflows/pacchetti.yml`).
+
+Per pubblicare una versione:
+1. Cambiare il numero in `project.godot` (`config/version`), `export_presets.cfg` (due volte, con `.0` in fondo) e nei due `strumenti/leggimi-*.txt`.
+2. Scrivere le novità in `note/<versione>.md`.
+3. Dopo il push su `main`, `git tag v<versione> && git push origin v<versione>`: la release esce da sola se tutte le prove passano.
+
+In locale: `strumenti/prepara-motore.sh` scarica Godot e i modelli di esportazione, `strumenti/esporta.sh` crea i pacchetti in `dist/`.
 
 ## Prove
 In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno schermo virtuale, con una cartella dati a parte. Servono `kwin_wayland` e una scheda video.

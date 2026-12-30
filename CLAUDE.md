@@ -18,7 +18,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - **Salvataggi compatibili**: un campo nuovo va in `Salva.nuova()`, così `Salva.aggiusta()` lo aggiunge alle partite vecchie. JSON restituisce float: gli interi vanno riconvertiti in `aggiusta()`. `items` e `seen` si riferiscono alle voci di `dati/gioco.json` per indice: aggiungere in fondo, non riordinare.
 - **`strumenti/costruisci_mondo.gd` e `costruisci_spiaggia.gd` riscrivono le scene**, comprese le modifiche fatte a mano nell'editor. Lanciarli solo se richiesto. Richiedono la scheda video, quindi niente `--headless`.
 - **Il terreno percorribile non viene dalle mesh**: sta in `dati/griglia_*.bin` (distanza dal bordo, cancello, quota). Spostare la geometria in una scena non cambia dove si cammina.
-- **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`.
+- **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`, con le novità in `note/<versione>.md`: `strumenti/esporta.sh` si ferma se i numeri non coincidono.
 
 ## Codice
 - Nomi, commenti, testi e messaggi di commit in italiano.
@@ -32,4 +32,4 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - Lore dalle leggende pugliesi, musica dal repertorio popolare.
 
 ## Pubblicazione
-L'utente gioca una versione prima di decidere. Niente push né release senza un suo sì esplicito.
+L'utente gioca una versione prima di decidere. Niente push né release senza un suo sì esplicito. Un tag `v*` pubblica la release da solo (GitHub Actions): non crearlo né caricarlo senza quel sì.

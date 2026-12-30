@@ -1,0 +1,79 @@
+# Prepara e prova i pacchetti Windows e Linux a ogni push su main; con un tag vX.Y.Z pubblica anche la release
+name: Pacchetti
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pacchetti-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+jobs:
+  prepara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Il tag corrisponde alla versione e ha le sue note
+        if: github.ref_type == 'tag'
+        run: |
+          V=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          test "$GITHUB_REF_NAME" = "v$V" || { echo "::error::Il tag è $GITHUB_REF_NAME ma project.godot dice $V"; exit 1; }
+          test -s "note/$V.md" || { echo "::error::Manca note/$V.md"; exit 1; }
+      - uses: actions/cache@v6
+        with:
+          path: strumenti/motore
+          key: motore-${{ hashFiles('strumenti/prepara-motore.sh') }}
+      - name: Motore e modelli di esportazione
+        run: strumenti/prepara-motore.sh
+      - name: Esporta
+        run: strumenti/esporta.sh
+      - name: Il programma Linux parte
+        run: strumenti/prove/avvio.sh dist/linux/Controra.x86_64
+      - name: Tutto si raggiunge a piedi
+        run: strumenti/prove/prova.sh raggiungibili && strumenti/prove/prova.sh percorsi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacchetti
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+  windows:
+    needs: prepara
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacchetti
+          path: pacchetti
+      - run: 7z x pacchetti/*-windows-x64.zip -oestratto
+      - name: Il programma Windows parte
+        run: strumenti/prove/avvio.sh estratto/Controra/Controra.exe
+  release:
+    needs: [prepara, windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacchetti
+          path: pacchetti
+      - name: Pubblica
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd pacchetti && sha256sum Controra-* | tee SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * --verify-tag --title "Controra ${GITHUB_REF_NAME#v}" --notes-file "../note/${GITHUB_REF_NAME#v}.md"
