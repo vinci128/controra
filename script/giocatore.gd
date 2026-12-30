@@ -1,0 +1,130 @@
+class_name Giocatore extends Attore
+var hp:=100.0; var reg:=0.0; var stm:=100.0; var std:=0.0; var fab:=100.0; var oil:=3; var oilc:=0.0; var inv:=0.0; var combo:=0; var combo_t:=0.0
+var dd:=.36; var ds:=0.0; var da:=0.0; var rot:=false; var hl:=.42; var cr:=false; var sw:=-1; var ex=null; var exd:=false; var curato:=false; var mantello:Mantello
+func nasci(gioco): crea(gioco,"brigante",1.0); mantello=Mantello.new(); sk.add_child(mantello); mantello.prepara(sk)
+func riempi(): hp=100; reg=0; stm=100; oil=3; oilc=0; fab=maxf(fab,100)
+func usa_fiato(n:float)->bool:
+	if stm<=0: return false
+	stm-=n; std=.55; return true
+func levetta()->float: var c:float=g.cy; return atan2(g.I.y*sin(c)-g.I.x*cos(c),g.I.y*cos(c)+g.I.x*sin(c))
+func forza()->float: return minf(1,Vector2(g.I.x,g.I.y).length())
+func gira():
+	var b=null
+	if g.mira and dist(g.mira)<7: b=g.mira
+	else:
+		var base:=levetta() if forza()>.3 else yaw; b=g.vicino(4.2,func(e,_d): return absf(ang(base,verso(e)))<1.5)
+	if b: yaw=verso(b)
+	elif forza()>.3: yaw=levetta()
+func prova_azione()->bool:
+	var I=g.I
+	if I.buf=="" or g.now-I.bt>.38: return false
+	var b:String=I.buf; var h=a.hits if st=="atk" and not a.has("art") else null
+	if not (st=="move" or st=="guard" or (st=="atk" and (t>a.can or (b=="dodge" and h!=null and (t<h[0].t-.1 or t>h[-1].t+.06))))): return false
+	if b=="dodge":
+		if not usa_fiato(17): return false
+		I.buf=""; var m:=forza()>.25; set_st("dodge"); rot=m; dd=.5 if m and not g.mira else .4 if m else .36; ds=(8.3 if not g.mira else 9.0) if m else -7.8; da=levetta() if m else yaw
+		if rot: yaw=da; an.azione([[0.0,&"Roll",.04],[dd,&"Roll",.92],[dd+.2,&"Roll",1.1]],.05)
+		else: an.azione([[0.0,&"Idle_Shield_Break",0.0,true],[.14,&"Idle_Shield_Break",.12,true],[.36,&"Idle_Shield_Break",.3]],.05)
+		g.sfx("dodge"); g.polvere(position,8); return true
+	if b=="heal":
+		I.buf=""
+		if oil<1: g.msg("Ampolle vuote: colpisci i nemici per riempirne una."); return false
+		set_st("heal"); curato=false; an.azione([[0.0,&"Consume",.1],[.95,&"Consume",Pose.clip[&"Consume"].l*.85]],.15); return true
+	if b=="art":
+		I.buf=""
+		if fab<100: g.msg("Arte non pronta: si carica colpendo."); return false
+		fab-=100; gira(); atk(Mosse.G.art); inv=.3; return true
+	if b=="light":
+		var q=g.vicino(3.2,func(e,_d): return (e.st=="groggy" or (e.ai=="idle" and not e.boss and absf(ang(e.yaw,e.verso(self)))>1.9)) and absf(ang(yaw,verso(e)))<1.6)
+		if q: I.buf=""; esegui(q); return true
+	if not usa_fiato(12.0 if b=="light" else 21.0): return false
+	I.buf=""; gira()
+	if b=="light": combo=(combo+1)%3 if g.now<combo_t else 0; atk(Mosse.G.l[combo]); combo_t=g.now+1.2
+	else: atk(Mosse.G.h)
+	sw=-1; return true
+func esegui(e):
+	set_st("exec"); ex=e; exd=false; yaw=verso(e); e.exec=true; var d:float=1.25+e.scala*.35; var q:Vector3=e.position-Vector3(sin(yaw),0,cos(yaw))*d; mov+=Vector3(q.x-position.x,0,q.z-position.z); inv=2
+	an.azione(Mosse.G.exec.chiavi,.12)
+	if e.st!="groggy": e.set_st("hit"); e.an.azione([[0.0,&"Hit_Chest",.05],[2.0,&"Hit_Chest",.12]],.1)
+func colpisci(h):
+	var any:=false; var ch:=1.55 if chg>=.4 else 1.0
+	for e in g.E:
+		if e.st=="dead" or e.exec or e.inv>0: continue
+		var d:float=dist(e)-e.scala*.35
+		if d>2.6 or (absf(ang(yaw,verso(e)))>h.get("arc",1.15) and d>.6): continue
+		any=true; e.ferisci(18*h.m*ch*(1.35 if e.st=="groggy" else 1.0),7*h.s*ch*(1.3 if ch>1 else 1.0),ch>1 or a.has("art"),h.s>2)
+	if any: g.fermo(.085 if h.s>2 else .05); g.scuoti(.25 if h.s>2 else .08); g.sfx("hit"); g.vibra(.12,.5)
+	elif h.k=="over": g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*1.9,12)
+func regole(dt:float):
+	t+=dt*(asp if st=="atk" else 1.0); inv=maxf(0,inv-dt); std-=dt; var I=g.I
+	if std<=0 and st!="atk": stm=minf(100,stm+dt*(20 if I.guard else 46))
+	reg=maxf(0,reg-dt*2.2); var m:=forza(); var tg:=0.0
+	match st:
+		"dead":
+			if t>3.6: g.rinasci()
+		"atk":
+			if a.has("charge") and not rel:
+				if t>=a.charge:
+					t=a.charge; chg+=dt
+					if chg>=.4 and not cr: cr=true; g.sfx("charge"); bagliore(Color(1.2,.6,.2)); g.lampi.getta((arma.nodo.global_transform*arma.punta),14,Color(3,1.7,.6),3,.4,0,.03)
+					if not I.heavy or chg>1.1: rel=true
+			else: cr=false
+			an.ta=t; var q=g.vicino(8,func(e,_d): return absf(ang(yaw,verso(e)))<.6); avanza(dt,dist(q)-(1+q.scala*.35) if q else 99.0)
+			while a and hi<a.hits.size() and t>=a.hits[hi].t-(.0 if sw==hi else .06):
+				if sw!=hi: sw=hi; g.sfx("swing")
+				if t<a.hits[hi].t: break
+				colpisci(a.hits[hi]); hi+=1; sw=-1
+			if t>=a.dur: libero()
+			elif I.buf=="dodge" and prova_azione(): pass
+			elif t>a.can and not prova_azione() and st=="atk" and (I.guard or m>.4 and t>a.can+.12): libero(.22)
+		"move","guard":
+			if not prova_azione():
+				st="guard" if I.guard else "move"
+				if m>.12:
+					var corre:bool=I.run and stm>0 and not I.guard and m>.6; tg=1.9 if I.guard else 6.6 if corre else 3.9*maxf(.45,m)
+					if corre: stm-=dt*11; std=.25
+					var d:=levetta(); spingi(sin(d)*tg*dt,cos(d)*tg*dt)
+					if g.mira and not corre: yaw+=ang(yaw,verso(g.mira))*(1-exp(-dt*14)); dirz=ang(yaw,d)
+					else: yaw+=ang(yaw,d)*(1-exp(-dt*13)); dirz=ang(yaw,d)*.4
+				elif g.mira: yaw+=ang(yaw,verso(g.mira))*(1-exp(-dt*12))
+		"dodge":
+			var u:=t/dd
+			if u<1: var v:=ds*(1.0 if u<.7 else (1-u)/.3*.8+.2); spingi(sin(da)*v*dt,cos(da)*v*dt)
+			if t>=dd: libero(.16)
+		"heal":
+			if t>.5 and not curato: curato=true; oil-=1; hp=minf(100,hp+42); reg=0; g.sfx("heal"); g.lampi.getta(mid(1.3),16,Color(2.2,1.7,.5),1.6,.7,-2,.03)
+			if m>.2: tg=1.3; var d:=levetta(); spingi(sin(d)*tg*dt,cos(d)*tg*dt)
+			if t>.95: libero()
+		"hit":
+			if t>hl: libero(.2)
+		"exec":
+			if t>.5 and not exd:
+				exd=true; g.fermo(.13); g.scuoti(.6); g.sfx("hit"); g.sfx("boom"); g.vibra(.3,1); ex.exec=false; ex.ferisci(18*(6.5 if ex.boss else 7.0),0,false,true)
+				if ex.st!="dead": ex.set_st("hit"); ex.an.azione([[0.0,&"Hit_Knockback",.05,true],[.5,&"Hit_Knockback",.5]],.05); ex.sg=0; ex.rdy=0
+			if t>1.45: libero()
+		"rest":
+			if t>1.6: libero(.4)
+	sp+=(tg-sp)*(1-exp(-dt*12)); fisica(dt)
+func libero(f:=.18): set_st("guard" if g.I.guard else "move"); an.az=null; an.stacca(f); sw=-1
+func subisci(e,dm:float,o:={}):
+	if st in ["dead","exec","rest"]: return ""
+	var s:Vector3=o.get("src",e.position); var al:=atan2(s.x-position.x,s.z-position.z); var I=g.I; var fury:bool=o.get("fury",false)
+	if inv>0 or (st=="dodge" and t<dd*.8 and not fury): return ""
+	var gu:bool=I.guard and (st=="guard" or st=="move") and absf(ang(yaw,al))<1.9; var pt:=mid(1.25)+Vector3(sin(al),0,cos(al))*.6
+	if gu and g.now-I.gT<.2*(.55 if I.gT-I.lastG<.22 else 1.0):
+		g.sfx("perfect"); g.fermo(.09); g.scuoti(.22); g.vibra(.15,.8); g.lampi.getta(pt,26,Color(4,3,1.4),8,.35,6,.035); g.lampi.getta(pt,8,Color(.8,2.4,3),4,.5,2,.04); g.lampo_luce(pt); bagliore(Color(.35,.6,1),.7); yaw=al; fab=minf(300,fab+9); stm=minf(100,stm+8); I.gT=g.now-.02
+		an.azione([[0.0,&"Sword_Block",.3,true],[.12,&"Sword_Block",.55,true],[.3,&"Sword_Block",.45]],.03); g.poi(.3,func(): if st in ["move","guard"]: an.az=null; an.stacca(.12))
+		if o.has("shot"): o.shot.own=true; o.shot.v*=-1.6; o.shot.l=2.0
+		else:
+			e.stordisci(52.0 if fury else 21.0*(1.15 if e.boss else 1.0)); e.show=2
+			if e.st=="atk" and not e.boss: e.set_st("hit"); e.an.azione([[0.0,&"Hit_Chest",.05,true],[.5,&"Hit_Chest",.4]],.05); e.cd=.7
+			else: e.an.scossa=.25
+		return "p"
+	if gu and not fury:
+		var v:=dm*.5; hp-=v; reg=minf(100-hp,reg+v); stm-=dm*.85+(42.0 if o.has("rompi") else 0.0); std=.8; g.sfx("block"); g.scuoti(.15); g.vibra(.1,.4); spingi(-sin(al)*.35,-cos(al)*.35); g.lampi.getta(pt,10,Color(3,1.4,.4),4,.4,8,.03); an.scossa=.35; an.scdir=PI/2
+		if stm<=0: stm=0; set_st("hit"); hl=1.05; an.azione([[0.0,&"Idle_Shield_Break",0.0,true],[.5,&"Idle_Shield_Break",.3],[1.05,&"Idle_Shield_Break",.35]],.05); g.msg("Guardia spezzata")
+	else:
+		var forte:=dm>28; hp-=dm; reg=0; g.sfx("hurt"); g.fermo(.07); g.scuoti(.5); g.vibra(.2,.9); yaw=al; set_st("hit"); hl=.42; inv=.35; bagliore(Color(1,.12,.06),.8); g.schegge.getta(mid(),12,Color(.35,.01,.01),4,.5,9,.035); spingi(-sin(al)*.7,-cos(al)*.7); g.rosso=.9
+		var c:StringName=&"Hit_Knockback" if forte else [&"Hit_Chest",&"Hit_Head"][randi()%2]; an.azione([[0.0,c,.02,true],[.42,c,minf(.45,Pose.clip[c].l)]],.04)
+	if hp<=0: hp=0; set_st("dead"); an.azione([[0.0,&"Death01",0.0],[Pose.clip[&"Death01"].l*.9,&"Death01",Pose.clip[&"Death01"].l]],.1); g.morte()
+	return ""
