@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/foglia.gdshader" id="1_gu15j"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gu15j")

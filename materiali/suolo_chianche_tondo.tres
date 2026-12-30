@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/suolo.gdshader" id="1_t27pv"]
+[ext_resource type="Texture2D" path="res://immagini/chianche.png" id="2_vf42e"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="3_ebtbr"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_t27pv")
+shader_parameter/disegno = ExtResource("2_vf42e")
+shader_parameter/grana = ExtResource("3_ebtbr")
+shader_parameter/passo = Vector2(0.18, 0.18)
+shader_parameter/rilievo = 1.6
+shader_parameter/lucido = 0.5
+shader_parameter/acceso = 0.0
+shader_parameter/uv_mesh = false
+shader_parameter/tono = 1.0
+shader_parameter/tondo = 1.0
+shader_parameter/satura = 1.0

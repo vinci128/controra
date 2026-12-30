@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/mondo.gdshader" id="1_n8ddr"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="2_m1ky4"]
+[ext_resource type="Texture2D" path="res://risorse/rilievo.tres" id="3_ktfg4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_n8ddr")
+shader_parameter/grana = ExtResource("2_m1ky4")
+shader_parameter/rilievo = ExtResource("3_ktfg4")
+shader_parameter/muschio = 0.5
+shader_parameter/umido = 0.0
+shader_parameter/mare = -6.4
+shader_parameter/tono = 0.92
+shader_parameter/polvere = Color(0.45, 0.2, 0.12, 1)
+shader_parameter/quota_polvere = -50.0

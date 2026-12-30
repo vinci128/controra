@@ -15,8 +15,8 @@ func via(x:float,z:float)->Array: # [distanza dal bordo (negativa dentro), quota
 func riva(x:float,z:float)->float: return minf(minf(19.5+sin(z*.13)*1.6-x,(58.0+sin(x*.17)*1.8-z)),x+75) # metri dalla linea del mare
 func quota(x:float,z:float)->float:
 	var v:=via(x,z); var r:=riva(x,z); var f:=smoothstep(.5,8.0,v[0]); var h:float=v[1]+no.get_noise_2d(x*2.2,z*2.2)*(.10+.5*f)+f*.35
-	h+=smoothstep(-13.0,-30.0,x)*4.0*smoothstep(1,9,v[0]); h+=smoothstep(-22.0,-40.0,z)*7.0
-	h=lerpf(-3.2,h,smoothstep(-13.0,7.0,r)); return h
+	h+=smoothstep(-13.0,-30.0,x)*4.0*smoothstep(1,9,v[0]); 
+	h=lerpf(-3.2,h,smoothstep(-13.0,7.0,r)); return lerpf(h,Terreno.di("vieste").quota(clampf(x,-16.5,29.5),z+2200)-(.03 if v[0]<0 else .0),smoothstep(-8,-15,z))
 func salva(m:Mesh,n:String)->Mesh:
 	ResourceSaver.save(m,"res://risorse/%s.res"%n,ResourceSaver.FLAG_COMPRESS); return load("res://risorse/%s.res"%n)
 func nodo(p:Node,n:Node,nome:String)->Node: n.name=nome; p.add_child(n); return n
@@ -37,12 +37,12 @@ func _init():
 		var m:=ShaderMaterial.new(); m.shader=load("res://shader/terra.gdshader"); m.set_shader_parameter("grana",load("res://risorse/grana.tres")); m.set_shader_parameter("rilievo",load("res://risorse/rilievo.tres")); m.set_shader_parameter("sabbia",sab); m.set_shader_parameter("scala",sc); m.set_shader_parameter("forza",fo); ResourceSaver.save(m,"res://materiali/%s.tres"%nome); return load("res://materiali/%s.tres"%nome)
 	var SAB:Material=mt.call("sabbia",1.0,.22,.45); var ROC:Material=mt.call("roccia",0.0,.13,.95); var CAL:Material=mt.call("calce",0.0,.3,.35)
 	# --- sabbia
-	var g:=Geo.new(); g.varia=.035; var S:=1.15; var nx:=105; var nz:=92; var P:=[]
+	var g:=Geo.new(); g.varia=.035; var S:=1.15; var nx:=105; var nz:=76; var P:=[]
 	var fr:=RandomNumberGenerator.new(); fr.seed=5
 	for j in nz+1:
 		var r:=[]
 		for i in nx+1:
-			var x:=-78.0+i*S+(fr.randf_range(-.3,.3) if i%nx else 0.0); var z:=-36.0+j*S+fr.randf_range(-.3,.3); r.append(Vector3(x,quota(x,z),z))
+			var x:=-78.0+i*S+(fr.randf_range(-.3,.3) if i%nx else 0.0); var z:=-17.0+j*S+fr.randf_range(-.3,.3); r.append(Vector3(x,quota(x,z),z))
 		P.append(r)
 	for j in nz:
 		for i in nx:
@@ -53,7 +53,7 @@ func _init():
 				g.tri(t[0],t[1],t[2],k)
 	solido(R,g.mesh(),"Sabbia",SAB)
 	# --- falesia bianca a strati, attorno alla spiaggia
-	var L:=[Vector2(27,-39),Vector2(17,-32),Vector2(6,-29),Vector2(-3,-32),Vector2(-14,-29),Vector2(-22,-18),Vector2(-27,-4),Vector2(-26,10),Vector2(-31,24),Vector2(-30,38),Vector2(-37,52),Vector2(-49,62),Vector2(-64,69),Vector2(-82,70),Vector2(-104,60),Vector2(-128,44)]
+	var L:=[Vector2(-29,-34),Vector2(-24,-26),Vector2(-22,-17),Vector2(-27,-4),Vector2(-26,10),Vector2(-31,24),Vector2(-30,38),Vector2(-37,52),Vector2(-49,62),Vector2(-64,69),Vector2(-82,70),Vector2(-104,60),Vector2(-128,44)]
 	var cur:=Curve2D.new()
 	for i in L.size():
 		var ta:Vector2=(L[mini(i+1,L.size()-1)]-L[maxi(i-1,0)])*.17; cur.add_point(L[i],-ta,ta)
@@ -98,7 +98,7 @@ func _init():
 	# --- massi: segnano il bordo della spiaggia
 	g=Geo.new(false,9); var gb:=Geo.new(false,2); var i0:=0; var bordo:=[]
 	for i in 420:
-		var x:=rng.randf_range(-30,24); var z:=rng.randf_range(-24,56); var v:=via(x,z)
+		var x:=rng.randf_range(-30,24); var z:=rng.randf_range(-14,56); var v:=via(x,z)
 		if v[0]<.35 or v[0]>9 or riva(x,z)<-7: continue
 		if x>-1 and x<5 and z>48.5: continue
 		var pic:bool=v[0]<2.2; var r:=rng.randf_range(.25,.75) if pic else rng.randf_range(.3,1.0)*(1.9 if rng.randf()<.14 else .8)
@@ -106,20 +106,6 @@ func _init():
 		if not pic and rng.randf()<.45: continue
 		g.sasso(Transform3D(Basis.from_euler(Vector3(rng.randf()*.7,rng.randf()*6,rng.randf()*.5)).scaled_local(Vector3(r*1.25,r*.8,r)),Vector3(x,quota(x,z)+r*.12,z)),c([0xe6dcc6,0xd6c9aa,0xcbbd9b,0xddd2ba][i%4]),1 if r<.9 else 2,.25,i)
 	solido(R,g.mesh(),"Massi",ROC)
-	# --- confini invisibili (contorno del percorso)
-	var F:=PackedVector3Array(); var st:=.8; var x:=-22.0
-	while x<20:
-		var z:=-26.0
-		while z<54:
-			var q:=[[x,z],[x+st,z],[x+st,z+st],[x,z+st]]; var d:=q.map(func(a): return via(a[0],a[1])[0]-.1); var e:=[]
-			for k in 4:
-				var h:=(k+1)%4
-				if (d[k]<0)!=(d[h]<0): var u:float=d[k]/(d[k]-d[h]); e.append(Vector3(lerpf(q[k][0],q[h][0],u),0,lerpf(q[k][1],q[h][1],u)))
-			for k in range(0,e.size()-1,2):
-				var a:Vector3=e[k]; var b:Vector3=e[k+1]; var g0:=Vector3.UP*-2; var g1:=Vector3.UP*9; F.append_array([a+g0,b+g0,a+g1,b+g0,b+g1,a+g1])
-			z+=st
-		x+=st
-	var cb:=StaticBody3D.new(); cb.collision_layer=2; nodo(R,cb,"Confini"); var cs:=CollisionShape3D.new(); var cp:=ConcavePolygonShape3D.new(); cp.backface_collision=true; cp.set_faces(F); cs.shape=cp; nodo(cb,cs,"Forma")
 	# --- Vieste sulla falesia: case bianche, campanile, castello
 	g=Geo.new(false,6); g.varia=.03; var luce:=Geo.new(false,1)
 	var casa:=func(o:Vector3,dir:Vector2,w:float,h:float,pr:float):
@@ -140,14 +126,6 @@ func _init():
 		for f in 3:
 			if rng.randf()<(.12 if f else .2): continue
 			var d:Vector2=o[1]; var p:Vector3=o[0]-Vector3(d.x,0,d.y)*(f*5.2+rng.randf_range(0,1.5)); casa.call(p+Vector3(0,f*1.6-.4,0),d.rotated(rng.randf_range(-.15,.15)),rng.randf_range(3.6,5.4),rng.randf_range(4,7.5)+f*1.3,rng.randf_range(4,5.5))
-	var ca:=orli[int(orli.size()*.42)][0] as Vector3-Vector3(14,0,-2) # campanile
-	g.scatola(Transform3D(Basis(),ca+Vector3(0,9,0)),Vector3(4.4,26,4.4),c(0xefe5cc)); g.scatola(Transform3D(Basis(),ca+Vector3(0,22.3,0)),Vector3(5,.5,5),c(0xd6c39a)); g.tubo([[ca+Vector3(0,22,0),Vector3(0,0,2),Vector3(2,0,0),c(0x6f8a7a)],[ca+Vector3(0,24,0),Vector3(0,0,2.1),Vector3(2.1,0,0),c(0x6f8a7a)],[ca+Vector3(0,26,0),Vector3(0,0,1),Vector3(1,0,0),c(0x6f8a7a)],[ca+Vector3(0,28.6,0),Vector3(0,0,.05),Vector3(.05,0,0),c(0x6f8a7a)]],8)
-	var K:=Vector3(7,20.5,-42); var m1:=c(0xdccba6) # castello svevo, a picco sulla spiaggia
-	g.scatola(Transform3D(Basis(),K+Vector3(0,2,0)),Vector3(22,19,14),m1); g.scatola(Transform3D(Basis(),K+Vector3(0,11.8,0)),Vector3(23,.7,15),c(0xc4b188)); g.scatola(Transform3D(Basis(),K+Vector3(2,14,-1)),Vector3(11,6,8),m1)
-	for q in [[-11,7],[11,7],[-11,-7],[11,-7]]:
-		var o:=K+Vector3(q[0],-10,q[1]); g.tubo([[o,Vector3(0,0,5.4),Vector3(5.4,0,0),m1],[o+Vector3(0,21,0),Vector3(0,0,4.1),Vector3(4.1,0,0),m1],[o+Vector3(0,21.1,0),Vector3(0,0,4.5),Vector3(4.5,0,0),c(0xc4b188)],[o+Vector3(0,22.2,0),Vector3(0,0,4.5),Vector3(4.5,0,0),c(0xc4b188)]],5)
-	for i in 12: g.scatola(Transform3D(Basis(),K+Vector3(-10+i*1.8,12.7,7)),Vector3(.95,1.2,.7),m1)
-	for i in 4: luce.scatola(Transform3D(Basis(),K+Vector3(-6+i*4,6,7.05)),Vector3(.6,1.5,.1),c(0xffb45e))
 	solido(R,g.mesh(),"Vieste",CAL,false)
 	var ml:=StandardMaterial3D.new(); ml.vertex_color_use_as_albedo=true; ml.emission_enabled=true; ml.emission=Color(1,.5,.18); ml.emission_energy_multiplier=2.4; ResourceSaver.save(ml,"res://materiali/finestre.tres"); solido(R,luce.mesh(),"Finestre",load("res://materiali/finestre.tres"),false)
 	# --- scoglio col faro, al largo
@@ -179,7 +157,7 @@ func _init():
 					for k in 5: var u:=k/4.0; var uu:=clampf(j/6.0+e*u*.4,0,1); var X:=px+1.9*uu; var Z:=pz+.8*uu; R2.append([Vector3(X,quota(X,Z)+2.25-.35*sin(uu*PI)-u*1.7,Z),Vector3(0,0,.01),Vector3(.01,0,0),c(0x506064)])
 					g.tubo(R2,3)
 	for i in 120:
-		var X:=rng.randf_range(-27,20); var Z:=rng.randf_range(-22,54); var v:=via(X,Z)
+		var X:=rng.randf_range(-27,20); var Z:=rng.randf_range(-15,54); var v:=via(X,Z)
 		if v[0]<1.3 or riva(X,Z)<4 or rng.randf()<.5: continue
 		var r:=rng.randf_range(.5,1.2); var y:=quota(X,Z)
 		for k in 11:
@@ -193,35 +171,17 @@ func _init():
 		bl.tri(o-la*.014,o+la*.014,o+d*.12+Vector3.UP*h*.6,kb); bl.c[-1].a=.6; bl.tri(o+la*.014,o+d*.12+Vector3.UP*h*.6+la*.01,o+d*.34+Vector3.UP*h,kb); bl.c[-1]=Color(K1,1.0); bl.c[-2]=Color(K1,.6)
 	var me:=ShaderMaterial.new(); me.shader=load("res://shader/erba.gdshader"); ResourceSaver.save(me,"res://materiali/sparto.tres"); var pos:=[]
 	for i in 9000:
-		var X:=rng.randf_range(-29,21); var Z:=rng.randf_range(-24,57); var v:=via(X,Z)
+		var X:=rng.randf_range(-29,21); var Z:=rng.randf_range(-16,57); var v:=via(X,Z)
 		if v[0]<.7 or riva(X,Z)<3.5 or no2.get_noise_2d(X*1.7,Z*1.7)<-.02: continue
 		pos.append(Transform3D(Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*rng.randf_range(.6,1.25)),Vector3(X,quota(X,Z)-.03,Z)))
 	var mm:=MultiMesh.new(); mm.transform_format=MultiMesh.TRANSFORM_3D; mm.mesh=salva(bl.mesh(load("res://materiali/sparto.tres")),"sparto"); mm.instance_count=pos.size()
 	for i in pos.size(): mm.set_instance_transform(i,pos[i])
 	ResourceSaver.save(mm,"res://risorse/sparto_istanze.res"); var mi:=MultiMeshInstance3D.new(); mi.multimesh=load("res://risorse/sparto_istanze.res"); mi.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; nodo(R,mi,"Sparto"); print("sparto ",pos.size())
-	# --- mare: fitto vicino, rado lontano
-	g=Geo.new(); var MX:=PlaneMesh.new(); MX.size=Vector2(150,150); MX.subdivide_width=150; MX.subdivide_depth=150; var mm2:=ShaderMaterial.new(); mm2.shader=load("res://shader/mare.gdshader"); mm2.set_shader_parameter("onde",load("res://risorse/onde.tres")); mm2.set_shader_parameter("grana",load("res://risorse/grana.tres")); ResourceSaver.save(mm2,"res://materiali/mare.tres")
-	var ma:=MeshInstance3D.new(); ma.mesh=MX; ma.material_override=load("res://materiali/mare.tres"); ma.position=Vector3(22,0,62); ma.cast_shadow=0; nodo(R,ma,"Mare")
-	for q in [[Vector3(22,-.1,437),Vector2(1500,600)],[Vector3(422,-.1,37),Vector2(650,200)],[Vector3(-403,-.1,62),Vector2(700,150)],[Vector3(422,-.1,-163),Vector2(650,200)]]:
-		var l:=MeshInstance3D.new(); var pm:=PlaneMesh.new(); pm.size=q[1]; l.mesh=pm; l.position=q[0]; l.material_override=load("res://materiali/mare.tres"); l.cast_shadow=0; nodo(R,l,"MareLontano%d"%R.get_child_count())
 	# --- focara
-	g=Geo.new(false,4); var fo:=Vector3(2.8,quota(2.8,5.5),5.5); g.varia=.1
+	g=Geo.new(false,4); var fo:=Vector3(2.6,quota(2.6,7),7); g.varia=.1
 	for i in 18: var a:=i*.72; var r:=.52-(i/9)*.17; g.cono(Transform3D(Basis.from_euler(Vector3(-sin(a)*.5,0,cos(a)*.5)),fo+Vector3(cos(a)*r,-.05+(i/9)*.2,sin(a)*r)),.075,.05,1.05,c([0x4a332a,0x5c4030,0x3a2822][i%3]),6)
 	for i in 11: var a:=i*TAU/11; g.sasso(Transform3D(Basis.from_euler(Vector3(i,i,0)).scaled_local(Vector3.ONE*.24),fo+Vector3(cos(a)*.95,.05,sin(a)*.95)),c(0xb8a98a),1,.2,i)
 	var fn:=Node3D.new(); fn.position=Vector3.ZERO; nodo(R,fn,"Focara"); solido(fn,g.mesh(),"Fascina",ML)
-	var mf:=ShaderMaterial.new(); mf.shader=load("res://shader/fuoco.gdshader"); var fq:=MeshInstance3D.new(); var qm:=QuadMesh.new(); qm.size=Vector2(1.7,2.3); qm.center_offset=Vector3(0,1.05,0); fq.mesh=qm; fq.material_override=mf; fq.position=fo+Vector3(0,.12,0); fq.cast_shadow=0; nodo(fn,fq,"Fiamma")
-	var ol:=OmniLight3D.new(); ol.position=fo+Vector3(0,1.3,0); ol.light_color=Color(1,.48,.17); ol.light_energy=5; ol.omni_range=11; ol.shadow_enabled=true; ol.light_volumetric_fog_energy=.7; nodo(fn,ol,"Luce")
-	# --- nebbia del boss
-	var ne:=MeshInstance3D.new(); var qn:=QuadMesh.new(); qn.size=Vector2(9.5,5); ne.mesh=qn; var mn:=ShaderMaterial.new(); mn.shader=load("res://shader/nebbia.gdshader"); ne.material_override=mn; ne.position=Vector3(0,quota(0,18.5)+2.3,18.5); ne.cast_shadow=0; nodo(R,ne,"Nebbia")
-	# --- luce e aria
-	var so:=DirectionalLight3D.new(); so.light_color=Color(1,.74,.5); so.light_energy=2.0; so.shadow_enabled=true; so.light_angular_distance=.8; so.directional_shadow_max_distance=95; so.directional_shadow_split_1=.08; so.directional_shadow_split_2=.22; so.directional_shadow_split_3=.5; so.shadow_blur=1.2; so.light_volumetric_fog_energy=1.6; so.transform=Transform3D(Basis.looking_at(-Vector3(-.42,.5,1).normalized()),Vector3.ZERO); nodo(R,so,"SoleNero")
-	var ri:=DirectionalLight3D.new(); ri.light_color=Color(.52,.55,.95); ri.light_energy=.38; ri.light_specular=.2; ri.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY; ri.transform=Transform3D(Basis.looking_at(-Vector3(.5,.8,-1).normalized()),Vector3.ZERO); ri.light_volumetric_fog_energy=0; nodo(R,ri,"Riempimento")
-	var we:=WorldEnvironment.new(); var e:=Environment.new(); e.background_mode=Environment.BG_SKY; var sk:=Sky.new(); var ms:=ShaderMaterial.new(); ms.shader=load("res://shader/cielo.gdshader"); sk.sky_material=ms; sk.process_mode=Sky.PROCESS_MODE_INCREMENTAL; sk.radiance_size=Sky.RADIANCE_SIZE_128; e.sky=sk
-	e.ambient_light_source=Environment.AMBIENT_SOURCE_SKY; e.ambient_light_sky_contribution=.75; e.ambient_light_color=Color(.30,.27,.46); e.ambient_light_energy=1.35; e.tonemap_mode=Environment.TONE_MAPPER_ACES; e.tonemap_exposure=.95; e.tonemap_white=5.0; e.ssao_enabled=true; e.ssao_radius=1.4; e.ssao_intensity=2.4
-	e.glow_enabled=true; e.glow_intensity=.55; e.glow_bloom=.04; e.glow_hdr_threshold=1.15; e.volumetric_fog_enabled=true; e.volumetric_fog_density=.0012; e.volumetric_fog_albedo=Color(.95,.72,.62); e.volumetric_fog_anisotropy=.62; e.volumetric_fog_length=110; e.volumetric_fog_ambient_inject=.1; e.volumetric_fog_sky_affect=0.0
-	e.fog_enabled=true; e.fog_light_color=Color(.24,.08,.07); e.fog_density=.0012; e.fog_sky_affect=0; e.adjustment_enabled=true; e.adjustment_saturation=1.0; e.adjustment_contrast=1.04; we.environment=e; nodo(R,we,"Aria")
-	for n in [["Partenza",Vector3(1.2,0,3.0)],["ArenaCentro",Vector3(0,0,36)],["Boss",Vector3(0,0,43)],["Marinaio1",Vector3(-3,0,13.5)],["Marinaio2",Vector3(2.4,0,16.2)],["Marinaio3",Vector3(-6.5,0,-14)]]:
-		var m:=Marker3D.new(); m.position=n[1]; m.position.y=quota(n[1].x,n[1].z)+.1; nodo(R,m,n[0])
 	var pr:=func(f,n): 
 		for h in n.get_children(): h.owner=R; f.call(f,h)
 	pr.call(pr,R)

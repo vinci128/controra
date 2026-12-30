@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/mare.gdshader" id="1_8ia3n"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="2_ivmg1"]
+[ext_resource type="Texture2D" path="res://risorse/onde.tres" id="3_e41h4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8ia3n")
+shader_parameter/onde = ExtResource("3_e41h4")
+shader_parameter/grana = ExtResource("2_ivmg1")
+shader_parameter/giorno = 0.0
+shader_parameter/riva = Vector2(14, 2254)
+shader_parameter/mosso = 0.0

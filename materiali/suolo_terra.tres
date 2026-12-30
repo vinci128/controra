@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/suolo.gdshader" id="1_nbfpv"]
+[ext_resource type="Texture2D" path="res://immagini/terra.png" id="2_kblp5"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="3_otwkh"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nbfpv")
+shader_parameter/disegno = ExtResource("2_kblp5")
+shader_parameter/grana = ExtResource("3_otwkh")
+shader_parameter/passo = Vector2(0.106, 0.106)
+shader_parameter/rilievo = 1.1
+shader_parameter/lucido = 0.0
+shader_parameter/acceso = 0.0
+shader_parameter/uv_mesh = false
+shader_parameter/tono = 0.62
+shader_parameter/tondo = 0.0
+shader_parameter/satura = 0.62

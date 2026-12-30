@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/luce.gdshader" id="1_gvr5p"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gvr5p")
+shader_parameter/forza = 0.25

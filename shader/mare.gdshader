@@ -1,11 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled,depth_draw_always;
 uniform sampler2D prof:hint_depth_texture,filter_linear_mipmap; uniform sampler2D schermo:hint_screen_texture,filter_linear_mipmap;
-uniform sampler2D onde:repeat_enable,hint_normal; uniform sampler2D grana:repeat_enable; uniform float giorno=0.;
+uniform sampler2D onde:repeat_enable,hint_normal; uniform sampler2D grana:repeat_enable; uniform float giorno=0.; uniform vec2 riva=vec2(14.,54.); uniform float mosso=0.;
 varying vec3 w; varying float cr;
 vec3 onda(vec2 p,vec2 d,float l,float a,float t){float k=TAU/l,f=k*(dot(d,p)-sqrt(9.8/k)*t*.55);return vec3(-d.x*a*cos(f)*.6,a*sin(f),-d.y*a*cos(f)*.6);}
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;float t=TIME;
-	float lon=smoothstep(4.,40.,length(vec2(max(w.x-14.,0.),max(w.z-54.,0.))));float q=.35+.65*lon;
+	float lon=smoothstep(4.,40.,length(vec2(max(w.x-riva.x,0.),max(w.z-riva.y,0.))));float q=max(.35+.65*lon,mosso);
 	vec3 o=onda(w.xz,normalize(vec2(-.75,-.65)),19.,.24*q,t)+onda(w.xz,normalize(vec2(-.95,-.2)),11.,.13*q,t+4.)+onda(w.xz,normalize(vec2(-.3,-.9)),6.3,.06*q,t+1.);
 	cr=o.y;VERTEX+=o;w+=o;}
 void fragment(){

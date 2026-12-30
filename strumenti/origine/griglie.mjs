@@ -1,0 +1,12 @@
+// Dalle griglie esportate (0/1/cancello, quota) ricava dati/griglia_<zona>.bin: per cella [distanza dal bordo i8 in 1/16 m, cancello u8, quota i16 in cm]
+// node griglie.mjs <cartella esportata> <dati>
+import fs from 'fs';import zlib from 'zlib';const [,,src,dst]=process.argv;const M=JSON.parse(fs.readFileSync(src+'/mondo.json'));const info={};
+for(const n in M.griglie){const{w,h,passo,x0,z0}=M.griglie[n],b=fs.readFileSync(`${src}/griglia_${n}.bin`),N=w*h,m=b.subarray(0,N),q=new Float32Array(b.buffer.slice(b.byteOffset+N,b.byteOffset+N*5));
+ const edt=v=>{const D=new Float64Array(N).fill(1e9),f=(n,g,s)=>{const d=new Float64Array(n),k=new Int32Array(n),z=new Float64Array(n+1);let j=0;k[0]=0;z[0]=-1e20;z[1]=1e20;for(let i=1;i<n;i++){let s1;do{const r=k[j];s1=(g(i)+i*i-g(r)-r*r)/(2*i-2*r);if(s1<=z[j])j--;else break}while(j>=0);j++;k[j]=i;z[j]=s1;z[j+1]=1e20}j=0;for(let i=0;i<n;i++){while(z[j+1]<i)j++;d[i]=(i-k[j])**2+g(k[j])}for(let i=0;i<n;i++)s(i,d[i])};
+  for(let i=0;i<N;i++)D[i]=v(i)?0:1e9;for(let x=0;x<w;x++){const c=new Float64Array(h);for(let y=0;y<h;y++)c[y]=D[y*w+x];f(h,i=>c[i],(i,d)=>D[i*w+x]=d)}for(let y=0;y<h;y++){const c=D.slice(y*w,y*w+w);f(w,i=>c[i],(i,d)=>D[y*w+i]=d)}return D.map(Math.sqrt)};
+ const a=edt(i=>!m[i]),c=edt(i=>m[i]);let s=new Float64Array(N);for(let i=0;i<N;i++)s[i]=(m[i]?a[i]-.5:.5-c[i])*passo;
+ for(let k=0;k<2;k++){const t=s.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;t[i]=(s[i]*4+(s[i-1]+s[i+1]+s[i-w]+s[i+w])*2+s[i-w-1]+s[i-w+1]+s[i+w-1]+s[i+w+1])/16}s=t}
+ let Q=q.slice(),K=m.map(v=>v?1:0);for(let k=0;k<4;k++){const Q2=Q.slice(),K2=K.slice();for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(K[i])continue;let t=0,u=0;for(const o of[-1,1,-w,w,-w-1,-w+1,w-1,w+1])if(K[i+o]){t+=Q[i+o];u++}if(u){Q2[i]=t/u;K2[i]=1}}Q=Q2;K=K2}
+ const o=Buffer.alloc(N*4);for(let i=0;i<N;i++){o.writeInt8(Math.max(-127,Math.min(127,Math.round(s[i]*16))),i*4);o[i*4+1]=m[i]>1?m[i]-1:0;o.writeInt16LE(Math.max(-32000,Math.min(32000,Math.round(Q[i]*100))),i*4+2)}
+ fs.writeFileSync(`${dst}/griglia_${n}.bin`,zlib.gzipSync(o));info[n]={x0,z0,w,h,passo};console.log(n,N,[...new Set(m)])}
+M.griglie=info;for(const k of['gruppi','piani','righe','raggi','luci','segLuci','lum','cols'])delete M[k];const C=JSON.parse(fs.readFileSync(src+'/mondo.json'));M.cols=C.cols;fs.writeFileSync(dst+'/gioco.json',JSON.stringify(M));console.log(M.cancelli);

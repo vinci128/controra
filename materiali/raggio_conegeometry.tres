@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/raggio.gdshader" id="1_uxsu2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_uxsu2")
+shader_parameter/colore = Color(1, 0.84705883, 0.5647059, 1)
+shader_parameter/forza = 0.13

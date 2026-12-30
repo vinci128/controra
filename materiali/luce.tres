@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/luce.gdshader" id="1_s43w5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_s43w5")
+shader_parameter/forza = 2.6
