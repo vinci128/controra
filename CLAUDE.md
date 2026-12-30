@@ -11,8 +11,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - Prova veloce, senza finestra: `CONTRORA_DATI=<cartella temporanea> CONTRORA_PROVA=1 strumenti/motore/godot --headless --path . --quit-after 300`. Contano gli errori di script. Gli avvisi all'uscita su ObjectDB e risorse ancora in uso ci sono già.
 - Dopo aver aggiunto risorse o `class_name`: `strumenti/motore/godot --headless --path . --import`.
 - Pacchetti Windows e Linux: `strumenti/esporta.sh`, risultato in `dist/`.
-
-Non ci sono test automatici nel repo.
+- Prove automatiche: `strumenti/prove/tutte.sh` (circa 8 minuti, meglio in sottofondo) o `strumenti/prove/prova.sh <nome> [variante]`. Elenco nel README. Dopo una modifica bastano quelle che la riguardano.
 
 ## Attenzione
 - **Partita dell'utente**: sta in `~/.local/share/godot/app_userdata/Controra`. Nelle prove impostare sempre `CONTRORA_DATI` su un'altra cartella esistente. Non toccare nemmeno `~/.config/Controra`, la partita della versione Three.js.
