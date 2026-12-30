@@ -1,0 +1,12 @@
+CONTRORA 2.0.0
+
+Estrai tutta la cartella dallo zip, poi apri Controra.exe.
+
+Windows può mostrare un avviso ("PC protetto da Windows") perché il gioco non è firmato:
+scegli "Ulteriori informazioni" e poi "Esegui comunque".
+
+Serve una scheda video con Vulkan o DirectX 12. Se il gioco va lento, abbassa
+Qualità grafica o Risoluzione interna dalle Opzioni. F11 passa da schermo intero a finestra.
+Tastiera e mouse oppure controller: i comandi sono nel menu Comandi.
+
+I salvataggi stanno in %APPDATA%\Godot\app_userdata\Controra

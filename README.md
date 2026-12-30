@@ -19,3 +19,6 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - Animazioni: Universal Animation Library 1 e 2 di Quaternius, CC0 (`modelli/LICENZA-Quaternius.txt`).
 - Caratteri: Alegreya Sans e Grenze Gotisch, OFL (`font/`).
 - Suoni e musiche: resi dalla versione Three.js di Controra.
+
+## Preparare i file per gli altri
+`strumenti/esporta.sh` crea in `dist/` lo zip per Windows e il tar.gz per Linux. Servono in `strumenti/motore/modelli/` i file `windows_release_x86_64.exe` e `linux_release.x86_64` dei modelli di esportazione ufficiali di Godot 4.8. La versione si cambia in `project.godot` (`config/version`), in `export_presets.cfg` e nei due `strumenti/leggimi-*.txt`.

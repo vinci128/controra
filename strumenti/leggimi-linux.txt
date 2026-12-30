@@ -1,0 +1,10 @@
+CONTRORA 2.0.0
+
+Estrai la cartella e avvia ./Controra.x86_64
+(se serve: chmod +x Controra.x86_64).
+
+Serve una scheda video con Vulkan. Se il gioco va lento, abbassa Qualità grafica
+o Risoluzione interna dalle Opzioni. F11 passa da schermo intero a finestra.
+Tastiera e mouse oppure controller: i comandi sono nel menu Comandi.
+
+I salvataggi stanno in ~/.local/share/godot/app_userdata/Controra
