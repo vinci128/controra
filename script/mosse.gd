@@ -29,7 +29,8 @@ static func carica():
 	var D:=Terreno.gioco(); G=D.pa; T=D.et
 	G.l[2].hits[0].k="giro"
 	for A in G.l: pronta(A)
-	for k in ["h","normanna","saracena","murgia"]: pronta(G[k])
+	for k in G:
+		if k!="l": for A in (G[k] if G[k] is Array else [G[k]]): pronta(A)
 	for n in T:
 		for A in T[n].atk: pronta(A)
 	FURIA=pronta({min=0.0,max=6.0,fury=1,hits=[{t=1.1,k="thrust",adv=3.6,m=1.5},{t=1.75,k="horiz",adv=.8,arc=1.6}],dur=2.5})

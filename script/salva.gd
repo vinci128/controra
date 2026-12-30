@@ -1,6 +1,6 @@
 class_name Salva
 # Partita, opzioni e comandi. I file stanno nella cartella dati del gioco (CONTRORA_DATI per le prove)
-static var O:={q=2,scala=1.0,vol=.7,mus=1.0,eff=1.0,testo=1.0,campo=62.0,trem=1.0,sens=1.0,invY=false,vib=true,fps=false,pieno=true,kb={},pad={}}
+static var O:={q=2,scala=1.0,vol=.7,mus=1.0,eff=1.0,testo=1.0,campo=62.0,trem=1.0,avvisi=true,sens=1.0,invY=false,vib=true,fps=false,pieno=true,kb={},pad={}}
 static func cartella()->String:
 	var e:=OS.get_environment("CONTRORA_DATI"); return e if e else "user://"
 static func file(n:String)->String: return cartella().path_join(n)
@@ -15,7 +15,7 @@ static func scrivi(n:String,d):
 	if n=="partita.json" and buona(n): DirAccess.copy_absolute(file(n),file(n+".bak"))
 	DirAccess.rename_absolute(file(n+".tmp"),file(n))
 static func nuova()->Dictionary:
-	return {w="normanna",lv={v=0,r=0,f=0,t=0},tears=0,fire=4,seen=range(13).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},uso=null,scene=[],tip={}}
+	return {w="normanna",lv={v=0,r=0,f=0,t=0},tears=0,fire=4,seen=range(13).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},uso=null,scene=[],tip={},lame=["normanna","saracena","murgia"]}
 static func buona(n:String)->bool: var s=leggi(n); return s is Dictionary and s.has("lv")
 # se la partita e' rovinata si usa il salvataggio prima
 static func partita(n:="partita.json"):
@@ -44,6 +44,7 @@ static func aggiusta(s:Dictionary)->Dictionary:
 	s.items=s.items.map(func(i): return int(i))
 	for b in Gioco.REL_BOSS: # fino alla 2.0.0 uscendo subito dopo un boss il premio andava perso
 		if s.boss.get(b,false) and not s.rel.has(Gioco.REL_BOSS[b]): s.rel.append(Gioco.REL_BOSS[b])
+	if s.boss.get("tarantata",false) and not s.lame.has("falce"): s.lame.append("falce")
 	while s.seen.size()<13: s.seen.append(false)
 	return s
 static func opzioni():

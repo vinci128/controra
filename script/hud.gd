@@ -68,8 +68,18 @@ func _gioco(S:Vector2):
 	if g.mira and g.mira.st!="dead":
 		var q:Vector3=g.mira.mid(1.2)
 		if not g.cam.is_position_behind(q): var p:Vector2=g.cam.unproject_position(q); d.draw_circle(p,6,Color(0,0,0,.5)); d.draw_circle(p,4,Color(1,.92,.75))
+	if Salva.O.avvisi: _avvisi(S)
 	if g.boss:
 		var e=g.boss; var w:=minf(760,S.x*.62); var x:=(S.x-w)/2; var yy:=S.y-74; scritta(Vector2(x,yy-12),nome_boss,30,FT); barra(Rect2(x,yy,w,13),e.hp/e.mx,Color(.68,.13,.1),bv,Color(.85,.6,.35)); barra(Rect2(x,yy+20,w,5),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.97,.85) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
 		if e.show>0 and e.num>0: scritta(Vector2(x,yy-12),str(int(e.num)),26,FB,2,w)
 	if g.azione_ora: 
 		var t:="%s  (%s)"%[g.azione_ora[0],g.lab("act")]; var w:=FB.get_string_size(t,0,-1,24).x+48; var r:=Rect2((S.x-w)/2,S.y*.74,w,46); d.draw_rect(r,Color(.08,.04,.07,.85)); d.draw_rect(r,ORO,false,1.5); scritta(r.position+Vector2(0,31),t,24,FB,1,w)
+# chi sta per colpire da fuori vista: una freccia rossa dalla sua parte
+func fuori(e)->bool:
+	var q:Vector3=e.mid(1.1); return g.cam.is_position_behind(q) or not Rect2(Vector2.ZERO,d.size).grow(-20).has_point(g.cam.unproject_position(q))
+func minaccia(e)->bool: return e.st=="atk" and e.a!=null and e.hi<e.a.hits.size() and g.P.dist(e)<10 and fuori(e)
+func _avvisi(S:Vector2):
+	for e in g.E:
+		if not minaccia(e): continue
+		var r:=Attore.ang(g.cy,g.P.verso(e)); var v:=Vector2(-sin(r),-cos(r)); var p:=S/2+v*S.y*.3; var l:=v.orthogonal(); var u:=clampf(1-(e.a.hits[e.hi].t-e.t)*1.2,.45,1); var k:=1+.25*u
+		for q in [[1.3,Color(.04,.01,.03,u*.85)],[1.12,Color(1,.86,.7,u)],[.9,Color(1,.16,.06,u)]]: var m:float=q[0]*k; d.draw_colored_polygon(PackedVector2Array([p+v*30*m,p+l*30*m-v*12*m,p-v*3*m,p-l*30*m-v*12*m]),q[1])

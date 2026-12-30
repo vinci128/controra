@@ -4,7 +4,7 @@ var g; var R:Control; var scr:=""; var pagU=""; var cap=null; var capT:=0; var d
 var SQ:=[]; var si:=0; var sf=null; var DL={}; var di:=0; var rip:=0.0; var dirP:=""; var tast:=false; var conf:=false
 const CH:=Color(.97,.93,.85); const ORO:=Color(.9,.72,.4); const TEN:=Color(.85,.78,.72)
 const LV={v=["Vita","Più salute"],r=["Fiato","Più stamina"],f=["Forza","Più danno"],t=["Mestiere","Recuperi più vita in guardia, parata perfetta più ampia"]}
-const REGOLE=[["Parata perfetta","Premi Guardia un attimo prima del colpo: nessun danno, e il nemico si sbilancia."],["Guardia","Tenuta, trasforma parte del danno in vita chiara: la riprendi colpendo subito."],["Bagliore rosso","Attacco furioso. Si ferma solo con la parata perfetta, oppure esci dalla sua portata."],["Barra che lampeggia","Il nemico sta per cedere: colpiscilo con un Forte caricato o un'Arte, poi avvicinati e premi Colpo per il colpo fatale."],["Alle spalle","Colpo da dietro su chi non ti ha visto è fatale."],["Olio","Cura. Finite le ampolle, colpendo i nemici ne riempi una."],["Guardia rotta","Spallate e calci tolgono molto fiato a chi resta in guardia: schiva di lato."],["Cerchi e anelli","I cerchi a terra scoppiano quando si riempiono: spostati. Gli anelli si attraversano schivando."],["Oggetti","Friselle, peperoncino e sale si trovano per terra o si barattano. «Usa oggetto» consuma quello mostrato sotto le barre, «Cambia oggetto» passa al successivo."],["Focara","Da una focara accesa puoi viaggiare verso tutte le altre che hai già acceso."],["Affila","Il filo si consuma: tieni fermo il passo e affila la lama."]]
+const REGOLE=[["Parata perfetta","Premi Guardia un attimo prima del colpo: nessun danno, e il nemico si sbilancia."],["Guardia","Tenuta, trasforma parte del danno in vita chiara: la riprendi colpendo subito."],["Freccia rossa","Qualcuno che non vedi sta per colpirti da quella parte. Si toglie dalle Opzioni."],["Bagliore rosso","Attacco furioso. Si ferma solo con la parata perfetta, oppure esci dalla sua portata."],["Barra che lampeggia","Il nemico sta per cedere: colpiscilo con un Forte caricato o un'Arte, poi avvicinati e premi Colpo per il colpo fatale."],["Alle spalle","Colpo da dietro su chi non ti ha visto è fatale."],["Olio","Cura. Finite le ampolle, colpendo i nemici ne riempi una."],["Guardia rotta","Spallate e calci tolgono molto fiato a chi resta in guardia: schiva di lato."],["Cerchi e anelli","I cerchi a terra scoppiano quando si riempiono: spostati. Gli anelli si attraversano schivando."],["Oggetti","Friselle, peperoncino e sale si trovano per terra o si barattano. «Usa oggetto» consuma quello mostrato sotto le barre, «Cambia oggetto» passa al successivo."],["Focara","Da una focara accesa puoi viaggiare verso tutte le altre che hai già acceso."],["Affila","Il filo si consuma: tieni fermo il passo e affila la lama."]]
 func _ready():
 	layer=2; process_mode=PROCESS_MODE_ALWAYS; F=load("res://font/alegreya-sans-latin-500-normal.woff2"); FB=load("res://font/alegreya-sans-latin-700-normal.woff2"); FT=load("res://font/grenze-gotisch-latin-700-normal.woff2")
 	R=Control.new(); R.set_anchors_preset(15); R.mouse_filter=2; add_child(R)
@@ -77,7 +77,8 @@ func _titolo():
 	tasto(h,"Nuova partita" if c else "Comincia",apri.bind("lama"),"scuro" if c else "rosso"); tasto(h,"La storia",func(): scena(Terreno.gioco().intro,g.titolo)); tasto(h,"Comandi",apri.bind("comandi")); tasto(h,"Opzioni",apri.bind("opzioni")); tasto(h,"Esci",get_tree().quit)
 func lame(p:Node,f:Callable,ok:=true):
 	var A=Terreno.gioco().armi; var q:=griglia(p,1)
-	for k in A: carta(q,A[k].n,A[k].d,"",f.bind(k),{sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
+	var mie:Array=g.S.lame if g.S else Salva.nuova().lame
+	for k in A: if mie.has(k): carta(q,A[k].n,A[k].d,"",f.bind(k),{em=A[k].x,sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
 func _lama():
 	var v:=pannello("Scegli la lama",false); testo(v,"Potrai cambiarla dallo zaino o a ogni focara."); var s=Salva.partita()
 	if s and s.time>5: testo(v,"La nuova partita prende il posto di quella salvata"+(", che resta da parte: la riprendi da questa schermata." if s.time>60 else "."),22,Color(1,.65,.5))
@@ -90,7 +91,7 @@ func _fuoco():
 	var b:=ProgressBar.new(); b.max_value=c; b.value=S.tears; b.show_percentage=false; b.custom_minimum_size.y=12; var s1:=StyleBoxFlat.new(); s1.bg_color=Color(.56,.82,.9); var s2:=StyleBoxFlat.new(); s2.bg_color=Color(.05,.03,.05); b.add_theme_stylebox_override("fill",s1); b.add_theme_stylebox_override("background",s2); v.add_child(b)
 	testo(v,("Bastano per %s: scegli cosa migliorare."%("un livello" if n==1 else "%d livelli"%n)) if n else "Te ne mancano %d: si raccolgono sconfiggendo i nemici."%(c-S.tears),20,TEN); var q:=griglia(v)
 	for k in LV: carta(q,"%s %d"%[LV[k][0],S.lv[k]+1],LV[k][1],"%d lacrime"%c,_livello.bind(k),{spenta=S.tears<c,rosso=true,k="lv "+k})
-	capo(v,"Lama"); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
+	capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
 func _livello(k:String):
 	var c:int=g.costo(g.livelli())
 	if g.S.tears<c: return
@@ -112,7 +113,7 @@ func _taccuino():
 	capo(v,"Oggetti","scegli quello da tenere in mano")
 	for k in b: carta(v,"%s ×%d"%[D.usi[k].n,S.bag[k]],D.usi[k].d,"",func(): S.uso=k; g.salva(); apri("taccuino"),{sel=S.uso==k,ico=g.hud.icona(k),k="uso "+k,em="In mano. Si usa con %s."%g.lab("uso") if S.uso==k else ""})
 	if b.is_empty(): testo(v,"Vuoto. Friselle, peperoncino e sale si trovano per terra, e a Vieste si barattano.",21,TEN)
-	capo(v,"Lama","" if ok else "non si cambia con i nemici addosso"); lame(v,func(k):
+	capo(v,"Lama","%d di %d"%[S.lame.size(),D.armi.size()] if ok else "non si cambia con i nemici addosso"); lame(v,func(k):
 		if k!=S.w and g.in_pace(): S.w=k; g.P.lama(k); g.sfx("pick"); g.salva(); apri("taccuino")
 	,ok)
 	capo(v,"Oggetti chiave","%d di %d"%[S.rel.size(),D.rel.size()])
@@ -153,7 +154,7 @@ func cursore(p:Node,nome:String,k:String,a:float,b:float,s:float,f:Callable,grad
 func _opzioni():
 	var v:=pannello("Opzioni"); var O=Salva.O; var sn:=[[true,"Sì"],[false,"No"]]
 	scegli(v,"Qualità grafica",[[0,"Bassa"],[1,"Media"],[2,"Alta"],[3,"Ultra"]],O.q,func(x): O.q=x; g.qualita()); cursore(v,"Risoluzione interna","scala",.5,1.5,.1,g.qualita); cursore(v,"Volume generale","vol",0,1,.05,g.volume); cursore(v,"Volume della musica","mus",0,1,.05,g.volume); cursore(v,"Volume degli effetti","eff",0,1,.05,g.volume); scegli(v,"Scritte e menu",[[1.0,"Normali"],[1.2,"Grandi"],[1.4,"Molto grandi"]],O.testo,func(x): O.testo=x; g.grandezza()); cursore(v,"Campo visivo","campo",50,80,1,func(): pass,true); cursore(v,"Tremolio della visuale","trem",0,1,.1,func(): pass); cursore(v,"Velocità visuale","sens",.4,2,.1,func(): pass)
-	scegli(v,"Visuale verticale invertita",sn,O.invY,func(x): O.invY=x); scegli(v,"Vibrazione del controller",sn,O.vib,func(x): O.vib=x; g.vibra(.2,.6)); scegli(v,"Mostra i fotogrammi al secondo",sn,O.fps,func(x): O.fps=x); scegli(v,"Schermo intero",sn,O.pieno,func(x): O.pieno=x; g.schermo_pieno(x)); tasto(piede(),"Indietro",torna,"rosso")
+	scegli(v,"Visuale verticale invertita",sn,O.invY,func(x): O.invY=x); scegli(v,"Vibrazione del controller",sn,O.vib,func(x): O.vib=x; g.vibra(.2,.6)); scegli(v,"Avviso dei colpi fuori vista",sn,O.avvisi,func(x): O.avvisi=x); scegli(v,"Mostra i fotogrammi al secondo",sn,O.fps,func(x): O.fps=x); scegli(v,"Schermo intero",sn,O.pieno,func(x): O.pieno=x; g.schermo_pieno(x)); tasto(piede(),"Indietro",torna,"rosso")
 func _fine():
 	velo(0,.8)
 	var v:=VBoxContainer.new(); v.anchor_top=1; v.anchor_bottom=1; v.anchor_right=1; v.grow_vertical=0; v.offset_left=90; v.offset_right=-90; v.offset_bottom=-60; v.add_theme_constant_override("separation",16); R.add_child(v); testo(v,"Sono le due",130,CH,FT)

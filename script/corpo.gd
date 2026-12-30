@@ -347,17 +347,17 @@ static func lama(t:String)->Dictionary:
 			filo.call([Z.call(.18,.013,.055,C(0xb8bcbd)),Z.call(.3,.012,.08,C(0xb8bcbd)),Z.call(1.35,.01,.066,C(0xb8bcbd)),Z.call(1.65,.001,.004,C(0xcfd6da))]); for z in [.45,.8,1.1]: g.scatola(P.call(.0,.0,z),Vector3(.028,.02,.1),C(0x6c7274),{},1.0); mat.metallic=.75; mat.roughness=.42
 		"contadino":
 			pun=.98; base=.45; ax.call(-.12,.55,.017,Le); var L:=[]; for i in 10: var u:=i/9.0; var a:=lerpf(-.35,2.35,u); L.append([Vector3(0,.085+.30*(1-cos(a))-.02,.55+.33*sin(a)*1.15),Vector3(.006*(1-u*.7),0,0),Vector3(0,cos(a)*.0,0)+Vector3(0,-sin(a+1.57),cos(a+1.57)).normalized()*.035*(1-pow(u,3)*.95),C(0x9a9088)]); g.tubo(L,4,true,true,0,0); mat.metallic=.4; mat.roughness=.55
-		"pescatore":
+		"pescatore","fiocina":
 			pun=1.55; base=.9; ax.call(-.6,1.2,.017,Le); filo.call([Z.call(1.19,.012,.12,C(0x8f8a86)),Z.call(1.225,.012,.12,C(0x8f8a86))])
 			for e in [-1,0,1]: g.tubo([[Vector3(0,.085+e*.105,1.22),Vector3(.009,0,0),Vector3(0,.009,0),C(0xb9b4ae)],[Vector3(0,.085+e*.115,1.42),Vector3(.009,0,0),Vector3(0,.016,0),C(0xb9b4ae)],[Vector3(0,.085+e*.112,1.57),Vector3(.001,0,0),Vector3(0,.001,0),C(0xb9b4ae)]],4)
 			for i in 4: anello.call(P.call(0,0,.7+i*.02),.022,.006,7,C(0xc9b98f)); mat.metallic=.3; mat.roughness=.5
-		"galeotto":
+		"galeotto","ceppo":
 			pun=1.35; base=.6; var M:=C(0x46423e); ax.call(-.15,.4,.022,Le); for i in 7: anello.call(P.call(0,0,.44+i*.075,0,PI/2,PI/2*(i%2)),.04,.011,7,M); g.sasso(P.call(0,0,1.12).scaled_local(Vector3.ONE*.17),C(0x3a3d40),1,.05,2)
 			for i in 10: var d:=Vector3(sin(i*2.4)*sqrt(1-pow(1-i*.2,2)),1-i*.2,cos(i*2.4)*sqrt(1-pow(1-i*.2,2))).normalized(); var u:=d.cross(Vector3(.3,.5,.8)).normalized(); var o:=Vector3(0,.085,1.12)+d*.15; g.tubo([[o,u*.03,d.cross(u)*.03,C(0x6a6e72)],[o+d*.1,u*.002,d.cross(u)*.002,C(0x8a8e92)]],5)
 			mat.metallic=.6; mat.roughness=.45
 		"frate":
 			pun=1.45; base=.9; ax.call(-.7,1.1,.02,Le); g.tubo([Z.call(1.08,.03,.03,O),Z.call(1.14,.07,.07,O),Z.call(1.16,.075,.075,O)],8); g.tubo([Z.call(1.16,.035,.035,C(0xe9dfc6)),Z.call(1.38,.033,.033,C(0xf4ecd8))],8); g.scatola(P.call(0,0,.95),Vector3(.02,.26,.04),O); g.tubo([Z.call(1.38,.012,.012,C(0x9fe6ff)),Z.call(1.44,.025,.025,C(0xa8ecff)),Z.call(1.54,.001,.001,C(0xe8fbff))],6)
-		"schermidore":
+		"schermidore","coltello":
 			pun=.85; g.tubo([Z.call(-.08,.014,.014,N),Z.call(.07,.013,.015,N)],6); filo.call([Z.call(.07,.012,.045,O),Z.call(.085,.012,.045,O)]); filo.call([Z.call(.085,.007,.03,A),Z.call(.5,.007,.036,A,.01),Z.call(.72,.005,.024,A,.02),Z.call(.85,.0005,.001,A,.045)]); mat.metallic=.85; mat.roughness=.25
 		"fantoccio":
 			pun=1.8; base=1.0; ax.call(-.75,1.35,.019,C(0x6a4a35)); filo.call([Z.call(1.34,.02,.04,O),Z.call(1.38,.008,.105,C(0xd8d2c8)),Z.call(1.55,.007,.06,C(0xd8d2c8)),Z.call(1.8,.0005,.001,C(0xd8d2c8))]); g.tubo([[Vector3(0,.0,1.36),Vector3(.007,0,0),Vector3(0,0,.05),O],[Vector3(0,-.14,1.45),Vector3(.004,0,0),Vector3(0,0,.012),O]],4); g.scatola(P.call(.02,-.12,1.22),Vector3(.008,.25,.12),C(0xb3261e)); mat.metallic=.5; mat.roughness=.45
@@ -379,7 +379,7 @@ static func lama(t:String)->Dictionary:
 			mat.metallic=.8; mat.roughness=.3
 		"cavaliere":
 			pun=1.95; base=.3; var S:=C(0xd4cec6); g.tubo([Z.call(-.26,.022,.022,N),Z.call(.13,.02,.022,N)],7); g.sasso(P.call(0,0,-.29).scaled_local(Vector3.ONE*.05),O,1,0); filo.call([Z.call(.13,.025,.24,O),Z.call(.17,.03,.25,O),Z.call(.21,.025,.22,O)]); filo.call([Z.call(.2,.018,.085,S),Z.call(1.55,.015,.085,S),Z.call(1.95,.001,.003,S)]); for i in 6: anello.call(P.call(0,0,.42+i*.2,0,PI/2),.035,.012,8,C(0x8b817a)); mat.metallic=.35; mat.roughness=.5
-		"tarantata":
+		"tarantata","falce":
 			pun=1.45; g.tubo([Z.call(-.1,.013,.015,N),Z.call(.08,.013,.014,N)],6); filo.call([Z.call(.08,.012,.08,O),Z.call(.1,.012,.08,O)]); var L:=[]; for i in 11: var u:=i/10.0; L.append(Z.call(.1+u*1.32,.007*(1-u*.7),.034*(1-pow(u,3)*.97),C(0xd9dde0),.26*u*u)); filo.call(L); mat.metallic=.85; mat.roughness=.22
 		"leucasia":
 			pun=1.75; base=.9; var Br:=C(0xc08a3a); anello.call(P.call(0,0,-.55,0,PI/2),.09,.026,10,C(0x8a5a22)); g.tubo([Z.call(-.46,.03,.03,Br),Z.call(.6,.036,.036,Br),Z.call(1.15,.05,.05,Br),Z.call(1.25,.12,.12,Br),Z.call(1.42,.18,.18,Br),Z.call(1.56,.16,.16,Br),Z.call(1.66,.08,.08,C(0x8a5a22)),Z.call(1.78,.05,.05,C(0x8a5a22))],10); mat.metallic=.8; mat.roughness=.32

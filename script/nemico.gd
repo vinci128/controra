@@ -11,7 +11,10 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return not A.has("g") or G>=A.g or capo or ng>0)
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
-func sveglia(): ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
+# il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
+const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74]}
+func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
+func sveglia(): verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
 func allerta():
 	if ai!="idle": return
 	sveglia()
@@ -23,8 +26,9 @@ func ferisci(dm:float,s:float,big:bool,hv:bool):
 	if st=="dead": return
 	var P=g.P
 	if st=="guard" and absf(ang(yaw,verso(P)))<1.5:
-		if hv: barcolla(); cd=1.1; s*=1.6; g.sfx("stag")
-		else: dm*=.15; s*=.4; g.sfx("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para","Sta parando: spezza la guardia con un Forte, o passagli alle spalle.")
+		if hv: barcolla(); cd=1.1; s*=1.6; suona("stag")
+		elif P.a and P.st=="atk" and g.S.w=="ceppo": suona("block")
+		else: dm*=.15; s*=.4; suona("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para","Sta parando: spezza la guardia con un Forte, o passagli alle spalle.")
 	hp-=dm; num=(num if show>0 else 0.0)+dm; show=3; bagliore(Color(1,.8,.6),.5); allerta()
 	var m:=mid(1.15).lerp(P.mid(1.15),.25); var sch:Color=Color(.72,.66,.54) if Corpo.B[tipo].has("pietra") else Color(.5,.36,.22) if tipo in ["contadino","galeotto"] else Color(.3,.02,.02) if tipo in ["schermidore","tarantata"] else Color(.25,.45,.5) if tipo in ["sirena","leucasia","pescatore"] else Color(.5,.45,.4)
 	g.lampi.getta(m,8 if not hv else 14,Color(3,1.9,.9),5 if not hv else 7,.3,8,.028); g.schegge.getta(m,7 if not hv else 16,sch,4.2 if not hv else 6,.8,14,.06)
@@ -43,9 +47,9 @@ func barcolla(): set_st("hit"); var c:StringName=[&"Hit_Chest",&"Hit_Head"][rand
 func stordisci(v:float):
 	if st=="groggy" or rdy>0: return
 	sg+=v; sgt=4
-	if sg>=d.stag: sg=d.stag; rdy=9; g.sfx("charge"); g.consiglio("pronto","La barra lampeggia: colpiscilo con un Forte caricato (tieni premuto) o un'Arte.")
+	if sg>=d.stag: sg=d.stag; rdy=9; suona("charge"); g.consiglio("pronto","La barra lampeggia: colpiscilo con un Forte caricato (tieni premuto) o un'Arte.")
 func ginocchio():
-	set_st("groggy"); sg=0; rdy=0; show=4; an.azione([[0.0,&"Hit_Knockback",.05,true],[.35,&"Hit_Knockback",.35],[.9,&"LayToIdle",.95],[4.2,&"LayToIdle",1.02],[4.6,&"LayToIdle",1.5]],.05); g.sfx("stag"); g.fermo(.14); g.scuoti(.5); g.lampi.getta(mid(1.3),20,Color(3,2.6,1.6),7,.6,9,.03); g.consiglio("gin","È in ginocchio: avvicinati e premi Colpo per il colpo fatale.")
+	set_st("groggy"); sg=0; rdy=0; show=4; an.azione([[0.0,&"Hit_Knockback",.05,true],[.35,&"Hit_Knockback",.35],[.9,&"LayToIdle",.95],[4.2,&"LayToIdle",1.02],[4.6,&"LayToIdle",1.5]],.05); suona("stag"); g.fermo(.14); g.scuoti(.5); g.lampi.getta(mid(1.3),20,Color(3,2.6,1.6),7,.6,9,.03); g.consiglio("gin","È in ginocchio: avvicinati e premi Colpo per il colpo fatale.")
 func emergi():
 	if sotto: sotto=false; vis.visible=true
 func muori():
@@ -53,7 +57,7 @@ func muori():
 	if tipo=="tarantata" and not ph2: # si rialza, e le zampe escono
 		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano=0; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
 		g.poi(1.6,func(): if st!="dead" and g.boss==self: zampe=Zampe.new(); add_child(zampe); zampe.prepara(self); g.tarantata2(self)); return
-	hp=0; set_st("dead"); exec=false; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.lampi.getta(mid(),24,Color(1.2,1.0,.7),3,1.2,-1.5,.03); g.caduto(self)
+	verso_suo(.78,-6); hp=0; set_st("dead"); exec=false; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.lampi.getta(mid(),24,Color(1.2,1.0,.7),3,1.2,-1.5,.03); g.caduto(self)
 func scegli(dd:float,al:float):
 	var P=g.P; var f:=absf(ang(yaw,al)); var gg:float=g.now-g.I.gT if g.I.guard else 0.0; var c:=[]
 	for A in d.atk:
@@ -82,8 +86,9 @@ func scegli(dd:float,al:float):
 	return c[0]
 func attacca(A,vel:=1.0):
 	mem.push_front(A); mem.resize(mini(mem.size(),4)); g.ult=g.now; tf=null; atk(A,vel)
+	if A.has("fury") or randf()<(.35 if boss else .5): verso_suo(randf_range(1.0,1.15),-10)
 	if A.hits[0].has("cav"): gal=false
-	if A.has("fury"): g.sfx("fury"); g.consiglio("furia","Bagliore rosso: solo la parata perfetta lo ferma. Oppure allontanati.")
+	if A.has("fury"): suona("fury"); g.consiglio("furia","Bagliore rosso: solo la parata perfetta lo ferma. Oppure allontanati.")
 # cio' che succede durante la mossa: il canto che tira, il tuffo che sparisce e riemerge
 func durante(A,dd:float,al:float,dt:float):
 	var P=g.P
@@ -93,7 +98,7 @@ func durante(A,dd:float,al:float,dt:float):
 	if A.has("tuffo"):
 		var giu:bool=t>A.tuffo[0] and t<A.tuffo[1]
 		if giu:
-			if not sotto: sotto=true; vis.visible=false; g.lampi.getta(mid(.4),36,Color(.6,1.5,1.8),6,.8,9,.05,.8,.5); g.sfx("boom")
+			if not sotto: sotto=true; vis.visible=false; g.lampi.getta(mid(.4),36,Color(.6,1.5,1.8),6,.8,9,.05,.8,.5); suona("boom")
 			inv=.12
 			if tf==null and t>A.tuffo[1]-.8: tf=P.position; g.X.cerchio(self,P.position.x,P.position.z,.8/asp,d.dmg*1.2*dk,2.4)
 		elif sotto:
@@ -143,7 +148,7 @@ func regole(dt:float):
 				g.X.effetto(self,h.fx,dm)
 				if h.has("solo"): continue
 			if h.has("proj"): g.X.spara(self,h,dm); continue
-			g.sfx("swing",.6 if scala>1.25 else .85); var r:float=d.reach*(1.3 if h.has("aoe") else 1.0)
+			suona("swing",.6 if scala>1.25 else .85); var r:float=d.reach*(1.3 if h.has("aoe") else 1.0)
 			if h.has("aoe"): g.X.onda(position,r,Color(1.6,.35,.15) if A.has("fury") else Color(1.2,.8,.5)); g.polvere(position,24,1.4)
 			elif h.k in ["over","pianta"]: g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*r*.6,14 if boss else 7); g.scuoti(.25 if boss else .1)
 			if dd-.3<r and absf(ang(yaw,al))<h.get("arc",1.0):

@@ -35,7 +35,7 @@ static func dice(C,id:String)->Dictionary:
 	match id:
 		"mena":
 			if p==0: return {r=["Uno sveglio! Io la controra non l'ho mai dormita. Dicevano che a quest'ora gira il diavolo. Io l'ho aspettato tante volte, e non è mai venuto.","Da quando il sole si è fermato, su al Recinto Baronale una ragazza di pietra chiama suo padre. Non è cattiva. È che nessuno è tornato a prenderla.","Tieni, figlio di mamma tua: due friselle. Bagnale, e ti rimetti in piedi."],f=D.call("mena",1,"frisella",2,"Due friselle.")}
-			if B.get("dama"): return {r=["Si è zittita. Stanotte, se fosse notte, dormirebbe pure lei.","La strada buona adesso passa sotto terra, fino a Kàlena, e poi per la costa a Vieste. A mio cugino Donato, se è ancora al porto, digli che gli devo una rete."]}
+			if B.get("dama"): return {r=["Si è zittita. Stanotte, se fosse notte, dormirebbe pure lei.","La strada buona adesso passa sotto terra, fino a Calena, e poi per la costa a Vieste. A mio cugino Donato, se è ancora al porto, digli che gli devo una rete."]}
 			return {r=["Quando vedi il bagliore rosso non fare l'eroe: o pari giusto giusto, o ti togli di mezzo."]}
 		"mena2":
 			if p==0: return {r=["Mi hai seguita, o ti ho seguito io? Ho preso la via vecchia, quella delle greggi. Alla mia età si cammina piano ma non ci si ferma.","Volevo vedere il sole che nasce, prima che chiunque altro. Non nasce. Allora aspetto.","Prendi quest'olio. È dell'anno buono, prima che si seccasse tutto."],f=D.call("mena2",1,"oil",1,"Un'ampolla d'olio in più.")}

@@ -14,7 +14,7 @@ func _anello(disco:bool,c:Color)->MeshInstance3D:
 	else: var q:=CylinderMesh.new(); q.top_radius=1; q.bottom_radius=1; q.height=1; q.cap_top=false; q.cap_bottom=false; q.radial_segments=56; q.rings=0; m.mesh=q
 	m.material_override=s; m.cast_shadow=0; add_child(m); return m
 func suolo(x:float,z:float)->Vector3: return Vector3(x,g.T.quota(x,z),z)
-func onda(p:Vector3,r:float,c:Color): var n:=_anello(false,c); n.position=suolo(p.x,p.z); L.append({k="onda",n=n,r=r,l=.45,e=null}); g.scuoti(.4); g.sfx("boom")
+func onda(p:Vector3,r:float,c:Color): var n:=_anello(false,c); n.position=suolo(p.x,p.z); L.append({k="onda",n=n,r=r,l=.45,e=null}); g.scuoti(.4); g.sfx("boom",1,0,n.position)
 func pila(k:String)->Mesh:
 	if PILE.has(k): return PILE[k]
 	var q:=Geo.new(false,7); q.varia=.08; var C:Array={pietra=[0xe9e0cd,0xcdbf9f],acqua=[0x5fc4d0,0xf2fbff],brace=[0xd8562c,0x5a1a14]}[k]; var m:Material=load("res://materiali/roccia.tres")
@@ -25,8 +25,8 @@ func cerchio(e,x:float,z:float,w:float,dm:float,rg:=1.5):
 	if not g.T.dentro(x,z): return
 	var t:=tinta(e); var n:=Node3D.new(); add_child(n); n.position=suolo(x,z); var d:=_anello(true,t[1]); d.reparent(n,false); d.position=Vector3.UP*.12; d.scale=Vector3.ONE*rg; var pi:=MeshInstance3D.new(); pi.mesh=pila(t[0]); pi.rotation.y=randf()*6; n.add_child(pi); pi.visible=false; L.append({k="zona",n=n,d=d,pi=pi,w=w,w0=w,l=.75,dm=dm,rg=rg,e=e,c=t})
 func effetto(e,f:Dictionary,dm:float):
-	if f.t=="eco": g.sfx("bell",1,-4); cerchio(e,e.position.x+sin(e.yaw)*2.2,e.position.z+cos(e.yaw)*2.2,.85,dm*.8,2.3); return
-	if f.t=="anello": var n:=_anello(false,tinta(e)[1]); n.position=suolo(e.position.x,e.position.z); var v:float=f.get("v",8.5); var l:float=f.get("max",14.0)/v; L.append({k="anello",n=n,g=.6,v=v,l=l,l0=l,dm=dm,e=e,preso=false}); g.sfx("boom"); g.scuoti(.35); g.polvere(e.position,20,1.5); return
+	if f.t=="eco": g.sfx("bell",1,-4,e.position); cerchio(e,e.position.x+sin(e.yaw)*2.2,e.position.z+cos(e.yaw)*2.2,.85,dm*.8,2.3); return
+	if f.t=="anello": var n:=_anello(false,tinta(e)[1]); n.position=suolo(e.position.x,e.position.z); var v:float=f.get("v",8.5); var l:float=f.get("max",14.0)/v; L.append({k="anello",n=n,g=.6,v=v,l=l,l0=l,dm=dm,e=e,preso=false}); g.sfx("boom",1,0,e.position); g.scuoti(.35); g.polvere(e.position,20,1.5); return
 	for i in int(f.n): var a:=randf()*TAU; var r:float=randf_range(.9,1)*f.get("sp",0.0)*(.45+.55*(i%2)) if i else 0.0; cerchio(e,g.P.position.x+sin(a)*r,g.P.position.z+cos(a)*r,.95+i*f.get("passo",.09),dm*.85)
 	g.sfx("charge")
 func spara(e,h:Dictionary,dm:float):
@@ -40,7 +40,7 @@ func spara(e,h:Dictionary,dm:float):
 			if fan<6: var lu:=OmniLight3D.new(); lu.light_color=c.lerp(Color.WHITE,.2).clamp(); lu.light_energy=1.4; lu.omni_range=4.5; n.add_child(lu)
 		var w:=(i/float(fan)*TAU+(int(e.hi)%2)*.31) if giro else (i-(fan-1)/2.0)*.3; var v:=q.rotated(Vector3.UP,w); if giro and i: v.y=0
 		L.append({k="palla",n=n,v=v*(9.0 if giro else 13.0),l=3.0,dm=dm*.8,e=e,own=false,masso=masso,r=r+.45,c=c})
-	g.sfx("swing",.5 if masso else 1.7)
+	g.sfx("swing",.5 if masso else 1.7,0,o)
 var _sassi:={}
 func _sasso(i:int)->Mesh:
 	if not _sassi.has(i): var q:=Geo.new(false,i+3); q.sasso(Transform3D(Basis().scaled(Vector3.ONE*.6),Vector3.ZERO),Geo.col(0xe6dcc6),1,.25,i); _sassi[i]=q.mesh(load("res://materiali/roccia.tres"))
@@ -87,7 +87,7 @@ func cavalcata(e,dm:float):
 		var l:=sqrt(182-lat*lat); var x:=C.x+uz*lat; var z:=C.y-ux*lat; var n:=Node3D.new(); add_child(n); var m:=MeshInstance3D.new(); m.mesh=flutto() if on else cavallo(); n.add_child(m); n.visible=false; n.position=Vector3(x-ux*(l+2),g.T.quota(x,z),z-uz*(l+2)); n.rotation.y=a; var y:=n.position.y
 		L.append({k="cav",n=n,m=m,y0=y,r=corsia(x,z,a,l*2,2.2),v=Vector3(ux*19,0,uz*19),w=.95+absi(k)*.22,l=(l*2+4)/19,dm=dm,e=e,rg=1.25,preso=false,on=on})
 	g.sfx("charge"); g.scuoti(.25)
-# nella galleria di Kàlena la cavalcata passa a intervalli: il centro e' suo, nelle nicchie si e' al sicuro
+# nella galleria di Calena la cavalcata passa a intervalli: il centro e' suo, nelle nicchie si e' al sicuro
 func galleria(dt:float):
 	var z0:=-1101.5; var z1:=-1031.0; var z:float=g.P.position.z
 	if g.zona!="segrete" or g.P.st in ["dead","rest"] or z<z0 or z>z1: galT=1.2; return
@@ -110,7 +110,7 @@ func passo(dt:float):
 					if s.e.st=="dead": s.l=0
 					s.w-=dt; s.d.material_override.set_shader_parameter("u",1-s.w/s.w0)
 					if s.w<=0:
-						s.pi.visible=true; g.sfx("boom",1,-4); g.polvere(pos,10,1.2); var c:Color=s.c[1]
+						s.pi.visible=true; g.sfx("boom",1,-4,pos); g.polvere(pos,10,1.2); var c:Color=s.c[1]
 						if s.c[0]=="pietra": g.schegge.getta(pos+Vector3.UP*.3,12,Color(.85,.8,.68),6,.9,14,.08)
 						else: g.lampi.getta(pos+Vector3.UP*.3,18,Color(c.r*2+.3,c.g*2+.3,c.b*2+.3),6,.7,10,.04,.8,.5)
 						if Vector2(P.position.x-pos.x,P.position.z-pos.z).length()<s.rg: _via(s,s.e.position.x,s.e.position.z)
@@ -131,13 +131,13 @@ func passo(dt:float):
 				if s.l>0 and pos.y<g.T.quota(pos.x,pos.z)+.12 and g.T.dentro(pos.x,pos.z): s.l=0
 				if g.zona=="segrete" and not g.T.dentro(pos.x,pos.z): s.l=0
 				if s.l<=0:
-					if s.masso: g.schegge.getta(pos,18,Color(.85,.8,.68),5,.9,13,.09); g.sfx("boom",1.3,-6)
+					if s.masso: g.schegge.getta(pos,18,Color(.85,.8,.68),5,.9,13,.09); g.sfx("boom",1.3,-6,pos)
 					else: g.lampi.getta(pos,8,Color(s.c.r*2,s.c.g*2,s.c.b*2),3,.4,5,.03)
 			"cav":
 				if s.e!=null and s.e.st=="dead": s.l=0
 				s.r.material_override.albedo_color.a=.28+.2*sin(s.w*22) if s.w>0 else minf(.3,s.l*.3)
 				if s.w>0:
-					s.w-=dt; if s.w<=0: s.n.visible=true; g.sfx("boom")
+					s.w-=dt; if s.w<=0: s.n.visible=true; g.sfx("boom",1,0,pos)
 				else:
 					s.l-=dt; s.n.position+=s.v*dt; s.n.position.y=s.y0+(0.0 if s.on else absf(sin(s.l*13))*.3); s.m.rotation.x=0.0 if s.on else sin(s.l*13)*.09; pos=s.n.position
 					if randf()<.4: g.lampi.getta(pos+Vector3.UP*randf_range(.1,1.6),1,Color(.8,2.2,2.8),1.5,.5,0,.035,.3,.5)

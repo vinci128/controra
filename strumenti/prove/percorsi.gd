@@ -19,7 +19,7 @@ func _init():
 				if not bl: pre[b*W+a]=k; st.append(b*W+a)
 		var L:=[]
 		for q in D.focare: L.append([q.n,q.x,q.z])
-		for q in [["discesa"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["verso Kalena",0,1996.4],["verso Vieste",0,-9],["fine scogliera",0,266],["verso scogliera",0,996.4]]: L.append(q)
+		for q in [["discesa"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["verso Calena",0,1996.4],["verso Vieste",0,-9],["fine scogliera",0,266],["verso scogliera",0,996.4]]: L.append(q)
 		for q in L:
 			if Terreno.zona_di(q[2])!=z: continue
 			tot+=1; var best:=-1; var bd:=2.2

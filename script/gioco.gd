@@ -6,7 +6,7 @@ var I:={x=0.0,y=0.0,run=false,guard=false,heavy=false,buf="",bt=0.0,gT=-9.0,last
 var cy:=0.0; var cp:=.24; var cf:=Vector3.ZERO; var cd:=5.0; var cam:Camera3D; var spalla:=0.0; var scossa:=0.0; var stop:=0.0; var lento:=0.0; var rosso:=0.0; var nero:=1.0; var neroT:=0.0; var passo_f=null
 var zona:=""; var Z:Node3D; var cache:={}; var chieste:={}; var T:Terreno; var X:Tiri; var C:Cose; var M; var hud; var morti:={}; var base_l:={}; var fuochi:=[]; var lume:OmniLight3D
 var schegge:Schegge; var lampi:Schegge; var attese:=[]; var pad:=false; var padT:=-9.0; var spT:=-1.0; var ld:=0.0; var cambT:=0.0; var tipI:=0
-var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=0; var suoni:={}; var voci:=[]; var iv:=0; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0
+var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0
 const VARCO={cavaliere=[1,0],tarantata=[3,1],dama=[4,2],leucasia=[5,3],pizzomunno=[6,4]}
 const TEMA={cavaliere=1,tarantata=2,dama=5,leucasia=6,pizzomunno=7}
 const REL_BOSS={dama="vitello",cavaliere="rosone",tarantata="nastro",leucasia="batacchio",pizzomunno="remo"}
@@ -19,9 +19,11 @@ func _ready():
 	luceP=OmniLight3D.new(); luceP.omni_range=9; luceP.light_energy=0; luceP.light_color=Color(1,.85,.55); add_child(luceP)
 	lume=OmniLight3D.new(); lume.omni_range=11; lume.light_energy=0; lume.light_color=Color(1,.72,.45); lume.omni_attenuation=1.4; lume.light_specular=.2; lume.light_volumetric_fog_energy=.15; add_child(lume)
 	for n in ["swing","hit","block","perfect","fury","hurt","stag","charge","heal","dodge","bell","boom","step","pick","grind"]: suoni[n]=load("res://suoni/%s.wav"%n)
+	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
+	for i in 20: var v:=AudioStreamPlayer3D.new(); v.bus=&"Effetti"; v.unit_size=9; v.max_distance=48; v.panning_strength=1.4; v.attenuation_filter_cutoff_hz=20500; add_child(v); voci3.append(v)
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
 	for n in ["1","2","3","4","4s","5","6","7"]: mus[n]=_brano("musica"+n)
-	cicale=_brano("cicale"); cicale.bus=&"Effetti"; P=Giocatore.new(); add_child(P); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
+	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
 	volume(); entra("terra"); P.nasci(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
 func _brano(n:String)->AudioStreamPlayer:
 	var v:=AudioStreamPlayer.new(); v.bus=&"Musica"; v.volume_db=-60; add_child(v); var f:="res://suoni/%s.ogg"%n
@@ -87,7 +89,7 @@ func dissolvi(f:Callable):
 func ha(id:String)->bool: return S!=null and S.rel.has(id)
 func vita()->float: return 100.0+S.lv.v*14 if S else 100.0
 func fiato()->float: return 100.0+S.lv.r*9 if S else 100.0
-func danno()->float: return (1+S.lv.f*.11)*(1.25 if P.pepe>now else 1.0)
+func danno()->float: return (1+S.lv.f*.11)*(1.25 if P.pepe>now else 1.0)*(1.2 if ha("anello") and P.hp<vita()*.25 else 1.0)
 func recupero()->float: return .38+S.lv.t*.05
 func finestra()->float: return .2+minf(.06,S.lv.t*.01)+(.02 if ha("rosone") else 0.0)
 func livelli()->int: return S.lv.v+S.lv.r+S.lv.f+S.lv.t
@@ -103,7 +105,7 @@ func continua(s:Dictionary):
 		if S.boss.get("pizzomunno",false): quando_libero(1.5,dopo_pizzomunno)
 func dopo_pizzomunno():
 	if not S.scene.has("pizzomunno"): scena("pizzomunno",func(): C.prepara(); hud.banner("Aspetterà ancora",4); msg("Cristalda è sulla spiaggia. Oltre l'arco comincia la strada degli ulivi.",7))
-func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel,bag=o.bag,uso=o.uso,tip=o.tip},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
+func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel,bag=o.bag,uso=o.uso,tip=o.tip,lame=o.lame},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
 func torna(): modo="gioco"; M.chiudi(); topo(true); vuota(); P.vis.visible=true
 func salva(): if S: Salva.scrivi("partita.json",S)
 func vuota(): I.guard=false; I.heavy=false; I.run=false; I.buf=""; spT=-1
@@ -114,7 +116,7 @@ func _rinasci():
 		if T.dist(f.x+q[0],f.z+q[1])>.3: c=Vector2(f.x+q[0],f.z+q[1]); break
 	popola(); metti(c.x,c.y,f.yaw); P.riempi(); P.vis.visible=true; P.set_st("move")
 func passa(x:float,z:float,y:float,n:String): dissolvi(func(): entra(Terreno.zona_di(z)); popola(); metti(x,z,y); hud.banner(n); sfx("bell"); salva())
-func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano=-1; S.deaths+=1; S.lost={x=P.position.x,z=P.position.z,n=S.tears} if S.tears else null; S.tears=0; C.aggiorna(); salva()
+func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano=-1; S.deaths+=1; var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; S.lost={x=P.position.x,z=P.position.z,n=persi} if persi else null; S.tears=tieni; C.aggiorna(); salva()
 func riposa(i:int):
 	S.seen[i]=true; S.fire=i; P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.0,&"Fixing_Kneeling",.7],[90.0,&"Fixing_Kneeling",.75]],.3); mira=null; sfx("heal"); modo="fuoco"; aggiorna_fuochi()
 	dissolvi(func(): morti={}; P.riempi(); popola(); salva(); topo(false); M.apri("fuoco"))
@@ -125,7 +127,12 @@ func scena(id:String,f:Callable):
 	S.scene.append(id); var z:=P.position; var y:=P.yaw; mira=null; hud.mT=0; M.scena(Terreno.gioco().scene[id],func(): entra(Terreno.zona_di(z.z)); popola(); metti(z.x,z.z,y); torna(); f.call())
 func fine(): modo="fine"; entra("salento"); popola(); P.vis.visible=false; metti(0,1204,0); cam.position=Vector3(0,17,1190); giornoT=1; topo(false); M.apri("fine"); salva()
 # ---- effetti di scena ----
-func sfx(n:String,p:=1.0,v:=0.0): var a:AudioStreamPlayer=voci[iv]; iv=(iv+1)%voci.size(); a.stream=suoni[n]; a.pitch_scale=p*randf_range(.96,1.04); a.volume_db=v; a.play()
+# dove: il punto da cui arriva; senza, e' del brigante o dell'interfaccia e suona al centro
+func sfx(n:String,p:=1.0,v:=0.0,dove=null):
+	var a
+	if dove==null: a=voci[iv]; iv=(iv+1)%voci.size()
+	else: a=voci3[iv3]; iv3=(iv3+1)%voci3.size(); a.position=dove
+	a.stream=suoni[n]; a.pitch_scale=p*randf_range(.96,1.04); a.volume_db=v; a.play()
 func msg(t:String,d:=3.5): hud.messaggio(t,d)
 func consiglio(k:String,t:String):
 	if S and not S.tip.has(k): S.tip[k]=1; msg(t,5.5)
@@ -139,8 +146,8 @@ func polvere(p:Vector3,n:int,s:=1.0): schegge.getta(suolo(p)+Vector3.UP*.06,n,te
 func orma(a:Attore):
 	var c:=(a.position-P.position).length()
 	if a==P: sfx("step",1,-6)
-	elif a.scala>1.35: sfx("step",.55,2); scuoti(.05)
-	elif c<7: sfx("step",.85,-12-c)
+	elif a.scala>1.35: sfx("step",.55,2,a.position); scuoti(.05)
+	elif c<16: sfx("step",.85,-10,a.position)
 	if c<20: schegge.getta(a.position+Vector3.UP*.04,4 if a==P else 5,terra_col(),1.3 if a.sp<5 else 2.2,.5,5,.03*a.scala,.6,.12)
 func lampo_luce(p:Vector3): luceP.position=p; luceP.light_energy=6
 func vicino(r:float,f=null):
@@ -160,14 +167,17 @@ func tarantata2(e): festa(true); brano=3; hud.nome_boss="La Tarantata, madre dei
 func caduto(e):
 	morti[e.id]=1; S.tears+=roundi(e.d.tears*e.tk*(1+S.ng*.8)*(1.1 if ha("vitello") else 1.0))
 	if mira==e: mira=vicino(12,func(x,_d): return x.ai!="idle")
+	if e.capo and e.tipo=="galeotto": C.prendi_lama("ceppo")
 	if not e.boss: return
 	# il premio e' suo da subito: si salva adesso, si mostra piu' tardi
 	var pr:String=REL_BOSS[e.tipo]; var nuovo:=not ha(pr)
 	if nuovo: S.rel.append(pr)
+	var falce:bool=e.tipo=="tarantata" and not S.lame.has("falce")
+	if falce: S.lame.append("falce"); poi(12.5,C.mostra_lama.bind("falce"))
 	S.boss[e.tipo]=true; boss=null; lento=1.4; brano=0; nebbia(e.tipo,false); scuoti(.8); salva(); if e.zampe: e.zampe.queue_free(); e.zampe=null
 	match e.tipo:
 		"cavaliere": T.cancello(2,false); poi(1.6,func(): hud.banner("Statua infranta",4); sfx("bell"))
-		"dama": poi(1.6,func(): hud.banner("La prediletta riposa",4); sfx("bell"); msg("Nel cortile si è aperta la discesa alle segrete, e al cunicolo di Kàlena.",6))
+		"dama": poi(1.6,func(): hud.banner("La prediletta riposa",4); sfx("bell"); msg("Nel cortile si è aperta la discesa alle segrete, e al cunicolo di Calena.",6))
 		"tarantata": festa(false); poi(1.6,func(): hud.banner("Il ballo è finito",4); sfx("bell"); msg("Oltre l'arco in fondo comincia la strada per il Salento.",7))
 		"pizzomunno": quando_libero(5.6,dopo_pizzomunno)
 		"leucasia": P.inv=99; quando_libero(5.2,func(): scena("finale",fine))
@@ -176,7 +186,7 @@ func inizia_boss(t:String):
 	for e in E: if e.tipo==t and e.st!="dead": boss=e
 	if boss==null: return
 	hud.nome_boss=boss.d.n; boss.sveglia(); boss.cd=1.3; mira=boss; nebbia(t,true); brano=TEMA[t]; sfx("bell"); hud.banner(boss.d.n,2.6); hud.mT=0
-	if t in ["dama","pizzomunno","leucasia"]: msg({dama="«Padre, è ancora lontana la Grotta dell'Angelo?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
+	if t in ["dama","pizzomunno","leucasia"]: msg({dama="«Padre, si vede la tua vela?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
 func mondo():
 	azione_ora=null
 	if P.st in ["dead","rest"] or passo_f!=null: return
@@ -326,6 +336,19 @@ func musica(dt:float):
 	if cicale.stream:
 		if not cicale.playing: cicale.play()
 		cicale.volume_db=move_toward(cicale.volume_db,-60.0 if zona=="segrete" and modo!="titolo" else -44.0 if brano else -28.0 if modo=="fine" else -34.0,dt*20)
+	# mare e vento: quanto si sentono dipende da dove si e'
+	var y:=P.position.y; var z:=P.position.z; var m:=-60.0; var w:=-60.0
+	match zona:
+		"peschici": m=lerpf(-20,-36,clampf(y/26,0,1)); w=lerpf(-34,-24,clampf(y/26,0,1))
+		"vieste": m=-21.0; w=-31.0
+		"terra": m=lerpf(-60,-21,clampf((z-150)/60,0,1)) if modo!="titolo" else -60.0; w=-29.0
+		"salento": m=lerpf(-44,-21,clampf((z-1090)/50,0,1)); w=lerpf(-34,-23,clampf((z-1100)/90,0,1))
+		"segrete": w=-33.0
+	for am in [[mare,m],[vento,w]]:
+		if am[0].stream==null: continue
+		if not am[0].playing: am[0].play()
+		am[0].volume_db=move_toward(am[0].volume_db,am[1]-(8.0 if pa else 0.0),dt*18)
+	vento.pitch_scale=move_toward(vento.pitch_scale,.6 if zona=="segrete" else 1.0,dt)
 func luce_giorno(u:float):
 	if zona=="segrete" or not Z: return
 	var b:=base_l; amb.sky.sky_material.set_shader_parameter("giorno",u); var m:="res://materiali/mare_%s.tres"%zona; if ResourceLoader.exists(m): load(m).set_shader_parameter("giorno",u)

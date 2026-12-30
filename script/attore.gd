@@ -20,6 +20,7 @@ func mid(h:=1.1)->Vector3: return vis.global_position+Vector3(0,h*scala,0)
 func dist(o)->float: return Vector2(o.position.x-position.x,o.position.z-position.z).length()
 func verso(o)->float: return atan2(o.position.x-position.x,o.position.z-position.z)
 static func ang(x:float,y:float)->float: return wrapf(y-x,-PI,PI)
+func suona(n:String,p:=1.0,v:=0.0): g.sfx(n,p,v,mid())
 func bagliore(c:Color,k:=1.0): lampo=Vector3(c.r,c.g,c.b); lk=k
 func spingi(ax:float,az:float): mov+=Vector3(ax,0,az)
 func avanza(dt:float,mx:=99.0):

@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var persa:Node3D; var chi=null; var modelli:={}
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var persa:Node3D; var chi=null; var modelli:={}
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1)}
@@ -53,7 +53,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; pag=[]; rel=[]; gen=[]; persa=null
+	ogg=[]; pag=[]; rel=[]; gen=[]; lam=[]; persa=null
 	if g.S==null: return
 	for i in D.items.size():
 		var q=D.items[i]
@@ -65,6 +65,9 @@ func prepara():
 	for r in D.rel:
 		if r.x==null or Terreno.zona_di(r.z)!=g.zona or g.ha(r.id): continue
 		var n:=_posa(r.x,r.z); var s:=Sprite3D.new(); s.texture=icona(r.svg); s.billboard=1; s.pixel_size=.0062; s.position.y=.62; s.shaded=false; s.alpha_cut=1; n.add_child(s); n.add_child(alone(Color(.4,.8,1),1.0,3.4)); rel.append({r=r,n=n,m=s})
+	for q in D.lame: # piantata a terra, col manico in su
+		if Terreno.zona_di(q.z)!=g.zona or S().lame.has(q.id): continue
+		var n:=_posa(q.x,q.z); var o=Corpo.lama(q.id); var m:=MeshInstance3D.new(); m.mesh=o.mesh; m.rotation=Vector3(PI/2-.16,.6,0); m.position.y=o.punta-.18; n.add_child(m); n.add_child(alone(Color(1,.62,.25),1.0,3.4)); lam.append({q=q,n=n})
 	for q in D.gente:
 		if Terreno.zona_di(q.z)!=g.zona or not Gente.c_e(self,q.id): continue
 		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t=="cristalda" else .92 if q.t=="mena" else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
@@ -116,17 +119,25 @@ func azione():
 				if d2(q.q.x,q.q.z)<2.5: a=["Parla con "+q.q.n.split(",")[0],parla.bind(q)]; break
 	for q in rel:
 		if d2(q.r.x,q.r.z)<1.9: a=["Raccogli l'oggetto",prendi_rel.bind(q)]
+	for q in lam:
+		if d2(q.q.x,q.q.z)<1.9: a=["Raccogli la lama",_raccogli_lama.bind(q)]
 	for q in ogg:
 		if d2(q.x,q.z)<1.7: a=["Prendi l'ampolla" if q.k=="oil" else "Raccogli le lacrime" if q.k=="tears" else "Raccogli: "+D.usi[q.k].n.to_lower(),raccogli.bind(q)]
 	if s.lost and persa and d2(s.lost.x,s.lost.z)<1.6: s.tears+=int(s.lost.n); g.msg("Hai ripreso %d lacrime."%int(s.lost.n)); s.lost=null; aggiorna(); g.sfx("pick")
 	return a
+func prendi_lama(id:String):
+	if S().lame.has(id): return
+	S().lame.append(id); mostra_lama(id); g.salva()
+func mostra_lama(id:String): var A:Dictionary=D.armi[id]; g.sfx("pick"); g.hud.reliquia({n=A.n,m=A.m,e="%s Si impugna dallo zaino o a una focara."%A.x,svg=A.svg})
+func _raccogli_lama(q): q.n.visible=false; lam.erase(q); prendi_lama(q.q.id)
 func prendi_rel(q): q.n.visible=false; rel.erase(q); trova(q.r.id)
 func raccogli(q):
 	S().items.append(q.i); q.n.visible=false; ogg.erase(q); g.sfx("pick")
 	if q.k=="oil": fiasca(); g.msg("Un'ampolla d'olio in più.")
-	elif q.k=="tears": S().tears+=220; g.msg("220 lacrime d'ulivo.")
+	elif q.k=="tears": var n:=lacrime_a_terra(q.z); S().tears+=n; g.msg("%d lacrime d'ulivo."%n)
 	else: dai(q.k); g.msg(D.usi[q.k].n+". "+D.usi[q.k].d,5)
 	g.salva()
+static func lacrime_a_terra(z:float)->int: return 220+110*Nemico.grado(z) # piu' generose verso sud
 func nuova_pagina(p):
 	if not p.has("id") or S().letti.has(p.id): return
 	S().letti.append(p.id); g.sfx("pick"); g.hud.pagina("Nuova pagina: %s"%p.n); g.M.pagU=p.id; g.salva()
@@ -144,7 +155,7 @@ func cunicoli()->Array:
 	return [[p.pes[0],p.pes[1],"dama","Scendi nelle segrete","segrete",[p.su[0],p.su[1]+1.6,0.0,"Segrete del castello"]],
 		[p.su[0],p.su[1],"","Risali nel cortile","",[p.pes[0]+2,p.pes[1],PI/2,"Castello di Peschici"]],
 		[p.giu[0],p.giu[1],"","Prendi la strada di Vieste","vieste",[0.0,1998.4,0.0,"Vieste"]],
-		[0.0,1996.4,"","Torna a Kàlena","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Kàlena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
+		[0.0,1996.4,"","Torna a Calena","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Calena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
 		[u[0],u[1],"pizzomunno","Prendi la strada degli ulivi","uliveto",[0.0,-7.0,0.0,D.focare[0].n]],
 		[0.0,-9.0,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [0.0,1998.4,0.0,"Vieste"]],
 		[0.0,266.0,"tarantata","Prendi la strada del Salento","otranto",[0.0,1000.6,0.0,"Otranto"]],

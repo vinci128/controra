@@ -9,6 +9,7 @@ func _init():
 		for q in D.items: L.append([q[2],q[0],q[1],1.4])
 		for q in D.pag: L.append([q.get("n",q.t),q.x,q.z,2.3])
 		for q in D.rel: if q.x!=null: L.append([q.id,q.x,q.z,1.6])
+		for q in D.lame: L.append([q.id,q.x,q.z,1.6])
 		for q in D.gente: L.append([q.id,q.x,q.z,2.2])
 		for q in D.spawn: L.append([q[0],q[1],q[2],.6])
 		for q in [["pes"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["v",0,1996.4],["u",0,-9],["f",0,266],["o",0,996.4]]: L.append(q+[2.1])
