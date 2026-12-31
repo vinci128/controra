@@ -24,6 +24,7 @@ func _ready():
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
 	for n in MUSICHE: mus[n]=_brano("musica_"+n)
 	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
+	get_tree().auto_accept_quit=false
 	volume(); entra("terra"); P.nasci(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
 func _brano(n:String)->AudioStreamPlayer:
 	var v:=AudioStreamPlayer.new(); v.bus=&"Musica"; v.volume_db=-60; add_child(v); var f:="res://suoni/%s.ogg"%n
@@ -285,7 +286,16 @@ func pausa(s:String):
 	modo="pausa"; vuota(); topo(false); salva(); M.apri(s)
 func _notification(w):
 	if w==NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and M and not prova(): pausa("pausa")
-	if w==NOTIFICATION_WM_CLOSE_REQUEST and S and modo!="fine": salva()
+	if w==NOTIFICATION_WM_CLOSE_REQUEST:
+		if S and modo!="fine": salva()
+		esci()
+	if w==NOTIFICATION_PREDELETE: # le zone gia' viste stanno fuori dalla scena: alla chiusura nessun altro le libera
+		for n in cache:
+			if is_instance_valid(cache[n]) and not cache[n].is_inside_tree() and cache[n]!=Z: cache[n].free()
+func esci(): # i suoni si fermano un attimo prima, altrimenti restano appesi alla chiusura
+	set_process(false); set_physics_process(false)
+	for v in find_children("*","AudioStreamPlayer",true,false)+find_children("*","AudioStreamPlayer3D",true,false): v.stop()
+	await get_tree().create_timer(.12).timeout; get_tree().quit()
 func leggi(dt:float):
 	if prova(): return
 	var v:=Vector2(Input.get_axis("sx","dx"),Input.get_axis("giu","su")); var j:=Vector2(Input.get_joy_axis(0,JOY_AXIS_LEFT_X),-Input.get_joy_axis(0,JOY_AXIS_LEFT_Y))

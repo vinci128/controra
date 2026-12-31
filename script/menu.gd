@@ -74,7 +74,7 @@ func _titolo():
 	testo(v,"In Puglia la campana ha suonato l'una e non ha più suonato le due. Il sole è nero, gli ulivi sono secchi, e le statue di cartapesta camminano. Sei l'ultimo brigante rimasto sveglio.",24,CH,null,760).size_flags_horizontal=0
 	var h:=riga(v); var s=Salva.partita(); var c:bool=s!=null and s.time>5
 	if c: tasto(h,"Continua",func(): g.continua(s); chiudi(),"rosso")
-	tasto(h,"Nuova partita" if c else "Comincia",apri.bind("lama"),"scuro" if c else "rosso"); tasto(h,"La storia",func(): scena(Terreno.gioco().intro,g.titolo)); tasto(h,"Comandi",apri.bind("comandi")); tasto(h,"Opzioni",apri.bind("opzioni")); tasto(h,"Esci",get_tree().quit)
+	tasto(h,"Nuova partita" if c else "Comincia",apri.bind("lama"),"scuro" if c else "rosso"); tasto(h,"La storia",func(): scena(Terreno.gioco().intro,g.titolo)); tasto(h,"Comandi",apri.bind("comandi")); tasto(h,"Opzioni",apri.bind("opzioni")); tasto(h,"Esci",g.esci)
 func lame(p:Node,f:Callable,ok:=true):
 	var A=Terreno.gioco().armi; var q:=griglia(p,1)
 	var mie:Array=g.S.lame if g.S else Salva.nuova().lame
@@ -100,13 +100,15 @@ func _viaggia():
 	var v:=pannello("Viaggia"); testo(v,"Il fuoco conosce i fuochi già accesi.")
 	for z in Terreno.gioco().cammino:
 		var L:Array=z[1].filter(func(i): return g.S.seen[int(i)])
-		if L.is_empty(): continue
+		var V:Array=z[1].filter(func(i): var f:Dictionary=g.F(int(i)); return not i in L and f.has("via") and g.S.boss.get(f.dopo,false)) # spente, ma la strada e' aperta
+		if L.is_empty() and V.is_empty(): continue
 		capo(v,z[0],"%d di %d"%[L.size(),z[1].size()]); var q:=griglia(v)
 		for i in L: carta(q,g.F(int(i)).n,"","sei qui" if int(i)==g.S.fire else "",func(): chiudi(); g.viaggia_focara(int(i)),{spenta=int(i)==g.S.fire})
+		for i in V: carta(q,g.F(int(i)).n,g.F(int(i)).via,"ancora spenta",null,{spenta=true})
 	var t:=tasto(piede(),"Indietro",torna,"rosso"); if primo==null: primo=t
 func _pausa():
 	var v:=pannello("Pausa",false); v.size_flags_vertical=4; v.custom_minimum_size.x=420; v.size_flags_horizontal=0; (v.get_parent() as MarginContainer).add_theme_constant_override("margin_left",120)
-	for q in [["Riprendi",g.torna,"rosso"],["Zaino e taccuino",apri.bind("taccuino"),"scuro"],["Comandi e regole",apri.bind("comandi"),"scuro"],["Opzioni",apri.bind("opzioni"),"scuro"],["Torna al titolo",func(): g.salva(); g.dissolvi(g.titolo),"scuro"],["Esci dal gioco",func(): g.salva(); get_tree().quit(),"scuro"]]: tasto(v,q[0],q[1],q[2]).size_flags_horizontal=3
+	for q in [["Riprendi",g.torna,"rosso"],["Zaino e taccuino",apri.bind("taccuino"),"scuro"],["Comandi e regole",apri.bind("comandi"),"scuro"],["Opzioni",apri.bind("opzioni"),"scuro"],["Torna al titolo",func(): g.salva(); g.dissolvi(g.titolo),"scuro"],["Esci dal gioco",func(): g.salva(); g.esci(),"scuro"]]: tasto(v,q[0],q[1],q[2]).size_flags_horizontal=3
 func _taccuino():
 	var S=g.S; var D=Terreno.gioco(); var b:Array=g.C.borsa(); var ok:bool=g.in_pace(); var v:=pannello("Zaino e taccuino")
 	if not S.uso in b: S.uso=b[0] if b else null
@@ -159,7 +161,7 @@ func _fine():
 	velo(0,.8)
 	var v:=VBoxContainer.new(); v.anchor_top=1; v.anchor_bottom=1; v.anchor_right=1; v.grow_vertical=0; v.offset_left=90; v.offset_right=-90; v.offset_bottom=-60; v.add_theme_constant_override("separation",16); R.add_child(v); testo(v,"Sono le due",130,CH,FT)
 	testo(v,"Il batacchio torna alla campana. Due rintocchi risalgono la Puglia, da Leuca al Gargano, e dietro le imposte qualcuno si stiracchia. Ci hai messo %d minuti e sei caduto %d %s."%[int(g.S.time/60),g.S.deaths,"volta" if g.S.deaths==1 else "volte"],25,CH,null,900).size_flags_horizontal=0
-	var h:=riga(v); tasto(h,"Ricomincia, più dura",func(): chiudi(); g.piu_dura(),"rosso"); tasto(h,"Torna al titolo",func(): g.dissolvi(g.titolo)); tasto(h,"Esci dal gioco",get_tree().quit)
+	var h:=riga(v); tasto(h,"Ricomincia, più dura",func(): chiudi(); g.piu_dura(),"rosso"); tasto(h,"Torna al titolo",func(): g.dissolvi(g.titolo)); tasto(h,"Esci dal gioco",g.esci)
 # ---- scene raccontate ----
 static func bb(t:String)->String: return t.replace("<b>","[color=#f0c878]").replace("</b>","[/color]")
 func scena(L:Array,f:Callable): SQ=L; si=-1; sf=f; scr="scena"; pulisci(); g.modo="scena"; g.topo(false); _avanti()

@@ -8,7 +8,7 @@ La versione Three.js (`../controra-threejs`) è archiviata: si consulta, non si 
 Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 
 - Gioco: `./gioca.sh`. Editor: `./apri-editor.sh`.
-- Prova veloce, senza finestra: `CONTRORA_DATI=<cartella temporanea> CONTRORA_PROVA=1 strumenti/motore/godot --headless --path . --quit-after 300`. Contano gli errori di script. Gli avvisi all'uscita su ObjectDB e risorse ancora in uso ci sono già.
+- Prova veloce, senza finestra: `CONTRORA_DATI=<cartella temporanea> CONTRORA_PROVA=1 strumenti/motore/godot --headless --path . --quit-after 300`. Contano gli errori di script. Con `--quit-after` qualche avviso all'uscita su suoni ancora in uso è normale; chiudendo dal gioco (`Gioco.esci()`) non deve restare niente.
 - Dopo aver aggiunto risorse o `class_name`: `strumenti/motore/godot --headless --path . --import`.
 - Pacchetti Windows e Linux: `strumenti/esporta.sh`, risultato in `dist/`.
 - Prove automatiche: `strumenti/prove/tutte.sh` (circa 8 minuti, meglio in sottofondo) o `strumenti/prove/prova.sh <nome> [variante]`. Elenco nel README. Dopo una modifica bastano quelle che la riguardano.
