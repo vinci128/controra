@@ -19,7 +19,7 @@ func _ready():
 	luceP=OmniLight3D.new(); luceP.omni_range=9; luceP.light_energy=0; luceP.light_color=Color(1,.85,.55); add_child(luceP)
 	lume=OmniLight3D.new(); lume.omni_range=11; lume.light_energy=0; lume.light_color=Color(1,.72,.45); lume.omni_attenuation=1.4; lume.light_specular=.2; lume.light_volumetric_fog_energy=.15; add_child(lume)
 	for n in ["swing","hit","block","perfect","fury","hurt","stag","charge","heal","dodge","bell","boom","step","pick","grind"]: suoni[n]=load("res://suoni/%s.wav"%n)
-	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
+	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata","folletto","gatta"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
 	for i in 20: var v:=AudioStreamPlayer3D.new(); v.bus=&"Effetti"; v.unit_size=9; v.max_distance=48; v.panning_strength=1.4; v.attenuation_filter_cutoff_hz=20500; add_child(v); voci3.append(v)
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
 	for n in ["1","2","3","4","4s","5","6","7"]: mus[n]=_brano("musica"+n)
@@ -89,7 +89,7 @@ func dissolvi(f:Callable):
 func ha(id:String)->bool: return S!=null and S.rel.has(id)
 func vita()->float: return 100.0+S.lv.v*14 if S else 100.0
 func fiato()->float: return 100.0+S.lv.r*9 if S else 100.0
-func danno()->float: return (1+S.lv.f*.11)*(1.25 if P.pepe>now else 1.0)*(1.2 if ha("anello") and P.hp<vita()*.25 else 1.0)
+func danno()->float: return (1+S.lv.f*.11)*(1.25 if P.pepe>now else 1.0)*(1.2 if ha("anello") and P.hp<vita()*.25 else 1.0)*(1.2 if P.unto>now else 1.0)
 func recupero()->float: return .38+S.lv.t*.05
 func finestra()->float: return .2+minf(.06,S.lv.t*.01)+(.02 if ha("rosone") else 0.0)
 func livelli()->int: return S.lv.v+S.lv.r+S.lv.f+S.lv.t
@@ -111,7 +111,7 @@ func salva(): if S: Salva.scrivi("partita.json",S)
 func vuota(): I.guard=false; I.heavy=false; I.run=false; I.buf=""; spT=-1
 func rinasci(): dissolvi(_rinasci)
 func _rinasci():
-	var f:=F(S.fire); morti={}; P.pepe=0; P.sale=0; entra(Terreno.zona_di(f.z)); var c:=Vector2(f.x,f.z-1.8)
+	var f:=F(S.fire); morti={}; P.pepe=0; P.sale=0; P.unto=0; entra(Terreno.zona_di(f.z)); var c:=Vector2(f.x,f.z-1.8)
 	for q in [[0,-1.8],[1.4,-1.2],[-1.4,-1.2],[1.8,0],[-1.8,0],[1.3,1.3],[-1.3,1.3],[0,1.8]]:
 		if T.dist(f.x+q[0],f.z+q[1])>.3: c=Vector2(f.x+q[0],f.z+q[1]); break
 	popola(); metti(c.x,c.y,f.yaw); P.riempi(); P.vis.visible=true; P.set_st("move")
@@ -361,7 +361,7 @@ func telecamera(dt:float):
 			if inq: inqT+=dt; var c:Vector3=inq.c; var q:Vector3=inq.g; var u:=inqT*.012; cam.position=Vector3(lerpf(c.x,q.x,u)+sin(inqT*.12)*.5,c.y+inqT*.03,lerpf(c.z,q.z,u)); cam.look_at(q); cam.fov=60
 			return
 		"dialogo":
-			if C.chi: var q:Attore=C.chi; var a:=q.verso(P)+.62; cam.position=cam.position.lerp(q.position+Vector3(sin(a)*2.5,1.65,cos(a)*2.5),1-exp(-dt*6)); cam.look_at(q.position+Vector3.UP*1.2); return
+			if C.chi: var q:Attore=C.chi; var a:=q.verso(P)+.62; var k:=minf(1,q.scala+.1); cam.position=cam.position.lerp(q.position+Vector3(sin(a)*2.5,1.65,cos(a)*2.5)*k,1-exp(-dt*6)); cam.look_at(q.position+Vector3.UP*(1.2 if k==1 else .42)); return
 	var p:=P.vis.global_position
 	if mira and modo=="gioco":
 		if mira.st=="dead" or P.dist(mira)>22: mira=null

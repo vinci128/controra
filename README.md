@@ -12,7 +12,7 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `dati/gioco.json`: numeri, mosse, nemici, oggetti, pagine, scene. `dati/griglia_*.bin`: dove si cammina e a che altezza.
 - `script/gioco.gd`: ciclo a 120 passi al secondo, zone, boss, telecamera, comandi, musica. `menu.gd`, `hud.gd`, `carta.gd`: interfaccia. `salva.gd`: partita, opzioni, tasti.
 - `script/giocatore.gd`, `nemico.gd`, `attore.gd`, `tiri.gd`, `zampe.gd`: combattimento. `mosse.gd`, `animatore.gd`, `pose.gd`, `corpo.gd`, `mantello.gd`: animazioni e corpi.
-- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi.
+- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `gatta.gd`: scazzamurill e gatta nera.
 - `strumenti/costruisci_mondo.gd` rigenera le zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
 
 ## Licenze
@@ -45,6 +45,7 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `storia` | passaggi, scene, dialoghi, salvataggio, finale |
 | `salvataggi` | premi dei boss, partita rovinata o messa da parte, opzioni |
 | `lame` | lame da trovare, indole e Arti, effetti degli oggetti chiave, suoni e avvisi |
+| `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |

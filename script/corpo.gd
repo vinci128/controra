@@ -22,6 +22,9 @@ const B:={ # cam camicia, gil busto, fas fascia, cal calzoni, sti scarpe, pel pe
  tarantata={cam=0xf1ebe0,gil=0xf1ebe0,fas=0xb3261e,cal=0xd8cbb8,sti=0xc9a58c,pel=0xd0a98c,cin=0xb3261e,K=.84,donna=1,occhi=Color(2.0,.25,.12)},
  leucasia={cam=0xe9efe9,gil=0x3f8f8a,fas=0x2c6b70,cal=0x3f8f8a,sti=0x2c6b70,pel=0xe6ede6,cin=0xc08a3a,K=.95,donna=1,occhi=Color(.4,1.8,2.2)},
  mena={cam=0x2a2630,gil=0x2a2630,fas=0x4a4452,cal=0x242028,sti=0x17131a,pel=0xc69a7c,cin=0xc69a7c,K=.9,donna=1},
+ folletto={cam=0xeee6d4,gil=0xeee6d4,fas=0xeee6d4,cal=0xd9a480,sti=0x4e3218,pel=0xe0ac88,cin=0xeee6d4,K=1.3,pancia=1,gonf=1.15,bimbo=1},
+ scalzo={cam=0xeee6d4,gil=0xeee6d4,fas=0xeee6d4,cal=0xd9a480,sti=0x4e3218,pel=0xe0ac88,cin=0xeee6d4,K=1.3,pancia=1,gonf=1.15,bimbo=1},
+ masciara={cam=0x241d2c,gil=0x241d2c,fas=0x4a2030,cal=0x1e1926,sti=0x15111a,pel=0xc99e82,cin=0xc99e82,K=.88,donna=1,occhi=Color(.7,1.5,.4)},
  rocco={cam=0xf0ebe0,gil=0x4a3a35,fas=0xc4281e,cal=0x3a2e2c,sti=0x1c1412,pel=0xb98260,cin=0xb98260,gonf=1.2},
  campanaro={cam=0x7a6a50,gil=0x4a3f33,fas=0x3a4a5a,cal=0x3f362d,sti=0x241c16,pel=0xc08d6a,cin=0xc08d6a,K=1.05,pancia=1},
  donato={cam=0xe4dccb,gil=0x3d4a5c,fas=0x2f5f8f,cal=0x3d4a5c,sti=0x2a211c,pel=0xa8704e,cin=0xa8704e,K=1.06,gonf=1.1}}
@@ -94,11 +97,14 @@ func testa(kt:float,d:Dictionary):
 	var ch:=.82 if d.has("donna") else 1.0; var h:=func(y,rx,rz,z): return R(Vector3(0,y,z),rx*kt,rz*kt,c.pel)
 	g.tubo([h.call(1.565,.036*ch,.042*ch,.05),h.call(1.59,.058*ch,.07*lerpf(1,ch,.4),.035),h.call(1.635,.07*lerpf(1,ch,.4),.09,.022),h.call(1.69,.077,.098,.012),h.call(1.745,.076,.097,.004),h.call(1.79,.06,.08,-.004),h.call(1.815,.03,.04,-.008)],10,true,true,irr*.5)
 	var acc:=d.has("occhi")
-	g.scatola(T(0,1.672,.117,-.32),Vector3(.022 if ch<1 else .026,.056,.032),c.pel,H,.55) # naso
-	g.scatola(T(0,1.71,.1),Vector3(.108,.011 if ch<1 else .014,.03),(c.pel as Color).darkened(.35) if acc else C(0x1d1210),H) # ciglia
+	var bi:=d.has("bimbo")
+	if bi: g.sasso(T(0,1.662,.112).scaled_local(Vector3.ONE*.015),c.pel,0,0,0,H)
+	else: g.scatola(T(0,1.672,.117,-.32),Vector3(.022 if ch<1 else .026,.056,.032),c.pel,H,.55) # naso
+	if not bi: g.scatola(T(0,1.71,.1),Vector3(.108,.011 if ch<1 else .014,.03),(c.pel as Color).darkened(.35) if acc else C(0x1d1210),H) # ciglia
 	g.scatola(T(0,1.622,.098),Vector3(.04,.009,.02),(c.pel as Color).lerp(C(0x7a2a20),.55 if ch<1 else .25),H) # bocca
 	for s in [-1,1]:
-		if not acc: g.scatola(T(s*.032,1.69,.098),Vector3(.03,.016,.02),C(0xe6ddd0),H); g.scatola(T(s*.032,1.69,.1),Vector3(.013,.015,.02),C(0x140d0c),H)
+		if bi: g.scatola(T(s*.034,1.69,.094),Vector3(.036,.034,.02),C(0xf0e8dc),H); g.scatola(T(s*.033,1.688,.097),Vector3(.022,.028,.02),C(0x140d0c),H)
+		elif not acc: g.scatola(T(s*.032,1.69,.098),Vector3(.03,.016,.02),C(0xe6ddd0),H); g.scatola(T(s*.032,1.69,.1),Vector3(.013,.015,.02),C(0x140d0c),H)
 		else: g.scatola(T(s*.032,1.69,.1),Vector3(.026,.014,.02),Color(0,0,0,0),H)
 		g.scatola(T(s*.079*kt,1.68,.0),Vector3(.018,.05,.03),c.pel,H)
 func arto(s:int,d:Dictionary):
@@ -124,7 +130,7 @@ func arto(s:int,d:Dictionary):
 		var e:={}
 		for b in q: e[b if b=="pelvis" else b+"_"+L]=q[b]
 		return [Vector3(s*x,y,z),Vector3(0,0,r2*Kg),Vector3(r1*Kg,0,0),k,w(e)]
-	var stiv:bool=not t in ["contadino","pescatore","galeotto","tarantata","cristalda","schermidore"]; var po:Color=c.sti if stiv else c.pel if t!="schermidore" else c.cal
+	var stiv:bool=not t in ["contadino","pescatore","galeotto","tarantata","cristalda","schermidore"]; var po:Color=C(0xb3261e) if t in ["folletto","scalzo"] else c.sti if stiv else c.pel if t!="schermidore" else c.cal
 	g.tubo([G.call(.06,.043,.055,c.sti,{foot=1},-.03),G.call(.12,.044,.052,c.sti,{foot=.5,calf=.5},-.036),G.call(.2,.05,.056,po,{calf=1},-.034),G.call(.33,.062,.068,po,{calf=1},-.028),G.call(.43,.066,.07,po if stiv else c.cal,{calf=1},-.01),
 		G.call(.445,.074 if stiv else .068,.078 if stiv else .072,po if stiv else c.cal,{calf=.9,thigh=.1},-.006),G.call(.47,.06,.066,c.cal,{calf=.75,thigh=.25}),G.call(.53,.064,.07,c.cal,{calf=.5,thigh=.5}),G.call(.59,.068,.075,c.cal,{calf=.15,thigh=.85}),
 		G.call(.72,.081,.09,c.cal,{thigh=1}),G.call(.85,.092,.1,c.cal,{thigh=.9,pelvis=.1},-.01),G.call(.95,.09,.098,c.cal,{thigh=.35,pelvis=.65},-.02,.08)],8,true,true,irr)
@@ -312,6 +318,15 @@ func v_mena():
 	var S:=C(0x3a3440); g.tubo([Y(1.36,.215,.16,-.03,S,{spine_03=1}),Y(1.46,.19,.14,-.035,S,{spine_03=1}),R(Vector3(0,1.53,-.02),.1,.105,S,w({neck_01=1})),R(Vector3(0,1.62,-.035),.105,.1,S),R(Vector3(0,1.74,-.035),.108,.115,S),R(Vector3(0,1.82,-.04),.08,.095,S),R(Vector3(0,1.855,-.045),.03,.04,S)],12)
 	g.scatola(T(0,1.675,.08),Vector3(.115,.17,.05),c.pel,H,.8); for s in [-1,1]: g.scatola(T(s*.03,1.69,.107),Vector3(.026,.01,.008),C(0x140d0c),H)
 	g.scatola(T(0,1.668,.125,-.3),Vector3(.024,.055,.03),c.pel,H,.55); g.scatola(T(0,1.618,.106),Vector3(.04,.007,.006),C(0x7a3a30),H)
+func v_scalzo(): # folletto e bambino piccolissimo, mai battezzato: camicina, guance tonde, due ciuffi; lo zucchetto e' di v_folletto
+	gonna(C(0xeee6d4),C(0xd8ccb4),1.08,.52,Vector2(.15,.14),Vector2(.215,.205),{n=14,f=5,pieghe=.04})
+	var N:=C(0x3a2a20); g.tubo([R(Vector3(0,1.75,-.02),.085,.1,N),R(Vector3(0,1.8,-.018),.07,.086,N),R(Vector3(0,1.832,-.018),.03,.04,N)],10); g.scatola(T(.012,1.8,.07,.5,0,.3),Vector3(.05,.05,.02),N,H,.4)
+	for s in [-1,1]: g.sasso(T(s*.046,1.638,.072).scaled_local(Vector3(.032,.028,.028)),(c.pel as Color).lerp(C(0xd8604a),.35),1,.04,1,H); g.cono(T(s*.074,1.685,-.005,0,0,-s*1.05),.026,.003,.085,c.pel,5,H) # orecchie da folletto
+func v_folletto():
+	v_scalzo(); var Z:=C(0xc4201a); g.tubo([R(Vector3(0,1.745,-.004),.1,.118,Z.darkened(.25)),R(Vector3(0,1.775,-.004),.102,.12,Z.darkened(.25)),R(Vector3(0,1.78,-.006),.096,.113,Z),R(Vector3(.008,1.87,-.025),.074,.085,Z),R(Vector3(.03,1.94,-.07),.045,.05,Z),R(Vector3(.055,1.95,-.13),.026,.03,Z),R(Vector3(.07,1.9,-.175),.012,.014,Z)],10); g.sasso(T(.074,1.875,-.185).scaled_local(Vector3.ONE*.024),C(0xf0e2c4),0,0,2,H)
+func v_masciara():
+	gonna(c.cal,C(0x2c2436),1.05,.08,Vector2(.145,.12),Vector2(.3,.28),{n=16,f=9,pieghe=.07}); capelli(C(0x15111a),1.05,.1); mantellina(C(0x2a2032),C(0x3a2440),.75)
+	for i in 5: g.sasso(T((i-2)*.036,1.465-.012*(2-absi(i-2)),.08-.005*absi(i-2)).scaled_local(Vector3(.012,.018,.01)),C(0xd8cbb0),0,0,i,w({spine_03=1}))
 func v_rocco(): fascia_testa(C(0xc4281e)); capelli(C(0x2a1c18),1.6,.08,false); barba(C(0x2a1c18),.6); fazzoletto(0xc4281e)
 func v_campanaro():
 	capelli(C(0xb8b0a6),1.6,.08,false); barba(C(0xb8b0a6),1.9); fazzoletto(0x3a4a5a); gonna(c.gil,c.gil,1.03,.7,Vector2(.165,.14),Vector2(.215,.19),{n=14,f=4,spacco=true})

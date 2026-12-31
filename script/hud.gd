@@ -55,6 +55,7 @@ func _gioco(S:Vector2):
 	if k and g.S.bag.get(k,0)>0: d.draw_texture_rect(icona(k),Rect2(26,y-8,36,36),false); scritta(Vector2(70,y+17),"%s ×%d  (%s%s)"%[Terreno.gioco().usi[k].n,g.S.bag[k],g.lab("uso"),", cambia: "+g.lab("scegli") if g.C.borsa().size()>1 else ""],20,F); y+=36
 	var at:=[]
 	if P.pepe>g.now: at.append("Forza %d s"%ceili(P.pepe-g.now))
+	if P.unto>g.now: at.append("Olio masciaro %d s"%ceili(P.unto-g.now))
 	if P.sale>g.now: at.append("Riparo %d s"%ceili(P.sale-g.now))
 	if P.dur<=30: at.append("Lama senza filo: affila (%s)"%g.lab("grind") if P.dur<=0 else "Filo %d%%"%roundi(P.dur))
 	if at: scritta(Vector2(28,y+16),"   ".join(at),20,F,0,-1,ORO)

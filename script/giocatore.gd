@@ -1,9 +1,11 @@
 class_name Giocatore extends Attore
-var pepe:=0.0; var sale:=0.0; var dur:=100.0; var gi:=0; var fatto:=false; var hp:=100.0; var reg:=0.0; var stm:=100.0; var std:=0.0; var fab:=100.0; var oil:=3; var oilc:=0.0; var inv:=0.0; var combo:=0; var combo_t:=0.0
+var pepe:=0.0; var unto:=0.0; var sale:=0.0; var dur:=100.0; var gi:=0; var fatto:=false; var hp:=100.0; var reg:=0.0; var stm:=100.0; var std:=0.0; var fab:=100.0; var oil:=3; var oilc:=0.0; var inv:=0.0; var combo:=0; var combo_t:=0.0
 var dd:=.36; var ds:=0.0; var da:=0.0; var rot:=false; var hl:=.42; var cr:=false; var sw:=-1; var ex=null; var exd:=false; var curato:=false; var ritmo:=0; var schT:=-9.0; var schOk:=false; var scampo:=false; var mantello:Mantello
 func lama(w:String): Corpo.cambia(arma,w)
 func W()->Dictionary: return Terreno.gioco().armi[g.S.w]
 func nasci(gioco): crea(gioco,"brigante",1.0,"normanna"); mantello=Mantello.new(); sk.add_child(mantello); mantello.prepara(sk)
+func _unto(): # olio masciaro
+	if g.ha("masciaro"): stm=g.fiato(); unto=g.now+10; g.lampi.getta(mid(),14,Color(.8,2.0,.5),2,.8,-2,.03)
 func riempi(): hp=g.vita(); reg=0; stm=g.fiato(); oil=g.S.oil; oilc=0; dur=100; ritmo=0; scampo=false; fab=maxf(fab,100); lama(g.S.w)
 func usa_fiato(n:float)->bool:
 	if stm<=0: return false
@@ -115,7 +117,7 @@ func regole(dt:float):
 			if u<1: var v:=ds*(1.0 if u<.7 else (1-u)/.3*.8+.2); spingi(sin(da)*v*dt,cos(da)*v*dt)
 			if t>=dd: libero(.16)
 		"heal":
-			if t>.5 and not curato: curato=true; oil-=1; hp=minf(g.vita(),hp+g.vita()*(.52 if g.ha("conchiglia") else .42)); reg=0; g.sfx("heal"); g.lampi.getta(mid(1.3),16,Color(2.2,1.7,.5),1.6,.7,-2,.03)
+			if t>.5 and not curato: curato=true; oil-=1; hp=minf(g.vita(),hp+g.vita()*(.52 if g.ha("conchiglia") else .42)); reg=0; _unto(); g.sfx("heal"); g.lampi.getta(mid(1.3),16,Color(2.2,1.7,.5),1.6,.7,-2,.03)
 			if m>.2: tg=1.3; var d:=levetta(); spingi(sin(d)*tg*dt,cos(d)*tg*dt)
 			if t>.95: libero()
 		"usa":

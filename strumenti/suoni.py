@@ -53,4 +53,9 @@ def ambienti():
     ogg('mare',np.stack(L,1)); L=[]; d=24; l=banda(rum(d),.05,.35); l/=l.std()
     for c in range(2): x=u(banda(rum(d),120,520))*(1+.45*l)+.35*u(banda(rum(d),480,760,.12))*np.clip(.5+.6*l,0,3); L.append(giro(x,2))
     ogg('vento',np.stack(L,1))
-if __name__=='__main__': versi(); ambienti()
+def leggende():
+    s=np.zeros(int(S*1.1))
+    for i in range(6): a=int(S*(.02+.145*i)); y=voce(.13,[560+50*(i%2)-28*i,700-30*i,520-28*i],[(900,1),(1900,.8),(3300,.4)],0,.25)*inv(.13,.012,.09); s[a:a+len(y)]+=y*(1-.09*i)
+    scrivi('folletto',s)
+    x=voce(.8,[430,640,700,610,400],[(850,1),(1500,.8),(3000,.35)],.02,.08); y=voce(.8,[430,640,700,610,400],[(500,1),(2300,.6)],.02,.08); m=np.clip(T(.8)/.35,0,1); scrivi('gatta',(y*(1-m)+x*m)*inv(.8,.09,.45))
+if __name__=='__main__': versi(); ambienti(); leggende()

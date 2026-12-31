@@ -7,6 +7,7 @@ static func c_e(C,id:String)->bool:
 		"mena2": return passi(C,"mena")>0
 		"cristalda": return not C.S().boss.get("pizzomunno",false)
 		"cristalda2": return C.S().boss.get("pizzomunno",false)
+		"masciara": return passi(C,"masciara")>0 or C.g.ha("masciaro")
 		"campanaro2": return passi(C,"campanaro")>1
 	return true
 # avanza la storia di una persona e consegna il suo regalo
@@ -29,12 +30,16 @@ static func baratto(C)->Array:
 	return L
 static func anello(C,t:String): avanza(C,"cristalda",2); C.g.M.dialogo({n="Cristalda",r=[t],f=C.trova.bind("anello")})
 static func forse(C): avanza(C,"cristalda",1); C.g.M.dialogo({n="Cristalda",r=["Nemmeno il mare promette. Però torna."]})
+static func ungi(C):
+	C.S().oil-=1; C.g.P.oil=mini(C.g.P.oil,C.S().oil); avanza(C,"masciara",2); C.g.M.dialogo({n="La masciara",r=["Sop'a spine e ssop'a saremìinde, m'àgghi'acchìa a Millevìinde.","Ecco. Adesso è olio masciaro. Non farti venire voglia di buttarti da un muro: a te non cresce il pelo."],f=C.trova.bind("masciaro")})
+static func non_ungere(C): C.g.M.dialogo({n="La masciara",r=["Allora tienilo. Io non ho fretta: ho solo questo sole."]})
 # r = battute, f = cosa succede alla fine, s = scelte, resta = ci si puo' fermare a barattare
 static func dice(C,id:String)->Dictionary:
 	var B=C.S().boss; var p:=passi(C,id); var D:=func(a,n,k="",q=1,t=""): return func(): dono(C,a,n,k,q,t)
 	match id:
 		"mena":
 			if p==0: return {r=["Uno sveglio! Io la controra non l'ho mai dormita. Dicevano che a quest'ora gira il diavolo. Io l'ho aspettato tante volte, e non è mai venuto.","Da quando il sole si è fermato, su al Recinto Baronale una ragazza di pietra chiama suo padre. Non è cattiva. È che nessuno è tornato a prenderla.","Tieni, figlio di mamma tua: due friselle. Bagnale, e ti rimetti in piedi."],f=D.call("mena",1,"frisella",2,"Due friselle.")}
+			if passi(C,"folletto")==1: return {r=["Te l'ha fatta, eh? È lo scazzamurill, il folletto. Una creatura morta prima del battesimo: né di qua né di là. A me sposta le sedie da sessant'anni, e io gliele lascio spostare.","Corrigli dietro, che è quello che vuole. Ogni volta riparte più piano. Prendigli lo zucchetto rosso e ti dà retta."]}
 			if B.get("dama"): return {r=["Si è zittita. Stanotte, se fosse notte, dormirebbe pure lei.","La strada buona adesso passa sotto terra, fino a Calena, e poi per la costa a Vieste. A mio cugino Donato, se è ancora al porto, digli che gli devo una rete."]}
 			return {r=["Quando vedi il bagliore rosso non fare l'eroe: o pari giusto giusto, o ti togli di mezzo."]}
 		"mena2":
@@ -57,6 +62,12 @@ static func dice(C,id:String)->Dictionary:
 		"campanaro2":
 			if p: return {r=["Ho già le mani sulla corda. Vai."]}
 			return {r=["Sono arrivato. La campana del santuario è lì, muta come le altre.","La senti? Canta piano, adesso. Quando pianta il batacchio a terra, il suono ti corre incontro: buttatici attraverso. E se scompare, non restare fermo: guarda dove hai i piedi.","Riprendiglielo. Alle due ci penso io."],f=D.call("campanaro2",1,"sale",2,"Due manciate di sale grosso.")}
+		"masciara":
+			if C.g.ha("masciaro"): return {r=["Quando suonano le due, alza gli occhi. Se una gatta passa davanti alla luna, sono io che torno a Benevento."]}
+			var pa:=func(): return [["Prendi un'ampolla, e ungi le altre.",ungi.bind(C)],["L'olio mi serve.",non_ungere.bind(C)]]
+			if p>1: return {r=["Allora, quest'olio? Un'ampolla a me, e le altre te le ungo."],s=pa}
+			var viste:=passi(C,"gatta_peschici")+passi(C,"gatta_vieste")
+			return {r=["Ti guardo da Peschici. A Vieste ti sei accorto di me e sono dovuta scappare. Pochi guardano le gatte. Pochissimi le accarezzano." if viste>1 else "Una gatta nera non si accarezza, lo sanno anche i bambini. Tu l'hai fatto lo stesso.","Di notte ci ungevamo e ci buttavamo nel vuoto, sopra le spine e sopra i sarmenti, fino al noce di Benevento. Da quando il sole è fermo, chi si butta cade. Così sono rimasta a terra.","Mi resta l'olio. Se vuoi ungo il tuo: ti ridarà il fiato, e per un poco le braccia andranno da sole. Ma un'ampolla la tengo io, per la prima notte che viene."],s=pa}
 		"rocco":
 			if p<2 and B.get("tarantata"): return {r=["Ha smesso. L'ho sentita smettere da qui. Era mia sorella.","Non dire niente. Suonavo io per lei, e mi sono fermato perché avevo le mani spaccate. Tu invece l'hai accompagnata fino alla fine."],f=D.call("rocco",2,"tears",400)}
 			if p<2 and C.g.ha("tamburello"): return {r=["Il mio tamburello. La pelle è andata, ma i sonagli tengono.","Era mia sorella, quella che balla là in fondo. Ho suonato tre giorni e tre notti, poi mi si sono spaccate le mani. È colpa mia se non ha trovato la fine.","Senti il ritmo: tre colpi corti, poi uno che si fa aspettare. È l'ultimo che fa male. Ti do il peperoncino che tenevo per restare sveglio."],f=D.call("rocco",2,"pepe",3,"Tre peperoncini.")}

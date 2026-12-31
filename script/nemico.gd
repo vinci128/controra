@@ -163,7 +163,7 @@ func regole(dt:float):
 	else:
 		cd-=dt
 		if ai=="idle":
-			if not boss and P.st!="dead" and dd<(12.0 if absf(ang(yaw,al))<1.1 else 6.0 if P.sp>5 else 2.6) and absf(P.position.y-position.y)<3.5 and (g.zona!="terra" or P.position.z<118 or position.z>118): allerta()
+			if not boss and P.st!="dead" and dd<(12.0 if absf(ang(yaw,al))<1.1 else 6.0 if P.sp>5 else 2.6)*(.6 if g.ha("zucchetto") else 1.0) and absf(P.position.y-position.y)<3.5 and (g.zona!="terra" or P.position.z<118 or position.z>118): allerta()
 		elif ai=="home":
 			var q:=Vector2(casa.x-position.x,casa.z-position.z)
 			if q.length()<.6 or sc>6: ai="idle"; yaw=yc; hp=mx; sc=0; metti(casa,yc); an.fermo=&"Idle"; an.stacca(.3)

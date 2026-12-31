@@ -11,6 +11,8 @@ func _init():
 		for q in D.rel: if q.x!=null: L.append([q.id,q.x,q.z,1.6])
 		for q in D.lame: L.append([q.id,q.x,q.z,1.6])
 		for q in D.gente: L.append([q.id,q.x,q.z,2.2])
+		for q in D.gatte: L.append([q.id,q.x,q.z,1.0])
+		for q in D.folletto.punti+[[D.folletto.x,D.folletto.z],[D.tesoro.x,D.tesoro.z]]: L.append(["folletto",q[0],q[1],.6])
 		for q in D.spawn: L.append([q[0],q[1],q[2],.6])
 		for q in [["pes"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["v",0,1996.4],["u",0,-9],["f",0,266],["o",0,996.4]]: L.append(q+[2.1])
 		L=L.filter(func(q): return Terreno.zona_di(q[2])==z); var s=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var vis:=PackedByteArray(); vis.resize(W*H); var st:=PackedInt32Array(); var f0=null
@@ -33,4 +35,7 @@ func _init():
 			tot+=1; var n:=int(q[3]/s); var i:=int((q[1]-T.x0)/s); var j:=int((q[2]-T.z0)/s); var okk:=false
 			for a in range(-n,n+1): for b in range(-n,n+1): if a*a+b*b<=n*n and i+a>=0 and i+a<W and j+b>=0 and j+b<H and vis[(j+b)*W+i+a]: okk=true
 			if not okk: no+=1; print("NON RAGGIUNTO ",z," ",q)
+	var vi:=0
+	for f in D.focare: for q in D.spawn: if Vector2(f.x-q[1],f.z-q[2]).length()<10: vi+=1; print("TROPPO VICINO ",f.n," ",q)
+	print("OK" if vi==0 else "NO"," nessun nemico addosso alle focare")
 	print("controllati %d, irraggiungibili %d"%[tot,no]); print("OK" if no==0 else "NO"," tutto raggiungibile"); print("FINE"); quit()

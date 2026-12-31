@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var persa:Node3D; var chi=null; var modelli:={}
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var persa:Node3D; var chi=null; var modelli:={}
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1)}
@@ -36,6 +36,9 @@ func modello(k:String)->Mesh:
 			for s in [-1,1]:
 				var B:=Basis(Vector3.BACK,s*.3); q.scatola(Transform3D(B,Vector3(s*.16,0,0)),Vector3(.32,.03,.44),Geo.col(0x9a2a22)); q.scatola(Transform3D(B,Vector3(s*.148,.035,0)),Vector3(.28,.035,.39),Geo.col(0xf6eedb))
 				for i in 5: q.scatola(Transform3D(B,Vector3(s*.148,.056,-.13+i*.065)),Vector3(.2,.006,.014),Geo.col(0x6b5745))
+		"tesoro":
+			q.tubo([R(-.1,.1,0x9a5a38),R(.05,.2,0xa8623c),R(.2,.21,0xb26a42),R(.33,.13,0xa8623c),R(.38,.15,0xb8744a),R(.4,.12,0x3a2018)],10,true,true,.03)
+			for i in 14: var a:=i*2.4; var r:=.03+.022*i; q.cono(Transform3D(Basis.from_euler(Vector3(.3*sin(a),a,.3*cos(a))),Vector3(cos(a)*r,.4 if i<5 else .02,sin(a)*r+(0.0 if i<5 else .1))),.034,.034,.012,Geo.col(0xf0c24a),8)
 		"persa": q.sasso(Transform3D(Basis().scaled(Vector3(.18,.3,.18)),Vector3.ZERO),Color(2.4,.7,.5),0,0)
 	modelli[k]=q.mesh(_mat(1.2 if k in ["libro","persa"] else .5)); return modelli[k]
 func alone(c:Color,r:float,alto:=0.0)->Node3D:
@@ -53,7 +56,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; pag=[]; rel=[]; gen=[]; lam=[]; persa=null
+	ogg=[]; pag=[]; rel=[]; gen=[]; lam=[]; gatte=[]; foll=null; tes=null; persa=null
 	if g.S==null: return
 	for i in D.items.size():
 		var q=D.items[i]
@@ -70,10 +73,30 @@ func prepara():
 		var n:=_posa(q.x,q.z); var o=Corpo.lama(q.id); var m:=MeshInstance3D.new(); m.mesh=o.mesh; m.rotation=Vector3(PI/2-.16,.6,0); m.position.y=o.punta-.18; n.add_child(m); n.add_child(alone(Color(1,.62,.25),1.0,3.4)); lam.append({q=q,n=n})
 	for q in D.gente:
 		if Terreno.zona_di(q.z)!=g.zona or not Gente.c_e(self,q.id): continue
-		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t=="cristalda" else .92 if q.t=="mena" else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
+		persona(q)
+	for q in D.gatte:
+		if Terreno.zona_di(q.z)==g.zona and Gente.passi(self,"gatta_"+q.id)==0 and not g.ha("masciaro"): gatta(q)
+	for q in D.gente:
+		if q.id=="masciara" and Terreno.zona_di(q.z)==g.zona and not Gente.c_e(self,q.id): gatta(q)
+	if Terreno.zona_di(D.folletto.z)==g.zona and Folletto.c_e(self): foll=Folletto.new(); add_child(foll); foll.crea(self)
+	posa_tesoro(); aggiorna()
+func gatta(q): var n:=Gatta.new(); add_child(n); n.crea(self,q); gatte.append(n)
+func persona(q)->Dictionary:
+		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t=="cristalda" else .92 if q.t in ["mena","masciara"] else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
 		if q.t=="rocco": _tamburello(a)
-		gen.append({q=q,a=a})
-	aggiorna()
+		gen.append({q=q,a=a}); return gen[-1]
+# quello di cui parla lo scazzamurill, quando gli si rende lo zucchetto
+func posa_tesoro():
+	var q:Dictionary=D.tesoro
+	if tes or Gente.passi(self,"folletto")!=3 or Terreno.zona_di(q.z)!=g.zona: return
+	tes=_posa(q.x,q.z); var m:=MeshInstance3D.new(); m.mesh=modello("tesoro"); m.rotation=Vector3(.35,.4,.2); tes.add_child(m); tes.add_child(alone(Color(1,.8,.3),1.0,3.4))
+func scava():
+	tes.visible=false; tes=null; Gente.avanza(self,"folletto",5); g.sfx("pick"); g.polvere(g.P.position,16); S().tears+=int(D.tesoro.n); fiasca(); g.msg("Un'olla piena, sepolta chissà da chi: %d lacrime e un'ampolla d'olio in più."%int(D.tesoro.n),6); g.salva()
+# la gatta degli ulivi si fa riconoscere
+func rivela(n:Gatta):
+	n.sbuffo(); g.sfx("v_gatta",.8,-3,n.position); gatte.erase(n); n.queue_free(); Gente.avanza(self,"masciara",1)
+	for q in D.gente:
+		if q.id=="masciara": parla(persona(q))
 func _tamburello(a:Attore):
 	var at:=BoneAttachment3D.new(); at.bone_name="hand_l"; a.sk.add_child(at); var q:=Geo.new(false,2); q.varia=.05; var X:=func(x,r,k): return [Vector3(0,.12,x),Vector3(r,0,0),Vector3(0,r,0),Geo.col(k)]
 	q.tubo([X.call(-.03,.19,0x8a4a2c),X.call(.0,.2,0x8a4a2c),X.call(.03,.19,0x8a4a2c),X.call(.032,.16,0xeadcc0)],16)
@@ -93,11 +116,15 @@ func disegna(dt:float):
 		var nu:bool=q.p.has("id") and not S().letti.has(q.p.id); q.m.position.y=2.45+sin(T*2+q.p.x)*.07; q.m.rotation=Vector3(1.05,g.cy+PI+sin(T*.9+q.p.x)*.35,0); q.m.material_override.emission_energy_multiplier=1.0 if nu else .15; q.m.material_override.albedo_color=Color.WHITE if nu else Color(.6,.56,.54)
 	for q in rel: q.m.position.y=.66+sin(T*2.2)*.06
 	if persa: persa.get_child(0).rotation.y=T*2
+	if foll: foll.disegna(dt)
+	for n in gatte: n.disegna(dt)
 	for q in gen:
 		var a:Attore=q.a; var d:=d2(q.q.x,q.q.z); a.vis.visible=d<60 or g.modo=="scena"
 		if not a.vis.visible: continue
 		a.yaw=lerp_angle(a.yaw,a.verso(P) if d<6 else float(q.q.yaw),1-exp(-dt*4)); a.disegna(dt,dt,1)
-func regole(_dt:float):
+func regole(dt:float):
+	if foll: foll.regole(dt)
+	for n in gatte.duplicate(): n.regole(dt)
 	for q in gen:
 		var d:=d2(q.q.x,q.q.z)
 		if d<.85 and d>.01: g.P.spingi((g.P.position.x-q.q.x)/d*(.85-d),(g.P.position.z-q.q.z)/d*(.85-d))
@@ -116,7 +143,11 @@ func azione():
 			if d2(c[0],c[1])<2.4 and (c[2]=="" or s.boss.get(c[2],false)): a=[c[3],viaggia.bind(c)]
 		if not g.E.any(func(e): return e.ai=="chase" and e.st!="dead" and g.P.dist(e)<9):
 			for q in gen:
-				if d2(q.q.x,q.q.z)<2.5: a=["Parla con "+q.q.n.split(",")[0],parla.bind(q)]; break
+				if d2(q.q.x,q.q.z)<2.5: a=["Parla con "+q.q.n.split(",")[0].replace("Il ","il ").replace("La ","la "),parla.bind(q)]; break
+			for n in gatte:
+				if n.ferma and d2(n.position.x,n.position.z)<2.2: a=["Accarezza la gatta",rivela.bind(n)]
+	if foll and foll.azione(): a=foll.azione()
+	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=["Scava",scava]
 	for q in rel:
 		if d2(q.r.x,q.r.z)<1.9: a=["Raccogli l'oggetto",prendi_rel.bind(q)]
 	for q in lam:
