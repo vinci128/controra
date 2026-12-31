@@ -1,7 +1,7 @@
 extends "costruttore.gd"
 # Costruisce la terra di mezzo: campi d'ulivi, masseria col frantoio sotto terra, trulli, cattedrale di Trani senza tetto, scogliera. Scrive scene/zone/terra.tscn, dati/griglia_terra.bin e risorse/zone/terra_*.
 # ATTENZIONE: rilanciarlo riscrive la scena. Uso (serve la scheda video): godot --path . -s strumenti/costruisci_terra.gd [-- griglia]
-# Dal vero (Google Maps): ad Alberobello i vicoli del Rione Monti salgono quasi paralleli da Largo Martellotta a Sant'Antonio. Masseria, frantoio e sentiero dietro la cattedrale sono inventati.
+# Dal vero (Google Maps): ad Alberobello i vicoli del Rione Monti salgono quasi paralleli da Largo Martellotta a Sant'Antonio. Masseria e frantoio sono inventati.
 # La cattedrale e' quella di Trani: terrazza con la doppia scala, arcatelle, rosone, campanile a destra su un arco a punta, transetto alto, tre absidi sul mare, chiesa di sotto.
 # Inventati: il tetto che manca, le case attorno alla piazza, la scala in mezzo alla navata e la porta sotto l'abside.
 # Piazza del Cavaliere, arena della Tarantata e scogliera vengono dal mondo di prima.
@@ -27,8 +27,6 @@ func forme():
 	re(-4.5,4.5,160.7,163.7,HN); via(0,163.6,0,167.2,3.0,HN); re(-8.4,8.4,167,184.4,HN); via(0,181,0,186.6,3.4,HN,0,{passi=20})
 	for s in [-1,1]: buco(minf(s*1.7,s*2.3),maxf(s*1.7,s*2.3),181.6,184.9); buco_t(s*2.4,189.1,.4)
 	re(-8,8,186.4,191.8,0); via(0,191.6,0,197.4,3,0)
-	# il sentiero dietro la cattedrale: dalla scogliera si torna al sagrato
-	strada([[11,106,0],[24,107,0],[32,118,0],[33,150,.8],[31,180,0],[18,190.6,0],[8,200.6,0]],3.6,t); via(20.5,188.6,16.5,191.8,4.2,0,null,{suolo=TERRA,porta=9})
 	for q in [[25.5,-12],[32.5,-12],[25.5,-4],[32.5,-4]]: buco_t(q[0],q[1],.7)
 	buco_t(29,-8,1.7); buco_t(35,-33,1.1); buco_t(9,19.5,1.1); buco_t(5,-66,.6)
 	alberi()
@@ -47,22 +45,21 @@ func colore_suolo(p:Vector3,n:Vector3)->Color:
 	return col(0x7d6038).lerp(col(0x5e5a30),clampf(no.get_noise_2d(p.x*2,p.z*2)*1.5+.4,0,1)).lerp(col(0x8a4a2c),clampf(no.get_noise_2d(p.x*3+90,p.z*3)*2-.1,0,1))
 func quota(x:float,z:float)->float:
 	var f:=fuori(x,z); var d:float=f[0]; var h:float=f[1]
-	if x<-25 and z>150: return lerpf(h-.1,-17.0,smoothstep(-25,-29,x)*smoothstep(160,167,z)) # accanto alla cattedrale c'e' il mare
+	if absf(x)>25 and z>150: return lerpf(h-.1,-17.0,smoothstep(25,29,absf(x))*smoothstep(160,167,z)) # accanto alla cattedrale c'e' il mare
 	if x>19 and x<39 and z>-31 and z<16: h=0.0
 	if z<-44: h=lerpf(h,7.0+no.get_noise_2d(x*2,z*2)*4,smoothstep(3,24,d)*smoothstep(-44,-74,z)) # le falde del Gargano, alle spalle
 	else: h=lerpf(h,no.get_noise_2d(x*1.4,z*1.4)*1.8,smoothstep(4,20,d))
 	if z>104: h=lerpf(h,-.02,smoothstep(104,114,z)*(1.0 if absf(x)<29 else smoothstep(1.5,6,d)))
-	if absf(x)<29: h=lerpf(h,-.6,smoothstep(180.0,181.5,z)*smoothstep(.8,2.0,d)) # sotto il lastricato di prima
 	return h-.1
-func scoperto(x:float,z:float)->bool: return absf(x)<20.6 and z>118 or z>196.8 or x>20.4 and x<37.6 and z>-17 and z<1.0
+func scoperto(x:float,z:float)->bool: return Vector2(x,z-142).length()<18.5 or x>20.4 and x<37.6 and z>-17 and z<1.0
 func sotterra(x:float,z:float)->bool: return x>20 and x<38 and z>-17.2 and z<1.2
 func riparo(x:float,z:float,y:float)->Dictionary:
-	if z>116 and absf(x)<22.5 and not (z>186 and x>9): return {}
+	if z>116 and absf(x)<22.5: return {}
 	if sotterra(x,z): return {h=4.75,k=[col(0xc9b387),col(0xbda678),col(0xd3bf95)],s=.9}
 	if x>20 and z>-30 and z<16 and y<-.05: return {h=.95-y,k=[col(0xc9b387),col(0xbda678)],s=.7}
-	if z<26.5 and not (x>13 and z>11) and not (absf(x)<17.5 and z>11.5) or z>112 or x>24 and z>104: return {tipo="secco",h=.85,k=K}
+	if z<26.5 and not (x>13 and z>11) and not (absf(x)<17.5 and z>11.5) or z>99: return {tipo="secco",h=.85,k=K}
 	if z<-26 and x>20: return {tipo="secco",h=1.0,k=K}
-	return {h=.8,k=[CAL[0],CAL[1],K[0]],s=.45}
+	return {h=.8,k=CAL,s=.45}
 # ---- luoghi ----
 func luminaria(T:Transform3D,w:float,h:float): # arco di legno con le lampadine
 	var g:=P("legno",T.origin.x,T.origin.z); var C_:=[Color(1,.75,.35),Color(1,.25,.15),Color(.35,1,.5),Color(.35,.6,1)]
@@ -167,10 +164,6 @@ func specchia(): # il mucchio di pietre dei Messapi, e la croce
 func pajara(x:float,z:float,r:float,v:Vector2): # riparo di campagna in pietra a secco, a gradoni
 	var g:=P("mondo",x,z); var y:=quota(x,z); for i in 3: tondo(g,x,z,y-1.5 if i==0 else y+i*1.25-.1,y+(i+1)*1.25,r*(1-i*.24),r*(.93-i*.24),K[i%K.size()],14,.03)
 	var T:=muro(x+v.x*r*.96,y,z+v.y*r*.96,v); st(g,T,0,.8,.02,.8,1.6,.16,SC); st(g,T,0,1.7,.1,1.3,.22,.4,K[0]); occupa(x,z,r)
-func dietro(): # il sentiero dietro la cattedrale
-	var g:=P("roccia",12,197); for q in [[11.5,197.6,4.0],[14.5,196.8,3.2],[9.5,200.4,2.6]]: g.cono(Transform3D(Basis(),Vector3(q[0],-9,q[1])),q[2]*1.1,q[2],8.95,col(0xa8a08c),9)
-	for s in [-1,1]: var d:=Vector2(.78,-.62); var p:Vector2=Vector2(18.5,190.2)+d.orthogonal()*s*2.7; var m:=P("mondo",p.x,p.y); st(m,muro(p.x,0,p.y,d),0,1.3,0,.9,4.2,.9,K[0]); st(m,muro(p.x,0,p.y,d),0,3.5,0,1.1,.25,1.1,CO[0]); occupa(p.x,p.y,.7)
-	pajara(39,140,3.0,Vector2(-1,0)); pajara(37.5,172,2.6,Vector2(-1,0))
 # un muro che finisce in alto col profilo dato: punti [x,y], base y0
 func sagoma(g:Geo,T:Transform3D,L:Array,y0:float,sp:float,c:Color):
 	var h:=sp/2
@@ -272,12 +265,20 @@ func campanile(): # a destra della facciata, sull'arco a punta da cui si vede il
 	occupa_r(X-w,X+w,Zc-w,Zc+w)
 # cosa resta del mondo di prima: la piazza con le case, tranne quelle davanti alla terrazza, e tutto dagli scogli in la'
 func resta(p:Vector3)->bool:
-	if p.z>197.0: return true
-	if p.z<116.3 or absf(p.x)>30.5: return false
+	if p.z>197.0 or p.x>9.0 and p.z>186.0: return true
+	if p.z<116.3 or absf(p.x)>30.5 or p.z<120.2 and absf(p.x)<14.5 and p.y>-.02: return false
 	if p.y<-.02: return true
 	var q:=Vector2(absf(p.x),p.z-142.0); return p.z<158.6 and q.length()<25.5 and atan2(q.x,q.y)>.86
+func piega(p:Vector3)->Vector3: # il ripiano di prima scende sotto il terreno nuovo e risale verso il mare: niente punte
+	if absf(p.x)>9.7 and p.z>160 and p.z<204 and p.y>-.5 and p.y<.06: p.y=lerpf(-.4,p.y,smoothstep(199,204,p.z))
+	return p
+func ingresso(): # i due muri a secco che chiudono il sagrato, con i pilastri del varco
+	for s in [-1,1]:
+		var g:=P("mondo",s*8,117.7)
+		for i in 9: var x:float=s*(4.7+i*1.05); var h:=2.2*rng.randf_range(.95,1.05); g.scatola(Transform3D(Basis(Vector3.UP,rng.randf_range(-.03,.03)),Vector3(x,h/2-.3,117.75)),Vector3(1.12,h+.6,.8),caso(K),{},.9); for k in 3: g.sasso(Transform3D(Basis.from_euler(Vector3(0,k+i,rng.randf_range(-.3,.3))).scaled_local(Vector3(.24,.16,.42)),Vector3(x-.35+k*.35,h+.03,117.75)),caso(K),0,.2,i*3+k)
+		sc(g,s*4.0-.45,s*4.0+.45,-.4,2.8,117.3,118.2,TR[1]); sc(g,s*4.0-.58,s*4.0+.58,2.8,3.0,117.17,118.33,TR[2])
 func cattedrale():
-	vecchio("terra",resta,0.0); corde(func(p): return (p.z>116 and p.z<159 or p.z>197) and p.z<400,0.0); trani()
+	vecchio("terra",resta,0.0,piega); ingresso(); corde(func(p): return (p.z>116 and p.z<159 or p.z>197) and p.z<400,0.0); trani()
 	for i in MD.piani.size():
 		var q=MD.piani[i]; var B=q.b
 		if B[5]<150 or B[2]>400 or B[2]<100 or B[2]>157 and B[5]<199: continue
@@ -303,7 +304,7 @@ func _init():
 	if OS.get_cmdline_user_args().has("griglia"): quit(); return
 	K=[col(0xb0a894),col(0xa39b87),col(0xbcb4a0),col(0x958d7a)]; PI_=[col(0x8d8678),col(0x7f786b),col(0x9a9384),col(0x736c60)]; CO=[col(0xcfc6b0),col(0xc4bba4)]; CAL=[col(0xf2ede2),col(0xebe5d8),col(0xf6f2ea)]; origine(); TR=[col(0xdccdb9),col(0xcdbda8),col(0xe6d9c7)]
 	mat_di.roccia=mat("terra","roccia_terra",{grana=load("res://risorse/grana.tres"),rilievo=load("res://risorse/rilievo.tres"),mare=-14.0,scala=.3,forza=.9})
-	occupa_r(-22,22,117,197); occupa_r(-29,29,122,176); cattedrale(); masseria(); frantoio(); specchia(); dietro(); sant_antonio(); pozzo(9,0,19.5)
+	occupa_r(-22,22,117,186); occupa_r(-22,8.8,186,197); occupa_r(-29,29,122,176); cattedrale(); masseria(); frantoio(); specchia(); sant_antonio(); pozzo(9,0,19.5)
 	for q in UL: ulivo(q[0],qs(q[0],q[1]),q[1],q[2],.16)
 	var g:=P("mondo",0,-80); arco(g,muro(0,0,-80.4,Vector2(0,1)),9,6.5,3.4,2.4,.5,1.6,K[1]); st(g,muro(0,0,-81.8,Vector2(0,1)),0,2.4,0,3.6,5,.4,SC); occupa_r(-5,5,-84,-79.6); g.sasso(Transform3D(Basis().scaled(Vector3(.55,.4,.55)),Vector3(5,.75,-66)),CO[0],1,.08); tondo(g,5,-66,-.3,.6,.3,.24,CO[1],8)
 	pajara(-37.5,-34,3.2,Vector2(1,0)); pajara(-24,1.5,2.5,Vector2(-1,.1).normalized()); specchia_basta()

@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var persa:Node3D; var chi=null; var modelli:={}
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var seg:Segni; var persa:Node3D; var chi=null; var modelli:={}
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
@@ -65,7 +65,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; tes=null; persa=null
+	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; tes=null; seg=null; persa=null
 	if g.S==null: return
 	for i in D.items.size():
 		var q=D.items[i]
@@ -94,7 +94,7 @@ func prepara():
 	if g.zona=="monte": _quarantana()
 	if g.zona=="tremiti": _berte()
 	if g.zona=="vieste" and S().boss.get("pizzomunno",false): _gozzo()
-	posa_tesoro(); aggiorna()
+	seg=Segni.new(); add_child(seg); seg.crea(self); posa_tesoro(); aggiorna()
 # cancelli di ferro che si aprono da una parte sola. verso: da dove si aprono verso l'altra parte
 func porta(q):
 	var n:=_posa(q.x,q.z); n.rotation.y=atan2(q.verso[0],q.verso[1]); var L:=[]; var l:float=q.l/2
@@ -190,6 +190,7 @@ func disegna(dt:float):
 	for q in rel: q.m.position.y=.66+sin(T*2.2)*.06
 	if persa: persa.get_child(0).rotation.y=T*2
 	if foll: foll.disegna(dt)
+	if seg: seg.disegna(dt)
 	for n in gatte: n.disegna(dt)
 	if is_instance_valid(berte) and not S().boss.get("diomede",false):
 		for i in berte.get_child_count(): var m=berte.get_child(i); var a:=T*(.22+.03*i)+i*2.0; m.position=m.get_meta("o")+Vector3(cos(a)*(16+i*3),sin(T*.7+i)*1.5,sin(a)*(16+i*3)); m.rotation=Vector3(0,-a,.25)
@@ -228,6 +229,7 @@ func azione():
 			for n in gatte:
 				if n.ferma and d2(n.position.x,n.position.z)<2.2: a=["Accarezza la gatta",rivela.bind(n)]
 	if foll and foll.azione(): a=foll.azione()
+	if seg and seg.azione(): a=seg.azione()
 	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=["Scava",scava]
 	for q in rel:
 		if d2(q.r.x,q.r.z)<1.9: a=["Raccogli l'oggetto",prendi_rel.bind(q)]

@@ -1,0 +1,67 @@
+class_name Segni extends Node3D
+# Quello che cambia un luogo per sempre: i tre ceri di Calena e i frati in fila, il campanaccio della foresta e il gregge che torna. I posti sono in `segni` di gioco.json
+const FRATI=[[19.0,3646.6],[23.6,3643.9],[19.0,3650.6],[23.2,3653.0],[19.0,3654.6],[23.2,3657.0]] # nella chiesa nuova, verso l'altare
+const PECORE=[[-41.2,4336.6,.4],[-45.6,4331.4,2.2],[-42.0,4329.6,-1.0],[-47.2,4333.6,1.2],[-43.4,4338.4,2.9],[-39.8,4333.4,-2.2],[-45.0,4336.4,.0]]
+var C; var L:=[]; var fr:=[]; var pe:=[]
+func S()->Dictionary: return C.S()
+func crea(cose):
+	C=cose
+	for q in C.D.segni:
+		if Terreno.zona_di(q.z)!=C.g.zona: continue
+		if q.k=="cero": _cero(q)
+		elif Gente.passi(C,q.id)==0: _campanaccio(q)
+	if C.g.zona=="calena" and Gente.otto(S()): _processione()
+	if C.g.zona=="umbra" and Gente.campanaccio(C)==2: _gregge()
+func _nodo(x:float,z:float,yaw:=0.0)->Node3D: var n:=Node3D.new(); add_child(n); n.position=Vector3(x,C.g.T.quota(x,z),z); n.rotation.y=yaw; return n
+func _pezzo(n:Node3D,q:Geo,acc:=.1)->MeshInstance3D: var m:=MeshInstance3D.new(); m.mesh=q.mesh(C._mat(acc)); n.add_child(m); return m
+static func _fiamma()->MeshInstance3D: # grande abbastanza da vedersi da lontano
+	var q:=Geo.new(false,4); q.sasso(Transform3D(Basis().scaled(Vector3(.05,.12,.05)),Vector3(0,.1,0)),Color.WHITE,1,0); var s:=StandardMaterial3D.new(); s.shading_mode=0; s.albedo_color=Color(3.2,1.7,.55); var m:=MeshInstance3D.new(); m.mesh=q.mesh(s); m.cast_shadow=0; return m
+func _cero(q): # il candelabro di ferro, col cero grosso
+	var n:=_nodo(q.x,q.z); var o:=Geo.new(false,7); o.varia=.05; var K:=func(y,r,k): return [Vector3(0,y,0),Vector3(0,0,r),Vector3(r,0,0),Geo.col(k)]
+	for i in 3: var a:=i*TAU/3; o.tubo([[Vector3(0,.32,0),Vector3(.022,0,0),Vector3(0,.022,0),Geo.col(0x2c2724)],[Vector3(cos(a)*.27,.0,sin(a)*.27),Vector3(.022,0,0),Vector3(0,.022,0),Geo.col(0x2c2724)]],5)
+	o.tubo([K.call(.26,.025,0x2c2724),K.call(.6,.04,0x3a332e),K.call(.64,.025,0x2c2724),K.call(1.02,.025,0x2c2724),K.call(1.05,.16,0x3a332e),K.call(1.09,.17,0x2c2724),K.call(1.1,.07,0xe6d9b8),K.call(1.52,.062,0xefe4c4),K.call(1.53,.02,0xefe4c4)],10); _pezzo(n,o)
+	var f:=_fiamma(); f.position.y=1.52; n.add_child(f); var al:Node3D=C.alone(Color(1,.75,.4),.9); n.add_child(al); var l:=OmniLight3D.new(); l.light_color=Color(1,.68,.34); l.omni_range=6; l.light_energy=1.6; l.position.y=1.8; n.add_child(l); var e:={q=q,n=n,f=f,l=l,al=al,y=1.52}; L.append(e); _acceso(e)
+func _acceso(e): var v:bool=Gente.passi(C,e.q.id)>0; e.f.visible=v; e.l.visible=v; e.al.visible=not v
+func _campanaccio(q):
+	var n:=_nodo(q.x,q.z); var s:=Sprite3D.new(); s.texture=C.icona(q.svg); s.billboard=1; s.pixel_size=.0062; s.position.y=.62; s.shaded=false; s.alpha_cut=1; n.add_child(s); n.add_child(C.alone(Color(1,.75,.4),1.0,3.4)); L.append({q=q,n=n})
+func _processione(): # sei frati che dormono in fila, e i ceri lasciati lungo la strada
+	for i in FRATI.size():
+		var a:=Attore.new(); add_child(a); a.crea(C.g,"converso",1.0+.03*(i%3),"-"); a.metti(Vector3(FRATI[i][0],0,FRATI[i][1]),PI+.12*(i%3-1)); a.an.fermo=&"Idle"; fr.append(a)
+	var o:=Geo.new(false,3); o.varia=.04
+	for i in 9: for s in [-1,1]:
+		var z:=3661.5+i*1.55; var x:float=s*1.25; if absf(z-3667.3)<.9: continue
+		var y:float=C.g.T.quota(x,z); var h:float=.3+.08*((i*3+s+4)%4); o.tubo([[Vector3(x,y-.02,z),Vector3(0,0,.05),Vector3(.05,0,0),Geo.col(0xe6d9b8)],[Vector3(x,y+h,z),Vector3(0,0,.04),Vector3(.04,0,0),Geo.col(0xefe4c4)]],7); var f:=_fiamma();  f.position=Vector3(x,y+h-.01,z); add_child(f)
+	_pezzo(self,o)
+	for z in [3663.0,3671.5]: var l:=OmniLight3D.new(); l.light_color=Color(1,.68,.34); l.omni_range=6; l.light_energy=1.0; l.position=Vector3(0,1.4,z); add_child(l)
+func _pecora(k:int)->Node3D:
+	var n:=Node3D.new(); var o:=Geo.new(false,k+2); o.varia=.05; var B:=[Geo.col(0xd9cfb8),Geo.col(0xc9bda2),Geo.col(0xe4dccb)]; var M:=Geo.col(0x4a3c32)
+	o.sasso(Transform3D(Basis().scaled(Vector3(.27,.26,.42)),Vector3(0,.55,0)),B[k%3],1,.12,k)
+	for i in 14: var a:=i*2.4; var u:=-.9+1.8*(i+.5)/14; o.sasso(Transform3D(Basis().scaled(Vector3.ONE*.12),Vector3(cos(a)*.21*sqrt(1-u*u*.7),.57+sin(a)*.19*sqrt(1-u*u*.7),u*.38)),B[(i+k)%3],0,.2,i)
+	for x in [-.13,.13]: for z in [-.24,.24]: o.tubo([[Vector3(x,.42,z),Vector3(.045,0,0),Vector3(0,0,.045),M],[Vector3(x,0,z),Vector3(.03,0,0),Vector3(0,0,.03),M]],5)
+	var m:=MeshInstance3D.new(); m.mesh=o.mesh(C._mat(.05)); n.add_child(m); var t:=Geo.new(false,9); t.varia=.04 # la testa a parte: dondola
+	t.sasso(Transform3D(Basis().scaled(Vector3(.095,.11,.17)),Vector3(0,.0,.12)),M,1,.06,k); t.sasso(Transform3D(Basis().scaled(Vector3(.11,.08,.1)),Vector3(0,.08,.02)),B[k%3],0,.15,k)
+	for s in [-1,1]: t.sasso(Transform3D(Basis(Vector3.BACK,s*-.5).scaled_local(Vector3(.09,.025,.045)),Vector3(s*.13,.05,.05)),M,0,.1,k)
+	var h:=MeshInstance3D.new(); h.mesh=t.mesh(C._mat(.05)); h.position=Vector3(0,.72,.4); n.add_child(h); n.set_meta("testa",h); return n
+func _gregge():
+	for i in PECORE.size():
+		var q=PECORE[i]; var n:=_pecora(i); add_child(n); n.position=Vector3(q[0],C.g.T.quota(q[0],q[1]),q[1]); n.rotation.y=q[2]; n.scale=Vector3.ONE*(1.0+.08*(i%3)); pe.append(n)
+func azione():
+	for e in L:
+		if C.d2(e.q.x,e.q.z)>2.0 or Gente.passi(C,e.q.id)>0: continue
+		return ["Accendi il cero",accendi.bind(e)] if e.q.k=="cero" else ["Raccogli il campanaccio",prendi.bind(e)]
+	return null
+func accendi(e):
+	Gente.avanza(C,e.q.id,1); _acceso(e); C.g.sfx("pick",.8); C.g.lampi.getta(e.n.position+Vector3(0,1.7,0),18,Color(3,1.7,.6),1.4,.8,-1.5,.03); C.g.salva(); var n:=Gente.ceri(C)
+	if n<3: C.g.msg("Il cero prende subito. %s"%("Ne mancano due." if n==1 else "Ne manca uno."),5); return
+	if not S().porte.has("torre"): S().porte.append("torre") # la porta che si apre un giorno solo
+	C.g.sfx("bell",.8,-6); C.g.salva(); C.g.quando_libero(1.6,Gente.vicenda.bind(C,"otto",Gente.dopo_otto.bind(C)))
+func prendi(e): e.n.visible=false; L.erase(e); Gente.avanza(C,e.q.id,1); C.g.sfx("bell",.62,-6); C.g.hud.reliquia({n=e.q.n,m=e.q.m,e=e.q.e,svg=e.q.svg}); C.g.salva()
+func disegna(dt:float):
+	var T:float=C.g.now
+	for e in L:
+		if e.q.k=="cero": e.f.scale=Vector3(1,1+.16*sin(T*11+e.q.x)+.08*sin(T*17),1); e.l.light_energy=1.6+.25*sin(T*9+e.q.z)
+		else: e.n.get_child(0).position.y=.66+sin(T*2.2)*.06
+	for a in fr:
+		a.vis.visible=C.d2(a.position.x,a.position.z)<60 or C.g.modo=="scena"
+		if a.vis.visible: a.disegna(dt,dt,1)
+	for i in pe.size(): pe[i].get_meta("testa").rotation.x=.35+.25*sin(T*.6+i*1.9)

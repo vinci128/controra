@@ -8,7 +8,7 @@ C=[
 ('chianca','Vieste',70.6,2106.6,dict(veste='marinaio')),('spiaggia','Vieste',-9.8,2245.2,dict(ferro=1,uso='sale',n=2)),
 ('torre','Monte Sant\'Angelo',65.2,2648.8,dict(veste='elmo')),('gradinata','Monte Sant\'Angelo',17.4,2656.8,dict(veste='nero')),('armento','Monte Sant\'Angelo',15.6,2792.4,dict(ferro=1,uso='pietra',n=2)),
 ('masseria','Uliveto e trulli',37.2,-27.8,dict(veste='fazzoletto')),('frantoio','Uliveto e trulli',36.2,-11.6,dict(ferro=1,uso='frisella',n=2)),('specchia','Uliveto e trulli',-36.0,3.6,dict(veste='pastore')),
-('sentiero','Cattedrale e scogliera',33.0,162.4,dict(veste='ferro_c')),
+('sentiero','Cattedrale e scogliera',-7.0,210.0,dict(veste='ferro_c')),
 ('bastione','Otranto e Leuca',37.0,973.2,dict(ferro=1,lacrime=700)),('cavarossa','Otranto e Leuca',13.8,1105.0,dict(veste='carlino')),('cascata','Otranto e Leuca',34.0,1185.0,dict(veste='vela')),
 ('cisterna','Castello e segrete',-19.6,-1136.2,dict(ferro=1,lacrime=220)),
 ('molo','Peschici',61.6,-514.2,dict(ferro=1,lacrime=220)),('ripe','Peschici',-23.4,-442.6,dict(uso='pepe',n=2,lacrime=160)),('faro','Vieste',183.6,2059.4,dict(ferro=1,lacrime=280)),

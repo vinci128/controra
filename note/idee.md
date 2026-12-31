@@ -58,7 +58,7 @@ Piante da Google Maps, con le distanze accorciate. Il sud è in avanti.
 
 **Preso dal vero:** a Otranto Porta Terra, Largo Porta Alfonsina, la cattedrale in mezzo al borgo, corso Garibaldi che le gira attorno, San Pietro, via dei Bastioni sul mare, il castello col fossato, le torri a ovest. La cava di bauxite col lago, a sud della città. A Leuca la scalinata ai lati della cascata, la colonna, il santuario, il faro, Punta Meliso. Ad Alberobello i vicoli del Rione Monti che salgono da Largo Martellotta a Sant'Antonio.
 
-**Inventato o adattato:** la masseria col frantoio sotto i campi, la specchia lì accanto, il sentiero dietro la cattedrale, il fossato che gira fino a Porta Terra, il castello attaccato alla strada della cava, i vagonetti rimasti nella cava, i testi delle pagine nuove (il gigante della specchia, i trappetari per cui è ancora inverno, le palle di granito che nessuno voleva spostare).
+**Inventato o adattato:** la masseria col frantoio sotto i campi, la specchia lì accanto, il fossato che gira fino a Porta Terra, il castello attaccato alla strada della cava, i vagonetti rimasti nella cava, i testi delle pagine nuove (il gigante della specchia, i trappetari per cui è ancora inverno, le palle di granito che nessuno voleva spostare).
 
 **Da chiedere a chi è del posto:** se Otranto e Leuca si riconoscono, e se le pagine nuove suonano giuste.
 

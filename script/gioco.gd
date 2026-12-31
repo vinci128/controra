@@ -76,7 +76,7 @@ func popola():
 	svuota(); festa(false); var L:Array=Terreno.gioco().spawn
 	for i in L.size():
 		var q=L[i]
-		if Terreno.zona_di(q[2])!=zona or morti.has(i) or S.boss.get(q[0],false) or S.npc.has("pupo_%d"%i): continue
+		if Terreno.zona_di(q[2])!=zona or morti.has(i) or S.boss.get(q[0],false) or S.npc.has("pupo_%d"%i) or Gente.via(S,q[0],q[2]): continue
 		var e:=Nemico.new(); add_child(e); e.nasci(self,q[0],Vector3(q[1],0,q[2]),q[3],q.size()>4,i); E.append(e)
 	mini=null; visti_m={}; var K:Array=Terreno.gioco().mini
 	for i in K.size():
@@ -252,7 +252,7 @@ func mondo():
 		if not visti_m.has(e.tipo): visti_m[e.tipo]=1; sfx("bell",.9,-3); hud.banner(e.d.n,2.4); if mira==null: mira=e
 	if boss!=null: return
 	if zona=="terra":
-		if not S.boss.get("cavaliere") and z>127.4 and z<160: inizia_boss("cavaliere")
+		if not S.boss.get("cavaliere") and z>127.4 and z<160 and absf(x)<19.0: inizia_boss("cavaliere")
 		elif not S.boss.get("tarantata") and z>235.6: inizia_boss("tarantata")
 	elif zona=="vieste" and not S.boss.get("pizzomunno") and Vector2(x,z-2236).length()<13.2: inizia_boss("pizzomunno")
 	elif zona=="monte" and not S.boss.get("gargano") and Vector2(x-6,z-2784).length()<12.2: inizia_boss("gargano")
@@ -260,7 +260,7 @@ func mondo():
 	elif zona=="salento" and not S.boss.get("leucasia") and Vector2(x,z-1213).length()<13: inizia_boss("leucasia")
 	elif zona=="peschici" and not S.boss.get("dama") and Vector2(x,z+402).length()<12.6: inizia_boss("dama")
 func consiglio_i(i:int)->String:
-	return ["%s: Colpo. %s: Forte, tieni premuto per caricarlo. %s: Schiva, tieni premuto per correre."%[lab("light"),lab("heavy"),lab("dodge")],"Premi %s un attimo prima del colpo nemico: è la parata perfetta."%lab("guard"),"Se pari in ritardo perdi vita chiara: colpisci subito per riprenderla.","%s blocca lo sguardo sul nemico, %s passa a un altro. Da dietro, Colpo è fatale su chi non ti ha visto."%[lab("lock"),"la levetta destra" if pad else "la rotella"]][i]
+	return ["%s: Colpo. %s: Forte, tieni premuto per caricarlo. %s: Schiva, tieni premuto per correre. Colpo di corsa è un attacco a parte."%[lab("light"),lab("heavy"),lab("dodge")],"Premi %s un attimo prima del colpo nemico: è la parata perfetta."%lab("guard"),"Se pari in ritardo perdi vita chiara: colpisci subito per riprenderla.","%s blocca lo sguardo sul nemico, %s passa a un altro. Da dietro, Colpo è fatale su chi non ti ha visto."%[lab("lock"),"la levetta destra" if pad else "la rotella"]][i]
 # ---- comandi ----
 func lab(a:String)->String: return Salva.nome(Salva.tasti("pad" if pad else "kb")[a])
 func lab_menu(v:int)->String: return Salva.nome("B9" if v<0 else "B10") if pad else "Q" if v<0 else "E"

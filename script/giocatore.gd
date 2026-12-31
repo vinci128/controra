@@ -56,12 +56,16 @@ func prova_azione()->bool:
 	if b=="light":
 		var q=g.vicino(3.2,func(e,_d): return (e.st=="groggy" or (e.ai=="idle" and not e.boss and absf(ang(e.yaw,e.verso(self)))>1.9)) and absf(ang(yaw,verso(e)))<1.6)
 		if q: I.buf=""; esegui(q); return true
-	var ws:float=W().sp
-	if not usa_fiato(12.0*clampf(1.6-ws*.6,.8,1.1) if b=="light" else 21.0): return false
+	var ws:float=W().sp; var corsa:bool=b=="light" and st=="move" and I.run and sp>5.0
+	if not usa_fiato(16.0 if corsa else 12.0*clampf(1.6-ws*.6,.8,1.1) if b=="light" else 21.0): return false
 	I.buf=""; gira()
-	if b=="light": combo=(combo+1)%3 if g.now<combo_t else 0; atk(Mosse.G.get("l_"+g.S.w,Mosse.G.l)[combo],ws); combo_t=g.now+1.2
-	else: atk(Mosse.G.h,ws)
+	if corsa: combo=0; atk(mossa("c"),ws); combo_t=g.now+1.4 # di corsa vale come primo Colpo della fila
+	elif b=="light": combo=(combo+1)%fila() if g.now<combo_t else 0; atk(mossa("l")[combo],ws); combo_t=g.now+1.2
+	else: atk(mossa("h"),ws)
 	sw=-1; return true
+# ogni lama ha i suoi Colpi (l), il suo Forte (h) e il suo attacco di corsa (c); chi non li ha usa quelli della normanna
+func mossa(k:String): return Mosse.G.get(k+"_"+g.S.w,Mosse.G[k])
+func fila()->int: return mossa("l").size()
 func esegui(e):
 	set_st("exec"); ex=e; exd=false; yaw=verso(e); e.exec=true; var d:float=1.25+e.scala*.35; var q:Vector3=e.position-Vector3(sin(yaw),0,cos(yaw))*d; if g.T.dentro(q.x,q.z): position.x=q.x; position.z=q.z
 	inv=2
@@ -81,7 +85,7 @@ func colpisci(h):
 		if not a.has("art"): dur=maxf(0,dur-1.1*pow(h.s,.4)*(.5 if g.ha("ferro") else 1.0)*g.per("filo"))
 	elif g.X.spezza(mid(),r+.4): pass
 	elif h.k=="over": g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*1.9,12)
-# cio' che ogni lama ha di suo, e il terzo Colpo col tamburello
+# cio' che ogni lama ha di suo, e l'ultimo Colpo della fila col tamburello
 func indole(d:float)->float:
 	var k:=1.0
 	match g.S.w:
@@ -89,7 +93,7 @@ func indole(d:float)->float:
 		"falce": k=1+minf(.3,ritmo*.03)
 		"michele": if g.now<luceT: k=1.5
 		"coltello": if not a.has("art") and g.now-schT<1.3: k=1.7
-	if g.ha("tamburello") and combo==2 and not a.has("art") and not a.has("charge"): k*=1.25
+	if g.ha("tamburello") and combo==fila()-1 and not a.has("art") and not a.has("charge"): k*=1.25
 	return k
 func regole(dt:float):
 	t+=dt*(asp if st=="atk" else 1.0); inv=maxf(0,inv-dt); std-=dt; var I=g.I
@@ -107,9 +111,13 @@ func regole(dt:float):
 			else: cr=false
 			an.ta=t; var q=g.vicino(8,func(e,_d): return absf(ang(yaw,verso(e)))<.6); avanza(dt,(dist(q)-(1+q.scala*.35) if q else 99.0) if not a.has("charge") or rel or not I.heavy else 0.0) # finche' si carica resta fermo
 			while a and hi<a.hits.size() and t>=a.hits[hi].t-(.0 if sw==hi else .06):
-				if sw!=hi: sw=hi; g.sfx("swing")
+				if sw!=hi:
+					sw=hi
+					if not a.hits[hi].has("finta"): g.sfx("swing")
 				if t<a.hits[hi].t: break
-				colpisci(a.hits[hi]); hi+=1; sw=-1
+				if a.hits[hi].has("finta"): g.sfx("dodge",1.2,-6); g.polvere(position,6) # solo un passo, non ferisce
+				else: colpisci(a.hits[hi])
+				hi+=1; sw=-1
 			if t>=a.dur: libero()
 			elif I.buf=="dodge" and prova_azione(): pass
 			elif t>a.can and not prova_azione() and st=="atk" and (I.guard or m>.4 and t>a.can+.12): libero(.22)

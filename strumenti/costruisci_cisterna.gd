@@ -54,9 +54,14 @@ func breccia(n:String): # toglie dalle mesh di prima quello che sta dentro la ga
 func bocca(x:float,z:float,n:Vector2): # arco di conci attorno alla breccia
 	var T:=muro(x,leggi(Qn,x,z),z,n); var g:=P("mondo",x,z); ghiera(g,T,3.3,1.9,.62,.34,col(0xa8957a))
 	for s in [-1,1]: for i in 4: st(g,T,s*1.86,.24+i*.48,0,.42+.06*(i%2),.46,.5,col(0xa8957a).darkened(.06*(i%3)))
+func scala(): # la scala d'ingresso: i gradini veri stanno piu' in alto della rampa di prima, si camminava dentro la pietra
+	var p:="res://dati/griglia_segrete.bin"; var o:=FileAccess.get_file_as_bytes(p).decompress_dynamic(-1,FileAccess.COMPRESSION_GZIP)
+	for j in range(int((-1197.4-Z0)/PA),int((-1185.0-Z0)/PA)):
+		for i in range(int((-2.6-X0)/PA),int((2.6-X0)/PA)): var k:=(j*W+i)*4+2; var z:=Z0+j*PA; o.encode_s16(k,maxi(o.decode_s16(k),mini(2,int(100*(-.02-.351*(z+1196.2))))))
+	var fi:=FileAccess.open(p,FileAccess.WRITE); fi.store_buffer(o.compress(FileAccess.COMPRESSION_GZIP)); fi.close()
 func _init():
 	var t0:=Time.get_ticks_msec(); comincia("segrete",-27.0,-1210.0,301,1026)
-	var ve:=[["res://strumenti/origine/griglia_segrete.bin",VG,-13.0,33.2,-1210.0,-1004.8,0.0]]; VE=ve; griglia(); So=S.duplicate(); VE=[]; forme(); griglia(); Sn=S.duplicate(); Qn=Q.duplicate(); VE=ve; buchi(); griglia()
+	var ve:=[["res://strumenti/origine/griglia_segrete.bin",VG,-13.0,33.2,-1210.0,-1004.8,0.0]]; VE=ve; griglia(); So=S.duplicate(); VE=[]; forme(); griglia(); Sn=S.duplicate(); Qn=Q.duplicate(); VE=ve; buchi(); griglia(); scala()
 	nome="cisterna"; guscio(); for n in ["m1_m25","m1_m24","m1_m23"]: breccia(n)
 	bocca(-5.6,-1165.7,Vector2(.62,-.78)); bocca(-4.4,-1104.0,Vector2(.9,.43))
 	var g:=P("mondo",-17,-1141); var PI_:=col(0xa8957a) # la vasca al centro e quattro colonne

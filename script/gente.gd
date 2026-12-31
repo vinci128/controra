@@ -33,6 +33,20 @@ static func forse(C): avanza(C,"cristalda",1); C.g.M.dialogo({n="Cristalda",r=["
 static func ungi(C):
 	C.S().oil-=1; C.g.P.oil=mini(C.g.P.oil,C.S().oil); avanza(C,"masciara",2); C.g.M.dialogo({n="La masciara",r=["Sop'a spine e ssop'a saremìinde, m'àgghi'acchìa a Millevìinde.","Ecco. Adesso è olio masciaro. Non farti venire voglia di buttarti da un muro: a te non cresce il pelo."],f=C.trova.bind("masciaro")})
 static func non_ungere(C): C.g.M.dialogo({n="La masciara",r=["Allora tienilo. Io non ho fretta: ho solo questo sole."]})
+# il campanaccio della guida: 1 in tasca, 2 al pastore, 3 a Nunziata
+static func campanaccio(C)->int: return passi(C,"campanaccio")
+static func ceri(C)->int: return C.D.segni.filter(func(q): return q.k=="cero" and passi(C,q.id)>0).size()
+static func rendi(C,a:int): # a chi lo si da', la foresta cambia
+	avanza(C,"campanaccio",a); C.saluta(); C.g.sfx("bell",.62,-2); C.g.quando_libero(.2,vicenda.bind(C,"gregge" if a==2 else "banda",g_amuleto.bind(C,"guida" if a==2 else "cartuccia")))
+static func vicenda(C,id:String,f:Callable): C.g.popola(); C.g.scena(id,f) # il luogo cambia prima della scena, cosi' la scena lo mostra
+static func g_amuleto(C,id:String): # nella partita piu' dura l'amuleto c'e' gia': restano le lacrime
+	if C.S().robe.has(id): C.lacrime(500)
+	else: C.veste(id)
+static func dopo_otto(C): C.g.hud.banner("Otto settembre",4); C.g.msg("I frati di Calena si sono messi in fila. Fra' Matteo, al pozzo, ha lasciato la corda.",7); C.g.salva()
+static func otto(S)->bool: return Terreno.gioco().segni.all(func(q): return q.k!="cero" or S.npc.get(q.id,0)>0)
+# chi non si trova piu' addosso: i frati dopo l'otto settembre, i masnadieri svegliati
+static func via(S,tipo:String,z:float)->bool:
+	return tipo=="frate" and z>3500 and z<4100 and otto(S) or tipo=="masnadiero" and S.npc.get("campanaccio",0)==3
 # r = battute, f = cosa succede alla fine, s = scelte, resta = ci si puo' fermare a barattare
 static func dice(C,id:String)->Dictionary:
 	var B=C.S().boss; var p:=passi(C,id); var D:=func(a,n,k="",q=1,t=""): return func(): dono(C,a,n,k,q,t)
@@ -84,10 +98,27 @@ static func dice(C,id:String)->Dictionary:
 			if B.get("diomede") and p==1: return {r=["Hai addosso un bronzo più vecchio di questa grotta. Diomede, allora, dorme davvero.","Tienilo stretto. Le frecce di Gargano, sul bronzo, fanno meno strada."],f=D.call("custode",2)}
 			if p==0: return {r=["Piano, che ti sentono. I pellegrini non si voltano mai, ma le orecchie ce le hanno.","Nell'anno della peste l'Arcangelo disse di benedire i sassi della grotta. Una croce, due lettere, e il male passava oltre. Io li custodisco. Tieni: alzane uno, e chi ti sta addosso vacilla.","Laggiù c'è Gargano. Tira a chiunque, come tirò al toro. E la freccia, da allora, torna sempre indietro. Schivala, e poi ricordati che torna."],f=D.call("custode",1,"pietra",2,"Due pietre della grotta.")}
 			return {r=["Ottantasei gradini. A scendere li contano tutti. A salire, nessuno."]}
+		"converso":
+			var n:=ceri(C)
+			if p>1: return {r=["Per dormire dormono ancora. Ma adesso stanno in fila, e nessuno tira niente a nessuno.","Quando suonano le due richiudo la porta. Fino all'altr'anno."]}
+			if n>2: return {r=["Li hai sentiti? Cantavano. Ho lasciato la corda, senza pensarci, per farmi la croce.","Il secchio è venuto su da solo. Era pieno, e nell'acqua c'era una sera di settembre.","Questo l'ha lasciato una vecchia, passando. Ha detto: per quello sveglio."],f=func(): avanza(C,"converso",2); C.g.quando_libero(.3,g_amuleto.bind(C,"cero"))}
+			if p==0: return {r=["Non mi far girare, che tengo la corda. Io non sono frate, sono converso: loro pregavano, io tiravo su l'acqua. Il secchio di mezzogiorno è ancora giù.","Questa porta si apre un giorno solo, l'otto settembre. Vengono da Peschici a piedi, coi ceri in mano, e la Madonna esce a guardare la piana. Io li aspetto. Ma l'otto settembre non arriva.","Quando un giorno non arriva, si va a prenderlo. Accendi tre ceri: uno nella chiesa vecchia, uno nella nuova, uno sul colle di Sant'Elia, che si veda dal paese."],f=D.call("converso",1)}
+			return {r=[["Tre ceri. Nella chiesa vecchia, nella nuova, e sul colle di Sant'Elia.","Uno è acceso. Lo sento dall'odore. Ne mancano due.","Ne manca uno. Sbrigati, che la cera non aspetta."][n]]}
+		"nunziata":
+			var h:=campanaccio(C)
+			if h==3: return {r=["Dormono da cristiani, finalmente. Coricati, e senza schioppo.","Se passi di là non ti succede niente. L'ho detto io."]}
+			if h==2: return {r=["L'ho sentito, sì. Andava allo jazzo.","Non fa niente. Le pecore non sparano, gli uomini sì, e tu hai scelto le pecore. Resto io, di guardia."]}
+			if h==1: return {r=["Quello è il campanaccio. Dammelo, e sveglio i miei: poi si coricano, e la foresta la passi tranquillo.","Il pastore dirà che è suo. Ha ragione. Ma lui ha perso delle pecore, io dodici uomini."],s=func(): return [["Tieni. Svegliali.",func(): avanza(C,"nunziata",1); rendi(C,3)],["Ci devo pensare.",C.saluta]]}
+			if p==0: return {r=["Giù la testa. ... Sei sveglio? Allora siamo in due.","Di notte uno guarda e gli altri dormono, e poi ci si dà il cambio. Toccava a me. Il cambio non è più venuto.","Sono dodici. Dormono in piedi, con lo schioppo in mano, e in sogno arrivano sempre i soldati. Per questo sparano.","Uno di loro aveva rubato un campanaccio al pastore dello jazzo. È giù alla grotta, sotto il masso. Fa un rumore che sveglia i morti: portamelo."],f=D.call("nunziata",1)}
+			return {r=["La grotta è a mezza strada, sotto un masso grande. Il campanaccio sta lì, col caffè dentro."]}
 		"pastore":
-			if p==0: return {r=["Fermo, che le spaventi. Ah, no. Le pecore non ci sono più, ci sono solo i campanacci. Suonano da soli quando passa il vento.","Questo tratturo scende a Calena. I frati ci davano il pane, noi gli davamo il formaggio, e nessuno chiedeva niente. Il cancello in fondo si apre da questa parte.","Alla carbonaia non dormire. Ci ha provato uno prima di te. Prendi il pepe: tenuto sotto la lingua, gli occhi restano aperti."],f=D.call("pastore",1,"pepe",2,"Due peperoncini.")}
+			var h:=campanaccio(C)
 			if C.g.S.mini.has("carbonaio") and p==1: return {r=["Non esce più fumo, laggiù. Allora si è svegliato, o ha smesso.","Gli portavo il latte. Mi pagava in carbone. Tieni quello che mi doveva."],f=D.call("pastore",2,"tears",350)}
-			return {r=["Il faggio grande lo senti? Quando respira forte, le foglie cadono tutte insieme."]}
+			if p>0 and h==1: return {r=["Fammi sentire. ... È quello della guida. Me l'hanno preso i briganti, e da allora le altre girano nella foresta e non trovano la strada.","Se lo suono, tornano. Quella alla macchia lo vuole per i suoi, lo so. A te la scelta: suona per uno solo."],s=func(): return [["È tuo. Chiamale.",rendi.bind(C,2)],["Ci devo pensare.",C.saluta]]}
+			if h==2: return {r=["Trecentododici. No, aspetta. Trecento... Niente, a metà mi addormento sempre.","Fa' piano. È la prima volta che dormono con me, e non al posto mio."]}
+			if h==3: return {r=["L'ho sentito, stamattina. Andava in giù, col passo degli uomini.","Hai fatto bene, forse. Le pecore dormono dove si trovano. Gli uomini no."]}
+			if p==0: return {r=["Fermo, che le spaventi. Ah, no. Le pecore non ci sono più, ci sono solo i campanacci. Suonano da soli quando passa il vento.","Questo tratturo scende a Calena. I frati ci davano il pane, noi gli davamo il formaggio, e nessuno chiedeva niente. Il cancello in fondo si apre da questa parte.","Alla carbonaia non dormire. Ci ha provato uno prima di te. Prendi il pepe: tenuto sotto la lingua, gli occhi restano aperti."],f=D.call("pastore",1,"pepe",2,"Due peperoncini.")}
+			return {r=["Il faggio grande lo senti? Quando respira forte, le foglie cadono tutte insieme.","Le pecore non le ho perse io. La guida aveva un campanaccio, e i briganti se lo sono portato alla grotta. Senza quello, le altre non sanno dove tornare."]}
 		"biancal":
 			if p==0: return {r=["Sei un messo dell'imperatore? No. Hai le scarpe rotte.","Mi chiamava il suo tesoro, e i tesori si chiudono a chiave. Contavo gli inverni dalla finestra. Adesso l'inverno non viene, e io ho perso il conto.","Le ho piante qui, una per una. A me non servono più."],f=D.call("biancal",1,"tears",350)}
 			return {r=["Se incontri un inverno, digli che lo aspetto."]}

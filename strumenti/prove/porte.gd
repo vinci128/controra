@@ -9,8 +9,12 @@ func prova():
 		var p:Vector3=G.T.muovi(Vector3(a.x,0,a.y),Vector3(-v.x,0,-v.y)*3.5,.35); ok("  e non si passa",(Vector2(p.x,p.z)-c).dot(v)>0,p)
 		var b:=c-v*1.6; G.metti(b.x,b.y,atan2(v.x,v.y)); await sec(.3); ok("  da dentro si apre",G.azione_ora!=null and G.azione_ora[0]=="Apri il cancello",G.azione_ora); G.premi("act"); await sec(1.8); ok("  aperto",G.S.porte.has(q.id) and G.T.dentro(q.x,q.z)); await foto(q.id+"_aperto")
 		p=G.T.muovi(Vector3(b.x,0,b.y),Vector3(v.x,0,v.y)*3.5,.35); ok("  si passa",(Vector2(p.x,p.z)-c).dot(v)>0,p); G.popola(); ok("  resta aperto dopo il riposo",G.T.dentro(q.x,q.z)); ok("  e nel salvataggio",Salva.partita().porte.has(q.id))
+	nuova(); vai(0,112); G.P.inv=999 # il Cavaliere si sveglia solo nella sua piazza
+	for q in [[0,112],[11,106],[0,122]]: G.metti(q[0],q[1],0); await sec(.25); ok("fuori dalla piazza il Cavaliere dorme %s"%[q],G.boss==null)
+	G.metti(0,131,0); await sec(.3); ok("  nella piazza si sveglia",G.boss!=null and G.boss.tipo=="cavaliere"); G.boss=null
 	var s:=Salva.nuova(); s.erase("porte"); ok("partita vecchia: nessun cancello aperto",Salva.aggiusta(s).porte==[])
-	for l in [[12.0,1125.0+200.0],[-19.0,90.0-60.0],[0.0,1135.0]]:
+	ok("il sentiero di fianco alla cattedrale non c'e' piu'",not Terreno.di("terra").dentro(33,150) and not Terreno.di("terra").dentro(18.5,190.2))
+	for l in [[33.0,150.0],[12.0,1125.0+200.0],[-19.0,90.0-60.0],[0.0,1135.0]]:
 		nuova(); G.S.lost={x=l[0],z=l[1],n=50}; vai(0,l[1] if l[1]<400 else 922.0); G.C.prepara(); ok("lacrime perse in %s"%[l],G.T.dentro(G.S.lost.x,G.S.lost.z),G.S.lost)
 	vai(29,-3,PI); solo(null); await sec(1); ok("nel frantoio il lume e' acceso",G.lume.light_energy>.5,G.lume.light_energy); await foto("frantoio"); vai(0,18); solo(null); await sec(1); ok("fuori no",G.lume.light_energy<.1,G.lume.light_energy)
 # la porta tenuta da un boss o da un mini boss: chiusa finche' lui e' in piedi, da nessuna parte si passa

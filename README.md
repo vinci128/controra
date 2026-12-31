@@ -13,7 +13,7 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `script/gioco.gd`: ciclo a 120 passi al secondo, zone, boss, telecamera, comandi, musica. `menu.gd`, `hud.gd`, `carta.gd`: interfaccia. `salva.gd`: partita, opzioni, tasti.
 - `script/giocatore.gd`, `nemico.gd`, `attore.gd`, `tiri.gd`, `zampe.gd`: combattimento. `mosse.gd`, `animatore.gd`, `pose.gd`, `corpo.gd`, `mantello.gd`: animazioni e corpi.
 - `script/aria.gd`: luci, cielo e aria di ogni luogo (voce `luci` di `gioco.json`), sedie e imposte sospese, luce che si stringe sui boss, fili dei tre pupi.
-- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `gatta.gd`: scazzamurill e gatta nera. `strummolo.gd`: la trottola col filo.
+- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `gatta.gd`: scazzamurill e gatta nera. `strummolo.gd`: la trottola col filo. `segni.gd`: ceri, campanaccio, frati in fila e gregge (`segni` di `gioco.json`).
 - `script/robe.gd`, `specchio.gd`: vesti, amuleti e tempra; figura dal vivo di zaino e bestiario. I mini boss sono in `mini` di `gioco.json`, le casse le scrive `strumenti/casse.py`.
 - `strumenti/costruisci_monte.gd` costruisce Monte Sant'Angelo (scena, griglia e risorse `monte_*`) da una pianta scritta nello script. **Sovrascrive** quella scena, le altre non le tocca.
 - `strumenti/costruisci_terra.gd` (ulivi, trulli, Cattedrale di Trani) e `costruisci_salento.gd` (Otranto, cava, Leuca) fanno lo stesso per le loro zone, con i pezzi comuni in `costruttore.gd`. **Sovrascrivono** `terra.tscn` e `salento.tscn`. Con `-- griglia` rifanno solo la griglia.
@@ -54,6 +54,8 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `storia` | passaggi, scene, dialoghi, salvataggio, finale |
 | `salvataggi` | premi dei boss, partita rovinata o messa da parte, opzioni |
 | `lame` | lame da trovare, indole e Arti, effetti degli oggetti chiave, suoni e avvisi |
+| `colpi [lame]` | Colpi, Forte e attacco di corsa di ogni lama, con una foto per colpo |
+| `vicende [calena\|umbra]` | i tre ceri e l'otto settembre, il campanaccio e le due scelte |
 | `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |
 | `porte` | cancelli che si aprono da una parte sola o alla caduta di un boss, lacrime perse in luoghi rifatti, lume nel frantoio |
 | `pupi` | i tre paladini di legno, il puparo, l'occhio di Angelica, la Quarantana |
@@ -65,5 +67,6 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `mini <tipo,tipo>` | mini boss: risveglio, metà vita, ritirata, premio |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
+| `buchi [zone]` | pavimento sotto i piedi, terreno di fianco alle vie, ostacoli che si attraversano (senza schermo) |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |
 | `prestazioni [zone]` | millisecondi per fotogramma, da lanciare da sola |

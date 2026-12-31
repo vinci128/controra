@@ -44,6 +44,8 @@ const B:={ # cam camicia, gil busto, fas fascia, cal calzoni, sti scarpe, pel pe
  locusta={cam=0x7f8f3a,gil=0x9aa648,fas=0xd0a840,cal=0x5f6d2e,sti=0x4a5626,pel=0xa8b456,cin=0xd0a840,K=1.06,magro=1,occhi=Color(1.3,.36,.08)},
  masnadiero={cam=0x5a5a48,gil=0x2f3f30,fas=0x7a2a1e,cal=0x4a3e30,sti=0x1f1814,pel=0xa87c5c,cin=0x2f3f30,K=1.02,gonf=1.15,occhi=Color(1.8,1.1,.35)},
  carbonaio={cam=0x2e2826,gil=0x1f1b1b,fas=0x5a3a22,cal=0x2a2422,sti=0x161212,pel=0x3a302c,cin=0x2a2220,K=1.3,pancia=1,occhi=Color(3.2,1.1,.25)},
+ converso={cam=0x5d4b39,gil=0x5d4b39,fas=0xcdb98c,cal=0x4d3e30,sti=0x3a2c20,pel=0xb98864,cin=0xb98864,K=.97},
+ nunziata={cam=0xe4dccb,gil=0x3a2a24,fas=0xa3221c,cal=0x4a3a2c,sti=0x1f1814,pel=0xb8845e,cin=0xb8845e,K=.92,donna=1,gonf=1.15},
  pastore={cam=0xd8ccb0,gil=0x5a4a38,fas=0x7a5a34,cal=0x4a4034,sti=0x2f241c,pel=0xb08460,cin=0xb08460,K=1.0},
  custode={cam=0x4a4650,gil=0x3c3842,fas=0x8a2f22,cal=0x322e38,sti=0x1c181e,pel=0xc09a7c,cin=0xc09a7c,K=.98},
  biancal={cam=0xc4d4e6,gil=0xa8bcd6,fas=0xd9c88a,cal=0x9fb4d0,sti=0xb8c8de,pel=0xdde6f0,cin=0xd9c88a,K=.86,donna=1,occhi=Color(.8,1.4,2.0)},
@@ -627,6 +629,11 @@ func v_carbonaio(): # nero di fuliggine, il cappuccio di sacco e la gerla di bra
 	for i in 14: var a:=i*2.4; g.sasso(T(cos(a)*.13*sqrt(i/14.0)*1.3,1.56+.05*sin(i*1.7),-.33+sin(a)*.1*sqrt(i/14.0)*1.3,i,a).scaled_local(Vector3.ONE*.062),B2 if i%2 else N,0,.2,i,sp)
 	for q in [[.1,1.32,.15,.4,.16],[-.08,1.22,.165,-.5,.2],[.04,1.13,.17,.9,.13],[-.13,1.38,.12,.2,.12]]: g.scatola(T(q[0]*K,q[1],q[2]*K*.92,0,0,q[3]),Vector3(.013,q[4],.014),B2,w({spine_03=.5,spine_01=.5})) # le crepe accese
 	for s in [-1,1]: var L:="l" if s>0 else "r"; g.sasso(T(s*.24,1.49,-.05).scaled_local(Vector3(.12,.09,.12)),N,1,.12,s+4,w({("upperarm_"+L):.8,"spine_03":.2}))
+func v_converso(): # il laico che serve i frati: saio corto, tonsura mai fatta
+	_b_saio(C(0)); barba(C(0x8a7c6a),1.7); capelli(C(0x8a7c6a),1.62,.08,false)
+func v_nunziata(): # brigantessa: cappellaccio, treccia, gonna pesante, bandoliera
+	_t_cappellaccio(C(0xa3221c)); capelli(C(0x1c1512),1.3,.088,false); gonna(C(0x3a2a24),C(0x5a2a20),1.04,.34,Vector2(.15,.122),Vector2(.26,.25),{n=16,f=6,pieghe=.06}); fazzoletto(0,C(0xa3221c))
+	for i in 9: var u:=i/8.0; g.scatola(T(lerpf(.17,-.15,u)*K,lerpf(1.44,1.1,u),.14-.02*absf(u-.5),0,0,.85),Vector3(.05,.026,.022),C(0xb08a48) if i%2 else C(0x5a3a22),w({spine_03=1-u,spine_01=u+.001}))
 func v_pastore():
 	barba(C(0xa89c8a),1.3); _b_pastore(C(0x7a5a34)); _t_coppola(C(0x3a3028))
 func v_campanaro():

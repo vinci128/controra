@@ -368,7 +368,7 @@ func posa(g:Geo,n:String,m:Material,co:=true):
 func origine():
 	var d:="res://strumenti/origine/"; MD=JSON.parse_string(FileAccess.get_file_as_string(d+"mondo.json")); mbin=FileAccess.get_file_as_bytes(d+"mondo.bin.gz").decompress_dynamic(-1,FileAccess.COMPRESSION_GZIP)
 # i triangoli col centro in tiene(p), spostati di dz
-func vecchio(zona:String,tiene:Callable,dz:float):
+func vecchio(zona:String,tiene:Callable,dz:float,piega:=Callable()): # piega: sposta un vertice
 	var tot:=0
 	for g in MD.gruppi:
 		var k:PackedStringArray=(g.k as String).split("|")
@@ -377,6 +377,7 @@ func vecchio(zona:String,tiene:Callable,dz:float):
 		for i in range(0,N,3):
 			var a:=Vector3(F[i*3],F[i*3+1],F[i*3+2]); var b:=Vector3(F[i*3+3],F[i*3+4],F[i*3+5]); var d:=Vector3(F[i*3+6],F[i*3+7],F[i*3+8]); var ce:=(a+b+d)/3
 			if not tiene.call(ce): continue
+			if piega.is_valid(): a=piega.call(a); b=piega.call(b); d=piega.call(d)
 			var m:=(b-a).cross(d-a); var ar:=m.length()*.5
 			if ar<1e-6: continue
 			m/=ar*2; var j:=co+i*3; var kr:=float(mbin[j]); var kg:=float(mbin[j+1]); var kb:=float(mbin[j+2]); var o:=Vector3(0,0,dz); a+=o; b+=o; d+=o; ce+=o

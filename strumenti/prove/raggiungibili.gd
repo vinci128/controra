@@ -12,6 +12,7 @@ func _init():
 		for q in D.casse: L.append(["cassa "+q.id,q.x,q.z,1.5])
 		for q in D.lame: L.append([q.id,q.x,q.z,1.6])
 		for q in D.gente: L.append([q.id,q.x,q.z,2.2])
+		for q in D.segni: L.append([q.id,q.x,q.z,1.6])
 		for q in D.gatte: L.append([q.id,q.x,q.z,1.0])
 		for q in D.folletto.punti+[[D.folletto.x,D.folletto.z],[D.tesoro.x,D.tesoro.z]]: L.append(["folletto",q[0],q[1],.6])
 		for q in D.spawn: L.append([q[0],q[1],q[2],.6])

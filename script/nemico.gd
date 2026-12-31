@@ -1,6 +1,6 @@
 class_name Nemico extends Attore
 var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
-var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
+var modo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
 # Il viaggio si fa piu' duro e piu' generoso verso sud
 static func grado(z:float)->int: return 1 if z>3500 else 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
@@ -11,11 +11,15 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return not A.has("g") or G>=A.g or capo or ng>0)
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
+	var q:Dictionary=d.get("stile",{}); modo=q.get("modo",""); scatti=q.get("scatti",0.0); acc=1.0/scatti if scatti>0 else 0.0 # la prima posa subito
+	if q.has("passi"): an.passi=q.passi.map(func(k): return StringName(k))
+	if q.has("tieni"): an.tieni=Vector3(q.tieni[0],q.tieni[1],q.tieni[2])
+	if q.has("onda"): an.onda=Vector2(q.onda[0],q.onda[1])
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
 const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6]}
 func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
 func visto(): if g.S and not g.S.best.has(tipo): g.S.best[tipo]=0
-func sveglia(): visto(); verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
+func sveglia(): visto(); verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=StringName(d.get("stile",{}).get("fermo","Sword_Idle")); an.stacca(.3)
 func allerta():
 	if ai!="idle": return
 	sveglia()
@@ -158,9 +162,9 @@ func regole(dt:float):
 				g.X.effetto(self,h.fx,dm)
 				if h.has("solo"): continue
 			if h.has("proj"): g.X.spara(self,h,dm); continue
-			suona("swing",.6 if scala>1.25 else .85); var r:float=d.reach*(1.3 if h.has("aoe") else 1.0)
+			suona("swing",.6 if scala>1.25 else .85); var r:float=d.reach*(1.3 if h.has("aoe") else h.get("rm",1.0))
 			if h.has("aoe"): g.X.onda(position,r,Color(1.6,.35,.15) if A.has("fury") else Color(1.2,.8,.5)); g.polvere(position,24,1.4)
-			elif h.k in ["over","pianta"]: g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*r*.6,14 if boss else 7); g.scuoti(.25 if boss else .1)
+			elif h.k in ["over","pianta","salto"]: g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*r*.6,14 if boss else 7); g.scuoti(.25 if boss else .1)
 			if dd-.3<r and absf(ang(yaw,al))<h.get("arc",1.0):
 				var o:={fury=A.has("fury")}
 				if h.has("rompi"): o.rompi=1
@@ -195,6 +199,9 @@ func regole(dt:float):
 				var pr:float=d.pref
 				if dd>pr+.3 or cd<=0 and dd>pr-.6: v=d.spd*((1.7 if boss else 1.25) if dd>7 else 1.0)*vel
 				elif dd<pr*.6: v=d.spd*.6; ma=al+PI
+				elif modo=="dritto": v=d.spd*.2 if dd>pr*.8 else 0.0 # non gira intorno: sta li' e aspetta
+				elif modo=="largo": v=d.spd*.7; ma=al+side*PI*.55
+				elif modo=="scherma": v=d.spd*.5; ma=al+(side*PI*.35 if sin(g.now*2.4+casa.x)>0 else side*PI*.8) # avanti e indietro
 				else: v=d.spd*.38; ma=al+side*PI/2
 	if v>0:
 		spingi(sin(ma)*v*dt,cos(ma)*v*dt)
