@@ -1,7 +1,7 @@
 extends "base.gd"
 # tempo 100
 # ogni mossa dei nemici indicati (variante: tipi separati da virgola), poi combattimento libero e morte
-const POSTI={contadino=[0,30],fantoccio=[0,30],bandista=[0,75],cavaliere=[0,140],tarantata=[0,250],musiva=[0,1075],elefante=[0,1080],dama=[0,-402],leucasia=[0,1213],pizzomunno=[0,2236]}
+const POSTI={contadino=[0,18],fantoccio=[0,18],bandista=[0,71],cavaliere=[0,140],tarantata=[0,250],musiva=[0,1005],elefante=[0,1010],dama=[0,-402],leucasia=[0,1213],pizzomunno=[0,2236]}
 func prova():
 	Engine.time_scale=2; nuova(); var tipi=Terreno.gioco().et.keys();
 	for t in tipi:
@@ -11,8 +11,8 @@ func prova():
 		for q in Terreno.gioco().spawn:
 			if q[0]==t: p=[q[1],q[2]]; break
 		if p==null: p=POSTI.get(t); print("senza spawn ",t)
-		var z:=Terreno.zona_di(p[1]); G.entra(z); G.S.boss={cavaliere=1,tarantata=1,dama=1,leucasia=1,pizzomunno=1,gargano=1}; G.popola(); solo(null); G.metti(p[0],p[1],0)
-		var e:=Nemico.new(); G.add_child(e); e.nasci(G,t,Vector3(p[0],0,p[1]+3 if G.T.dentro(p[0],p[1]+3) else p[1]-3),PI,t in ["dama","leucasia","pizzomunno","cavaliere","tarantata","gargano"],99); G.E.append(e); e.ai="chase"; e.cd=99; G.P.inv=99; G.boss=e if e.boss else null; G.hud.nome_boss=e.d.n; G.cy=0; await sec(.4); await foto(t+"_0"); var n:=0; var male:=[]
+		var z:=Terreno.zona_di(p[1]); G.entra(z); G.S.boss={cavaliere=1,tarantata=1,dama=1,leucasia=1,pizzomunno=1,gargano=1,diomede=1}; G.popola(); solo(null); G.metti(p[0],p[1],0)
+		var e:=Nemico.new(); G.add_child(e); e.nasci(G,t,Vector3(p[0],0,p[1]+3 if G.T.dentro(p[0],p[1]+3) else p[1]-3),PI,t in ["dama","leucasia","pizzomunno","cavaliere","tarantata","gargano","diomede"],99); G.E.append(e); e.ai="chase"; e.cd=99; G.P.inv=99; G.boss=e if e.boss else null; G.hud.nome_boss=e.d.n; G.cy=0; await sec(.4); await foto(t+"_0"); var n:=0; var male:=[]
 		for k in ["atk","p2","p3","f3"]:
 			for a in e.d.get(k,[]):
 				if not (a is Dictionary and a.has("hits")): continue

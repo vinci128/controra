@@ -2,7 +2,7 @@ shader_type spatial;
 // Roccia e sabbia: colore per vertice, grana triplanare, bagnato vicino al mare
 uniform sampler2D grana:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D rilievo:repeat_enable,filter_linear_mipmap_anisotropic,hint_normal;
-uniform float scala=.35; uniform float forza=.8; uniform float sabbia=0.; uniform float mare=.0;
+uniform float scala=.35; uniform float forza=.8; uniform float sabbia=0.; uniform float mare=.0; uniform vec3 tinta=vec3(1.);
 uniform vec3 orme[24]; uniform int n_orme=0;
 varying vec3 w; varying vec3 nw;
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;nw=normalize(mat3(MODEL_MATRIX)*NORMAL);}
@@ -12,7 +12,7 @@ void fragment(){
 	float g2=texture(grana,p.zy*5.).r*b.x+texture(grana,p.xz*5.).r*b.y+texture(grana,p.xy*5.).r*b.z;
 	vec3 nx=texture(rilievo,p.zy*2.).xyz*2.-1.,ny=texture(rilievo,p.xz*2.).xyz*2.-1.,nz=texture(rilievo,p.xy*2.).xyz*2.-1.;
 	vec3 N=nw+(vec3(0.,nx.y,nx.x)*b.x+vec3(ny.x,0.,ny.y)*b.y+vec3(nz.x,nz.y,0.)*b.z)*forza*.55;
-	vec3 c=COLOR.rgb*(.62+.5*g+.26*g2);float r=.93;
+	vec3 c=COLOR.rgb*tinta*(.62+.5*g+.26*g2);float r=.93;
 	if(sabbia>.5){float o=sin(w.x*3.1+w.z*7.4+g*7.)*.5+.5;c*=.93+.1*o;N+=vec3(.35,0.,.8)*(o-.5)*.16;}
 	else{float st=smoothstep(.35,.65,texture(grana,vec2(w.y*.16+g*.05,.3)).r);c*=mix(.8,1.07,st);c=mix(c,vec3(.10,.115,.05),smoothstep(.62,.8,g)*smoothstep(.55,.9,nw.y)*.7);}
 	float on=.22*sin(TIME*.55+w.x*.12+w.z*.09),bag=1.-smoothstep(mare+.12+on,mare+.75+on*.6,w.y);

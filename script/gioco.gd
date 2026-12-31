@@ -2,30 +2,30 @@ class_name Gioco extends Node3D
 # Regole a 120 passi al secondo, disegno alla frequenza dello schermo. Una zona alla volta nell'albero.
 # modo: titolo, gioco, pausa, fuoco, dialogo, scena, fine
 var P:Giocatore; var E:=[]; var boss=null; var mira=null; var now:=0.0; var ult:=-9.0; var S=null; var modo:="titolo"
-var I:={x=0.0,y=0.0,run=false,guard=false,heavy=false,buf="",bt=0.0,gT=-9.0,lastG=-9.0}
+var ST:Strummolo; var I:={x=0.0,y=0.0,run=false,guard=false,heavy=false,lancio=false,buf="",bt=0.0,gT=-9.0,lastG=-9.0}
 var cy:=0.0; var cp:=.24; var cf:=Vector3.ZERO; var cd:=5.0; var cam:Camera3D; var spalla:=0.0; var scossa:=0.0; var stop:=0.0; var lento:=0.0; var rosso:=0.0; var nero:=1.0; var neroT:=0.0; var passo_f=null
 var zona:=""; var Z:Node3D; var cache:={}; var chieste:={}; var T:Terreno; var X:Tiri; var C:Cose; var M; var hud; var morti:={}; var base_l:={}; var fuochi:=[]; var lume:OmniLight3D
 var schegge:Schegge; var lampi:Schegge; var attese:=[]; var pad:=false; var padT:=-9.0; var spT:=-1.0; var ld:=0.0; var cambT:=0.0; var tipI:=0
-var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=""; var forza:=0.0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0
-const VARCO={cavaliere=[1,0],tarantata=[3,1],dama=[4,2],leucasia=[5,3],pizzomunno=[6,4],gargano=[7,5]}
-const MUSICHE=["titolo","peschici","segrete","vieste","monte","grotta","terra","salento","dama","pizzomunno","gargano","cavaliere","tarantata","tarantata2","leucasia","finale"] # rese da strumenti/musica.py; i boss hanno il brano col loro nome
-const REL_BOSS={dama="vitello",cavaliere="rosone",tarantata="nastro",leucasia="batacchio",pizzomunno="remo",gargano="freccia"}
+var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=""; var forza:=0.0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0; var aria:Aria
+const VARCO={cavaliere=[1,0],tarantata=[3,1],dama=[4,2],leucasia=[5,3],pizzomunno=[6,4],gargano=[7,5],diomede=[11,6]}
+const MUSICHE=["titolo","peschici","segrete","vieste","monte","grotta","tremiti","diomede","terra","salento","dama","pizzomunno","gargano","cavaliere","tarantata","tarantata2","leucasia","finale"] # rese da strumenti/musica.py; i boss hanno il brano col loro nome
+const REL_BOSS={dama="vitello",cavaliere="rosone",tarantata="nastro",leucasia="batacchio",pizzomunno="remo",gargano="freccia",diomede="bronzo"}
 static func prova()->bool: return OS.has_environment("CONTRORA_PROVA")
 func F(i:int)->Dictionary: return Terreno.gioco().focare[i]
 func _ready():
 	process_mode=PROCESS_MODE_ALWAYS; Salva.opzioni(); canali(); grandezza(); Salva.applica_tasti(); Mosse.carica(); randomize()
 	cam=Camera3D.new(); cam.fov=62; cam.near=.08; cam.far=1400; add_child(cam); cam.make_current()
-	schegge=Schegge.new(false); lampi=Schegge.new(true); add_child(schegge); add_child(lampi); X=Tiri.new(); X.g=self; add_child(X); C=Cose.new(); C.g=self; add_child(C)
+	schegge=Schegge.new(false); lampi=Schegge.new(true); add_child(schegge); add_child(lampi); X=Tiri.new(); X.g=self; add_child(X); aria=Aria.new(); aria.g=self; add_child(aria); C=Cose.new(); C.g=self; add_child(C)
 	luceP=OmniLight3D.new(); luceP.omni_range=9; luceP.light_energy=0; luceP.light_color=Color(1,.85,.55); add_child(luceP)
 	lume=OmniLight3D.new(); lume.omni_range=11; lume.light_energy=0; lume.light_color=Color(1,.72,.45); lume.omni_attenuation=1.4; lume.light_specular=.2; lume.light_volumetric_fog_energy=.15; add_child(lume)
 	for n in ["swing","hit","block","perfect","fury","hurt","stag","charge","heal","dodge","bell","boom","step","pick","grind"]: suoni[n]=load("res://suoni/%s.wav"%n)
-	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata","folletto","gatta"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
+	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata","folletto","gatta","berta"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
 	for i in 20: var v:=AudioStreamPlayer3D.new(); v.bus=&"Effetti"; v.unit_size=9; v.max_distance=48; v.panning_strength=1.4; v.attenuation_filter_cutoff_hz=20500; add_child(v); voci3.append(v)
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
 	for n in MUSICHE: mus[n]=_brano("musica_"+n)
 	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
 	get_tree().auto_accept_quit=false
-	volume(); entra("terra"); P.nasci(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
+	volume(); entra("terra"); P.nasci(self); ST=Strummolo.new(); add_child(ST); ST.crea(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
 func _brano(n:String)->AudioStreamPlayer:
 	var v:=AudioStreamPlayer.new(); v.bus=&"Musica"; v.volume_db=-60; add_child(v); var f:="res://suoni/%s.ogg"%n
 	if ResourceLoader.exists(f): v.stream=load(f); v.stream.loop=true
@@ -46,8 +46,8 @@ func entra(n:String):
 	if zona==n: return
 	svuota(); if Z: remove_child(Z)
 	if not cache.has(n): cache[n]=_carica(n).instantiate()
-	Z=cache[n]; add_child(Z); move_child(Z,0); zona=n; T=Terreno.di(n); amb=(Z.get_node("Aria") as WorldEnvironment).environment; soleN=Z.get_node("SoleNero")
-	if not Z.has_meta("base"): Z.set_meta("base",{e=amb.tonemap_exposure,s=soleN.light_energy,c=soleN.light_color,f=amb.fog_light_color,v=amb.volumetric_fog_albedo})
+	Z=cache[n]; add_child(Z); move_child(Z,0); zona=n; T=Terreno.di(n); amb=(Z.get_node("Aria") as WorldEnvironment).environment; soleN=Z.get_node("SoleNero"); aria.applica(n,Z)
+	if not Z.has_meta("base"): Z.set_meta("base",{e=amb.tonemap_exposure,s=soleN.light_energy,c=soleN.light_color,f=amb.fog_light_color,v=amb.volumetric_fog_albedo,a=amb.ambient_light_energy,n=amb.fog_density})
 	base_l=Z.get_meta("base"); fuochi=[]
 	for f in Z.get_node("Focare").get_children(): fuochi.append([f,int(String(f.name).substr(1))]); if not f.has_node("Braci"): _braci(f)
 	aggiorna_fuochi(); qualita(); luce_giorno(giorno); festa(false)
@@ -55,7 +55,7 @@ func _carica(n:String)->PackedScene:
 	var f:="res://scene/zone/%s.tscn"%n; return ResourceLoader.load_threaded_get(f) if chieste.has(n) else load(f)
 # le altre zone si leggono in sottofondo, una alla volta, mentre si gioca
 func _anticipa():
-	for n in ["peschici","segrete","vieste","monte","terra","salento"]:
+	for n in ["peschici","segrete","vieste","tremiti","monte","terra","salento"]:
 		if cache.has(n): continue
 		if not chieste.has(n): chieste[n]=1; ResourceLoader.load_threaded_request("res://scene/zone/%s.tscn"%n); return
 		if ResourceLoader.load_threaded_get_status("res://scene/zone/%s.tscn"%n)==ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
@@ -73,16 +73,19 @@ func popola():
 	svuota(); festa(false); var L:Array=Terreno.gioco().spawn
 	for i in L.size():
 		var q=L[i]
-		if Terreno.zona_di(q[2])!=zona or morti.has(i) or S.boss.get(q[0],false): continue
+		if Terreno.zona_di(q[2])!=zona or morti.has(i) or S.boss.get(q[0],false) or S.npc.has("pupo_%d"%i): continue
 		var e:=Nemico.new(); add_child(e); e.nasci(self,q[0],Vector3(q[1],0,q[2]),q[3],q.size()>4,i); E.append(e)
 	for b in VARCO: nebbia(b,false)
-	T.cancello(2,not S.boss.get("cavaliere",false)); C.prepara(); aggiorna_fuochi()
+	T.cancello(2,not S.boss.get("cavaliere",false))
+	for q in Terreno.gioco().porte: T.cancello(int(q.g),not S.porte.has(q.id))
+	C.prepara(); aggiorna_fuochi()
 func nebbia(b:String,chiusa:bool):
 	T.cancello(VARCO[b][0],chiusa); var n=Z.get_node_or_null("Nebbie/N%d"%VARCO[b][1])
 	if n: n.visible=not (S and S.boss.get(b,false)); n.material_override.set_shader_parameter("forza",.75 if chiusa else 1.0)
 func sotto()->bool: return zona=="monte" and P.position.z>2712 and not (P.position.z>2752.6 and P.position.z<2767.4) # scale e grotta; l'atrio e' a cielo aperto
+func in_chiesa()->bool: return zona=="tremiti" and P.position.z>3182 and P.position.z<3209 and absf(P.position.x-1.5)<8
 func suolo(p:Vector3)->Vector3: return Vector3(p.x,T.quota(p.x,p.z),p.z)
-func metti(x:float,z:float,y:float): P.metti(Vector3(x,0,z),y); cf=P.position+Vector3.UP*1.5; cy=y; cp=.24; cd=4; P.libero(.01); P.sp=0; P.inv=1
+func metti(x:float,z:float,y:float): P.metti(Vector3(x,0,z),y); cf=P.position+Vector3.UP*1.5; cy=y; cp=.24; cd=4; P.libero(.01); P.sp=0; P.inv=1; if ST: ST.riponi()
 func poi(t:float,f:Callable): attese.append([t,f])
 func quando_libero(t:float,f:Callable): poi(t,_se_libero.bind(f))
 func _se_libero(f:Callable):
@@ -109,14 +112,17 @@ func continua(s:Dictionary):
 		dissolvi(func(): _rinasci(); torna(); hud.banner(F(S.fire).n))
 		if S.boss.get("pizzomunno",false): quando_libero(1.5,dopo_pizzomunno)
 		if S.boss.get("gargano",false): quando_libero(1.5,dopo_gargano)
+		if S.boss.get("diomede",false): quando_libero(1.5,dopo_diomede)
 func dopo_pizzomunno():
 	if not S.scene.has("pizzomunno"): scena("pizzomunno",func(): C.prepara(); hud.banner("Aspetterà ancora",4); msg("Cristalda è sulla spiaggia. Oltre l'arco comincia la strada del monte.",7))
 func dopo_gargano():
 	if not S.scene.has("gargano"): scena("gargano",func(): hud.banner("La freccia è tornata",4); msg("La spada dell'Arcangelo è ai piedi dell'altare. A destra di chi entra, le cripte portano agli ulivi.",8))
+func dopo_diomede():
+	if not S.scene.has("diomede"): scena("diomede",func(): C.prepara(); hud.banner("Troia è finita",4); msg("Le berte sono scese attorno alla tomba. Dalla Marina la barca torna a Peschici.",7))
 func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel,bag=o.bag,uso=o.uso,tip=o.tip,lame=o.lame},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
 func torna(): modo="gioco"; M.chiudi(); topo(true); vuota(); P.vis.visible=true
 func salva(): if S: Salva.scrivi("partita.json",S)
-func vuota(): I.guard=false; I.heavy=false; I.run=false; I.buf=""; spT=-1
+func vuota(): I.guard=false; I.heavy=false; I.lancio=false; I.run=false; I.buf=""; spT=-1
 func rinasci(): dissolvi(_rinasci)
 func _rinasci():
 	var f:=F(S.fire); morti={}; P.pepe=0; P.sale=0; P.unto=0; entra(Terreno.zona_di(f.z)); var c:=Vector2(f.x,f.z-1.8)
@@ -169,10 +175,18 @@ func in_pace()->bool: return boss==null and not E.any(func(e): return e.ai=="cha
 # ---- boss ----
 func fase2(e):
 	var c:Color=Tiri.tinta(e)[1] if e.tipo!="pizzomunno" else Color(.3,1.2,1.6); e.mat.set_shader_parameter("crepe",1.0); X.onda(e.position,6,c); e.bagliore(c,1.5); sfx("bell")
-	msg({pizzomunno="Le catene tornano a tendersi: qualcuno, dal fondo, tira.",leucasia="Leucasia canta, e il mare sale sul promontorio.",dama="Dalle segrete sale un galoppo.",cavaliere="La pietra si crepa, e dentro brucia.",gargano="Il toro si è alzato. Non è venuto per aiutarlo."}[e.tipo],4.5)
+	msg({pizzomunno="Le catene tornano a tendersi: qualcuno, dal fondo, tira.",leucasia="Leucasia canta, e il mare sale sul promontorio.",dama="Dalle segrete sale un galoppo.",cavaliere="La pietra si crepa, e dentro brucia.",gargano="Il toro si è alzato. Non è venuto per aiutarlo.",diomede="«Acmone! Lico! A me!» Dalla falesia rispondono le berte."}[e.tipo],4.5)
+	if e.tipo=="diomede": poi(.9,compagni.bind(e))
+func compagni(b): # due dei suoi scendono ad aiutarlo
+	if b.st=="dead" or boss!=b: return
+	for s in [-1,1]:
+		var x:float=b.position.x+s*4.5; var z:float=b.position.z+1.5; if not T.dentro(x,z): x=s*4.0; z=3349
+		var e:=Nemico.new(); add_child(e); e.nasci(self,"berta",Vector3(x,0,z),PI,false,-2); e.mx*=.6; e.hp=e.mx; E.append(e); e.sveglia(); lampi.getta(e.mid(),24,Color(2.4,2.4,2.2),4,.7,2,.04)
 func fase3(e): X.onda(e.position,8,Color(1.6,1.4,.7)); e.bagliore(Color(1,.8,.4),1.5); sfx("bell"); poi(1.6,func(): sfx("bell")); msg("«Non farlo ripartire.» Il batacchio batte da solo.",4.5)
 func tarantata2(e): festa(true); brano="tarantata2"; hud.nome_boss="La Tarantata, madre dei ragni"; X.onda(e.position,7,Color(1.7,.24,.12)); e.bagliore(Color(1,.2,.1),1.5)
 func caduto(e):
+	aria.taglia(e); consiglio("sogno","Non è morto: qualcuno, dietro un'imposta, ha smesso di sognarlo.")
+	if e.tipo=="paladino": C.pupo(e.id)
 	morti[e.id]=1; S.tears+=roundi(e.d.tears*e.tk*(1+S.ng*.8)*(1.1 if ha("vitello") else 1.0))
 	if mira==e: mira=vicino(12,func(x,_d): return x.ai!="idle")
 	if e.capo and e.tipo=="galeotto": C.prendi_lama("ceppo")
@@ -189,13 +203,16 @@ func caduto(e):
 		"tarantata": festa(false); poi(1.6,func(): hud.banner("Il ballo è finito",4); sfx("bell"); msg("Oltre l'arco in fondo comincia la strada per il Salento.",7))
 		"pizzomunno": quando_libero(5.6,dopo_pizzomunno)
 		"gargano": quando_libero(5.6,dopo_gargano)
+		"diomede":
+			quando_libero(5.6,dopo_diomede)
+			for q in E: if q.tipo=="berta" and q.st!="dead": poi(.4,q.muori)
 		"leucasia": P.inv=99; quando_libero(5.2,func(): scena("finale",fine))
 	if nuovo: poi(.8 if e.tipo=="leucasia" else 3.2,C.mostra.bind(pr))
 func inizia_boss(t:String):
 	for e in E: if e.tipo==t and e.st!="dead": boss=e
 	if boss==null: return
 	hud.nome_boss=boss.d.n; boss.sveglia(); boss.cd=1.3; mira=boss; nebbia(t,true); brano=t; forza=0; sfx("bell"); hud.banner(boss.d.n,2.6); hud.mT=0
-	if t in ["dama","pizzomunno","leucasia","gargano"]: msg({gargano="«È mio. Il toro, la grotta, il monte. Porta il mio nome.»",dama="«Padre, si vede la tua vela?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
+	if t in ["dama","pizzomunno","leucasia","gargano","diomede"]: msg({diomede="«Un altro troiano. Quante volte devo finirla, questa guerra?»",gargano="«È mio. Il toro, la grotta, il monte. Porta il mio nome.»",dama="«Padre, si vede la tua vela?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
 func mondo():
 	azione_ora=null
 	if P.st in ["dead","rest"] or passo_f!=null: return
@@ -207,6 +224,7 @@ func mondo():
 		elif not S.boss.get("tarantata") and z>235.6: inizia_boss("tarantata")
 	elif zona=="vieste" and not S.boss.get("pizzomunno") and Vector2(x,z-2236).length()<13.2: inizia_boss("pizzomunno")
 	elif zona=="monte" and not S.boss.get("gargano") and Vector2(x-6,z-2784).length()<12.2: inizia_boss("gargano")
+	elif zona=="tremiti" and not S.boss.get("diomede") and Vector2(x,z-3349).length()<13.2: inizia_boss("diomede")
 	elif zona=="salento" and not S.boss.get("leucasia") and Vector2(x,z-1213).length()<13: inizia_boss("leucasia")
 	elif zona=="peschici" and not S.boss.get("dama") and Vector2(x,z+402).length()<12.6: inizia_boss("dama")
 func consiglio_i(i:int)->String:
@@ -216,6 +234,10 @@ func lab(a:String)->String: return Salva.nome(Salva.tasti("pad" if pad else "kb"
 func premi(b:String):
 	match b:
 		"guard": if not I.guard: I.gT=now; I.guard=true
+		"lancio":
+			if not ha("strummolo"): return
+			if not ST.pronto(): ST.strappa()
+			else: I.lancio=true; I.buf=b; I.bt=now
 		"heavy": I.heavy=true; I.buf=b; I.bt=now
 		"lock": aggancia()
 		"cambia": cambia(0)
@@ -227,6 +249,7 @@ func premi(b:String):
 func lascia(b:String):
 	if b=="guard": I.guard=false; I.lastG=now
 	if b=="heavy": I.heavy=false
+	if b=="lancio": I.lancio=false
 func aggancia():
 	if mira: mira=null; return
 	mira=vicino(17,func(e,_d): return absf(Attore.ang(cy,P.verso(e)))<1.3)
@@ -274,7 +297,7 @@ func _input(e):
 	if e.is_action_pressed("pausa"): pausa("pausa"); get_viewport().set_input_as_handled(); return
 	if e is InputEventMouseMotion and not pad and (Input.mouse_mode==Input.MOUSE_MODE_CAPTURED): guarda(e.relative.x*.0026,e.relative.y*.002)
 	if e is InputEventMouseButton and e.pressed and mira and e.button_index in [4,5]: cambia(1 if e.button_index==5 else -1)
-	for k in ["light","heavy","guard","art","heal","grind","lock","cambia","act","diario","uso","scegli"]:
+	for k in ["light","heavy","guard","lancio","art","heal","grind","lock","cambia","act","diario","uso","scegli"]:
 		if e.is_action_pressed(k): premi(k)
 		elif e.is_action_released(k): lascia(k)
 	if modo!="gioco": get_viewport().set_input_as_handled(); return
@@ -316,7 +339,7 @@ func _physics_process(dt:float):
 	if passo_f!=null: P.inv=maxf(P.inv,.2)
 	now+=k; ddt+=k; P.regole(k)
 	for e in E: e.regole(k)
-	X.passo(k); C.regole(k); mondo()
+	X.passo(k); ST.passo(k); C.regole(k); mondo()
 	var pr:=[]; var re:=[]
 	for q in attese: q[0]-=dt; (pr if q[0]<=0 else re).append(q)
 	attese=re
@@ -335,6 +358,7 @@ func _process(dt:float):
 			if e.st=="dead": e.t+=dt
 	P.disegna(dt,gd,f); P.mantello.passo(gd,Vector3(-1.6,.4,-2.2)*(1+.5*sin(now*.7))*(.15 if zona=="segrete" else 1.0))
 	for e in E: e.disegna(dt,gd,f)
+	ST.disegna(f)
 	C.disegna(dt); schegge.passo(gd); lampi.passo(gd); luceP.light_energy*=exp(-dt*14)
 	for q in fuochi:
 		if q[0].get_node("Fiamma").visible:
@@ -342,10 +366,10 @@ func _process(dt:float):
 			if randf()<dt*7 and pf.distance_squared_to(cam.global_position)<1600: lampi.getta(pf+Vector3(randf_range(-.3,.3),1.1,randf_range(-.3,.3)),1,Color(3,1.1,.25),.6,1.8,-1.6,.016,1.0)
 		else: q[0].get_node("Braci").modulate.a=.65+.3*sin(now*2.2+q[1])
 	scossa=maxf(0,scossa-dt*1.6); rosso=maxf(.35 if S and P.hp<vita()*.25 and P.st!="dead" else 0.0,rosso-dt*2)
-	var bui:=zona=="segrete" or sotto() or zona=="salento" and P.position.z>1061 and P.position.z<1106 and absf(P.position.x)<9; lume.light_energy=move_toward(lume.light_energy,(1.5 if zona=="segrete" else 1.1 if zona=="monte" else .8) if bui and gi else 0.0,dt*2); lume.position=P.vis.global_position+Vector3(sin(cy)*.9,2.3,cos(cy)*.9)
-	if zona=="monte": amb.ambient_light_energy=move_toward(amb.ambient_light_energy,.42 if sotto() else 1.35,dt*.9)
+	var bui:=zona=="segrete" or sotto() or in_chiesa() or zona=="terra" and P.position.y<-3.5 or zona=="salento" and P.position.z>991 and P.position.z<1036 and absf(P.position.x)<9; lume.light_energy=move_toward(lume.light_energy,(1.5 if zona=="segrete" else 1.1 if zona=="monte" else .8) if bui and gi else 0.0,dt*2); lume.position=P.vis.global_position+Vector3(sin(cy)*.9,2.3,cos(cy)*.9)
+	if zona=="monte": amb.ambient_light_energy=move_toward(amb.ambient_light_energy,.42 if sotto() else base_l.a,dt*.9); amb.fog_density=move_toward(amb.fog_density,.004 if sotto() else base_l.n,dt*.012)
 	if giorno!=giornoT: giorno=move_toward(giorno,giornoT,dt*.45); luce_giorno(giorno)
-	telecamera(dt)
+	aria.disegna(dt); soleN.light_energy=aria.sole(lerpf(base_l.s,1.75,giorno)); telecamera(dt)
 func musica(dt:float):
 	var q:=""
 	if modo=="titolo": q="titolo"
@@ -372,8 +396,9 @@ func musica(dt:float):
 		"peschici": m=lerpf(-20,-36,clampf(y/26,0,1)); w=lerpf(-34,-24,clampf(y/26,0,1))
 		"vieste": m=-21.0; w=-31.0
 		"terra": m=lerpf(-60,-21,clampf((z-150)/60,0,1)) if modo!="titolo" else -60.0; w=-29.0
-		"salento": m=lerpf(-44,-21,clampf((z-1090)/50,0,1)); w=lerpf(-34,-23,clampf((z-1100)/90,0,1))
+		"salento": var vm:=clampf((P.position.x-14)/16,0,1); m=lerpf(-42,-21,maxf(vm,clampf((z-1130)/20,0,1))); w=lerpf(-34,-23,maxf(vm,clampf((z-1130)/50,0,1)))
 		"segrete": w=-33.0
+		"tremiti": m=-40.0 if in_chiesa() else lerpf(-19,-30,clampf(y/20,0,1)); w=-40.0 if in_chiesa() else lerpf(-32,-22,clampf(y/20,0,1))
 		"monte": w=-38.0 if sotto() else lerpf(-30,-22,clampf(y/14,0,1))
 	for am in [[mare,m],[vento,w]]:
 		if am[0].stream==null: continue
@@ -383,7 +408,7 @@ func musica(dt:float):
 func luce_giorno(u:float):
 	if zona=="segrete" or not Z: return
 	var b:=base_l; amb.sky.sky_material.set_shader_parameter("giorno",u); var m:="res://materiali/mare_%s.tres"%zona; if ResourceLoader.exists(m): load(m).set_shader_parameter("giorno",u)
-	soleN.light_energy=lerpf(b.s,1.75,u); amb.tonemap_exposure=lerpf(b.e,.72,u); soleN.light_color=(b.c as Color).lerp(Color(1,.95,.86),u); amb.fog_light_color=(b.f as Color).lerp(Color(.62,.74,.84),u); amb.volumetric_fog_albedo=(b.v as Color).lerp(Color(.8,.9,1),u)
+	amb.tonemap_exposure=lerpf(b.e,.72,u); soleN.light_color=(b.c as Color).lerp(Color(1,.95,.86),u); amb.fog_light_color=(b.f as Color).lerp(Color(.62,.74,.84),u); amb.volumetric_fog_albedo=(b.v as Color).lerp(Color(.8,.9,1),u)
 func telecamera(dt:float):
 	match modo:
 		"titolo": var t:=now*.05; cam.position=Vector3(sin(t)*.8-1.5,1.1,126); cam.look_at(Vector3(-3,5.2,150)); cam.fov=60; return
@@ -408,6 +433,8 @@ func telecamera(dt:float):
 func qualita():
 	var q:int=Salva.O.q; var v:=get_viewport(); v.msaa_3d=[Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X,Viewport.MSAA_4X][q]; v.screen_space_aa=1 if q==0 else 0; v.scaling_3d_scale=Salva.O.scala*(.8 if q==0 else 1.0)
 	amb.volumetric_fog_enabled=q>1; amb.ssao_enabled=q>0; amb.ssil_enabled=q>2; amb.glow_enabled=true
+	if cam.attributes==null: var ca:=CameraAttributesPractical.new(); ca.dof_blur_far_distance=46; ca.dof_blur_far_transition=60; ca.dof_blur_amount=.035; cam.attributes=ca; RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_MEDIUM,false)
+	cam.attributes.dof_blur_far_enabled=q>1 # lo sfondo un poco sfocato: il mondo sembra piccolo, da teatrino
 	RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096,8192][q],true); RenderingServer.directional_soft_shadow_filter_set_quality([0,2,3,4][q]); soleN.directional_shadow_max_distance=[45,70,95,130][q]
 	for n in ["Erba","Papaveri","Foglie"]:
 		var N=Z.get_node_or_null(n)

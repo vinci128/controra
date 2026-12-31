@@ -179,6 +179,9 @@ def grotta():  # Sancte Michael archangele, voci sole su un bordone
         for c in w.rstrip('.'): d=1.0 if len(w.rstrip('.'))==1 else .82; d*=2.4 if w[-1]=='.' else 1; L.append((t,PZ[c],d)); t+=d
     n=round(t+4); b=Brano(.46,8,[('Em',n)],1,-7,6.0,1700); b.voce(coro,L,0,0,.33,-.15,1.1,orna=0,lega=1.05); b.voce(coro,L,0,-12,.24,.2,1.1,orna=0,lega=1.05); b.tieni((40,52),.09)
     b.tamb('D......d',.9,None,52); b.tieni((47,53),.07,b.B,str_=coro); return b
+def tremiti():  # la Carpinese portata al largo: l'arpeggio sale e scende come la risacca, il flauto risponde da lontano
+    L,n=leggi(CARPINESE); b=Brano(.39,8,g_carp(),12,3,4.2,2400); b.arpeggio(.3,-.35,francese,(0,1,2,3,4,3,2,1),1,50); b.tieni((40,47),.1); b.voce(flauto,L,0,12,.17,.25,.9,orna=.5); b.voce(violino,L,96,0,.17,-.15,.8,orna=.3); b.voce(flauto,L,96,12,.07,.4,1.0)
+    b.tamb('D..d..d.',.7,None,56); b.bassi((0,3),.42,N=b.B); b.voce(coro,L,96,-12,.22,0,.9,b.B,0); return b
 def pizzomunno():  # la montanara diventa lamento, e poi mareggiata
     b=Brano(.205,8,g_mont(),16,2,1.8); t=0
     for i,st in enumerate((violino,organetto,violino)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0,.24 if st==violino else .15,.15,.4,orna=.3); b.tremolo(battente,L,t,12,.16,.45); t+=n
@@ -186,6 +189,9 @@ def pizzomunno():  # la montanara diventa lamento, e poi mareggiata
 def dama():  # la Carpinese che balla da sola nel castello
     L,n=leggi(CARPINESE); b=Brano(.19,8,g_carp(),18,1,2.6); b.arpeggio(.4,-.3,battente,(0,3,2,4,1,3,2,4),1,54); b.bassi((0,4),.5); b.voce(violino,L,0,0,.24,.15,.5,orna=.5); b.voce(violino,L,96,12,.13,.3,.6,orna=.3); b.voce(flauto,L,96,0,.16,-.2,.5); b.voce(violino,L,192,0,.24,.1,.5)
     b.tamb('D.cdDcc.',.55,b.A); b.tamb('DccDccDc',.75,None,78); b.tremolo(violino,L,0,12,.12,.4); b.tremolo(violino,L,192,12,.12,.4); b.bassi((0,2,4,6),.4,N=b.B); return b
+def diomede():  # la Carpinese in marcia di guerra: due ciaramelle come un aulo doppio, e il coro dei compagni
+    L,n=leggi(CARPINESE); b=Brano(.2,8,g_carp(),18,-2,2.2); b.tieni((40,47),.1); b.voce(ciaramella,L,0,0,.2,-.25,.4,orna=.3); b.voce(ciaramella,L,96,0,.17,-.3,.4); b.voce(ciaramella,L,96,12,.09,.35,.5); b.voce(coro,L,192,-12,.55,.1,.6,orna=0); b.voce(violino,L,192,12,.12,.3,.5,orna=.2)
+    b.plettro('G..gG.gg',.26,-.35,battente,None,45); b.bassi((0,3,6),.5); b.tamb('D..D..DD',.85,b.A,64); b.tamb('D.dDd.DD',.85,None,76); b.tremolo(battente,L,0,12,.12,.4); b.tremolo(violino,L,192,12,.1,.4); b.plettro('GsgSgsGs',.18,.45); return b
 def gargano():  # tutte e due le melodie del monte, coi tamburi bassi; alla fine risponde il canto della grotta
     b=Brano(.185,8,g_mont(),21,-5,2.4,2600); b.tieni((40,47),.11); t=0
     for i,st in enumerate((ciaramella,coro,ciaramella)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0 if st!=coro else -12,.25 if st!=coro else .6,.1,.4,orna=.3); t+=n
@@ -229,7 +235,7 @@ def leucasia():  # lo stesso mare, che si alza
 def finale():  # Santu Paulu in maggiore: il morso e' passato
     L,n,g=_paulu(False); b=Brano(.165,6,g,16,0,2.2); b.voce(organetto,L,0,0,.17,.2,.4,orna=.35); b.voce(violino,L,n,0,.2,.1,.4,orna=.35); b.voce(flauto,L,n,12,.12,-.2,.5); b.plettro('G.sG.s',.26); b.bassi((0,6),.5); b.tamb('DccDcc',.6,b.A,95,.25,1,96); b.A.metti(0,campana(62,.25,7),0,.6); b.A.metti(192*.165,campana(62,.2,7),0,.6); b.tamb('c..c..',.2); return b
 
-BRANI=dict(titolo=titolo,peschici=peschici,segrete=segrete,vieste=vieste,monte=monte,grotta=grotta,terra=terra,salento=salento,dama=dama,pizzomunno=pizzomunno,gargano=gargano,cavaliere=cavaliere,tarantata=tarantata,tarantata2=tarantata2,leucasia=leucasia,finale=finale)
+BRANI=dict(titolo=titolo,peschici=peschici,segrete=segrete,vieste=vieste,monte=monte,grotta=grotta,terra=terra,salento=salento,dama=dama,pizzomunno=pizzomunno,gargano=gargano,tremiti=tremiti,diomede=diomede,cavaliere=cavaliere,tarantata=tarantata,tarantata2=tarantata2,leucasia=leucasia,finale=finale)
 SOLI=('titolo','finale') # senza secondo strato
 def ogg(p,y,q): subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(S),'-ac','2','-i','-','-c:a','libvorbis','-q:a',q,str(p)],input=(y.T.clip(-1,1)*32767).astype('<i2').tobytes(),check=True)
 def rendi(n,dove=pathlib.Path(os.environ.get('CONTRORA_MUSICHE') or Q)):

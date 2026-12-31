@@ -13,7 +13,9 @@ func prova():
 	nuova(); await sec(.4); await clic(KEY_ESCAPE); ok("Esc pausa",G.modo=="pausa" and G.M.scr=="pausa",G.modo); await clic(KEY_ESCAPE); ok("Esc riprende",G.modo=="gioco",G.modo); await clic(KEY_T); ok("T taccuino",G.M.scr=="taccuino"); await clic(KEY_T); ok("T chiude",G.modo=="gioco",G.modo)
 	await sec(.4); await clic(KEY_SPACE); ok("Spazio schiva",G.P.st=="dodge",G.P.st); await sec(.8)
 	bot(9); await fr(2); ok("LB guardia",G.I.guard); bot(9,false); await fr(2); ok("LB lasciato",not G.I.guard)
-	# gemello subito dopo il controller: una sola azione
-	await sec(.6); var st0:float=G.P.stm; bot(10); await fr(1); tasto(KEY_SPACE); await fr(2); bot(10,false); tasto(KEY_SPACE,false); await sec(.1); ok("gemello scartato",G.P.st=="atk",G.P.st); await sec(1)
-	bot(6); await fr(1); tasto(KEY_ESCAPE); await fr(2); bot(6,false); tasto(KEY_ESCAPE,false); await sec(.2); ok("Menu e il suo gemello: una sola pausa",G.modo=="pausa",G.modo); G.torna()
+	# gemello subito dopo il controller: una sola azione. Il gioco scarta i gemelli solo se un controller e' collegato davvero
+	if Input.get_connected_joypads().is_empty(): print("--  gemelli saltati: nessun controller collegato")
+	else:
+		await sec(.6); var st0:float=G.P.stm; bot(10); await fr(1); tasto(KEY_SPACE); await fr(2); bot(10,false); tasto(KEY_SPACE,false); await sec(.1); ok("gemello scartato",G.P.st=="atk",G.P.st); await sec(1)
+		bot(6); await fr(1); tasto(KEY_ESCAPE); await fr(2); bot(6,false); tasto(KEY_ESCAPE,false); await sec(.2); ok("Menu e il suo gemello: una sola pausa",G.modo=="pausa",G.modo); G.torna()
 	G.pausa("pausa"); await sec(.1); G.M.tast=true; var a0=fuoco(); var e:=InputEventJoypadMotion.new(); e.axis=1; e.axis_value=1; Input.parse_input_event(e); await sec(.2); var a1=fuoco(); e=e.duplicate(); e.axis_value=0; Input.parse_input_event(e); await sec(.3); ok("levetta: un passo solo",a1!=a0 and fuoco()==a1,[a0,a1,fuoco()])

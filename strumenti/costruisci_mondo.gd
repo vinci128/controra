@@ -34,7 +34,7 @@ func _init():
 		var u:=i/6.0; var a:=i*2.4; var l:=Vector3(cos(a),.75,sin(a)).normalized(); var o:=Vector3(0,u*.3,0); var la:=l.cross(Vector3(.2,1,.3)).normalized()*.035; var L:=.27-u*.06; var k:=Color(1,1,1)
 		fr.tri(o,o+l*L*.5+la,o+l*L,k); fr.tri(o,o+l*L,o+l*L*.5-la,k)
 	salva(fr.mesh(load("res://materiali/foglia.tres")),"fronda.res")
-	var z:=OS.get_cmdline_user_args(); if z.is_empty(): z=["terra","peschici","segrete","salento","vieste"]
+	var z:=OS.get_cmdline_user_args(); if z.is_empty(): z=["peschici","segrete","vieste"] # terra e salento hanno il loro costruttore
 	for n in z: zona(n)
 	quit()
 func zona(n:String):

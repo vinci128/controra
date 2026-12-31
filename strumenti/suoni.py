@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Sintetizza i versi dei nemici (suoni/v_*.wav) e gli ambienti (suoni/mare.ogg, vento.ogg). Servono numpy e ffmpeg.
-# Uso: python3 strumenti/suoni.py, poi strumenti/motore/godot --headless --path . --import
+# Uso: python3 strumenti/suoni.py [gruppo], poi strumenti/motore/godot --headless --path . --import
 import numpy as np, wave, subprocess, pathlib
 S=44100; R=np.random.default_rng(7); Q=pathlib.Path(__file__).resolve().parent.parent/'suoni'
 def T(d): return np.arange(int(S*d))/S
@@ -58,4 +58,12 @@ def leggende():
     for i in range(6): a=int(S*(.02+.145*i)); y=voce(.13,[560+50*(i%2)-28*i,700-30*i,520-28*i],[(900,1),(1900,.8),(3300,.4)],0,.25)*inv(.13,.012,.09); s[a:a+len(y)]+=y*(1-.09*i)
     scrivi('folletto',s)
     x=voce(.8,[430,640,700,610,400],[(850,1),(1500,.8),(3000,.35)],.02,.08); y=voce(.8,[430,640,700,610,400],[(500,1),(2300,.6)],.02,.08); m=np.clip(T(.8)/.35,0,1); scrivi('gatta',(y*(1-m)+x*m)*inv(.8,.09,.45))
-if __name__=='__main__': versi(); ambienti(); leggende()
+def tremiti():
+    b=np.zeros(int(S*1.35)) # la berta piange come un neonato: due vagiti e un singhiozzo
+    for a0,d0,f0 in ((0,.5,[520,690,640,500]),(.52,.55,[560,760,700,470]),(1.1,.22,[600,520,430])): q=voce(d0,f0,[(950,1),(1700,.8),(3100,.45)],.05,.12)*inv(d0,.05,.16); i=int(a0*S); b[i:i+len(q)]+=q
+    scrivi('berta',b)
+if __name__=='__main__':
+    import sys
+    if len(sys.argv)>1: globals()[sys.argv[1]]() # un gruppo solo: versi, ambienti, leggende, tremiti
+    else: versi(); ambienti(); leggende(); tremiti()
+

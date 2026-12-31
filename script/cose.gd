@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var persa:Node3D; var chi=null; var modelli:={}
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var persa:Node3D; var chi=null; var modelli:={}
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
@@ -58,7 +58,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; pag=[]; rel=[]; gen=[]; lam=[]; gatte=[]; foll=null; tes=null; persa=null
+	ogg=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; tes=null; persa=null
 	if g.S==null: return
 	for i in D.items.size():
 		var q=D.items[i]
@@ -81,7 +81,60 @@ func prepara():
 	for q in D.gente:
 		if q.id=="masciara" and Terreno.zona_di(q.z)==g.zona and not Gente.c_e(self,q.id): gatta(q)
 	if Terreno.zona_di(D.folletto.z)==g.zona and Folletto.c_e(self): foll=Folletto.new(); add_child(foll); foll.crea(self)
+	for q in D.porte: if Terreno.zona_di(q.z)==g.zona: porta(q)
+	if g.zona=="terra": _teatrino()
+	if g.zona=="monte": _quarantana()
+	if g.zona=="tremiti": _berte()
 	posa_tesoro(); aggiorna()
+# cancelli di ferro che si aprono da una parte sola. verso: da dove si aprono verso l'altra parte
+func porta(q):
+	var n:=_posa(q.x,q.z); n.rotation.y=atan2(q.verso[0],q.verso[1]); var L:=[]; var l:float=q.l/2
+	for s in [-1,1]:
+		var c:=Node3D.new(); c.position.x=s*l; n.add_child(c); var m:=Geo.new(false,5); m.varia=.05; var k:=Geo.col(0x24211f); var ns:=int(l/.22)
+		for i in ns+1: var x:float=-s*l*i/ns; m.scatola(Transform3D(Basis(),Vector3(x,1.25,0)),Vector3(.045,2.7,.045),k); m.cono(Transform3D(Basis(),Vector3(x,2.6,0)),.045,0,.22,k,4)
+		for y in [.25,1.3,2.35]: m.scatola(Transform3D(Basis(),Vector3(-s*l/2,y,0)),Vector3(l,.07,.07),k)
+		var i:=MeshInstance3D.new(); i.mesh=m.mesh(load("res://materiali/legno.tres")); c.add_child(i); L.append([c,s])
+	for e in L: e[0].rotation.y=e[1]*1.75 if S().porte.has(q.id) else 0.0
+	por.append({q=q,n=n,L=L})
+func apri(p):
+	S().porte.append(p.q.id); g.T.cancello(int(p.q.g),false); g.sfx("grind",.55,-2); g.msg("Il cancello si apre. La strada torna alla focara.",5); g.salva()
+	for e in p.L: var t:=create_tween(); t.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(e[0],"rotation:y",e[1]*1.75,1.6)
+# i pupi scappati dal teatro: battuti una volta, tornano appesi e non girano piu'
+func pupi()->int: return S().npc.keys().filter(func(k): return str(k).begins_with("pupo_")).size()
+func pupo(i:int):
+	S().npc["pupo_%d"%i]=1; var n:=pupi(); g.sfx("grind",1.6,-8); g.msg("Il filo risale. Resta un pupo di legno, leggero: lo porti con te. %s"%("Ne mancano ancora." if n<3 else "Sono tutti e tre: il puparo è a Largo Martellotta."),6)
+	if g.zona=="terra": g.quando_libero(.1,_rifai_teatrino)
+func _rifai_teatrino(): if g.zona=="terra": _teatrino()
+var tea:Node3D
+# il carretto del teatro: boccascena, fondale dipinto, il ponte, e i pupi gia' ritrovati appesi al ferro
+func _teatrino():
+	if tea and is_instance_valid(tea): tea.queue_free()
+	tea=_posa(15.2,21); tea.rotation.y=-PI/2; var q:=Geo.new(false,6); q.varia=.06; var b:=func(x,y,z,a,h,c,k): q.scatola(Transform3D(Basis(),Vector3(x,y,z)),Vector3(a,h,c),Geo.col(k))
+	b.call(0,.62,0,2.9,.12,1.3,0x5a3c26); b.call(0,.86,.66,2.9,.42,.05,0x7a2430)
+	for x in [-1.4,1.4]: b.call(x,1.9,.62,.14,2.5,.1,0x8a5a30); b.call(x,1.9,-.62,.1,2.5,.1,0x5a3c26); b.call(x*.93,1.9,.6,.2,2.1,.06,0x7a2430)
+	b.call(0,3.12,.62,3.1,.42,.1,0x8a5a30); b.call(0,3.12,.68,2.7,.24,.04,0xd0a24a); b.call(0,3.05,0,2.9,.08,.12,0x3a2a20); b.call(0,3.3,-.45,2.9,.1,.5,0x5a3c26)
+	b.call(0,1.95,-.6,2.75,2.2,.04,0x5a7a94); b.call(0,1.2,-.57,2.75,.7,.03,0x7a7a48); b.call(.7,1.75,-.56,.5,.8,.03,0xa89878); b.call(-.6,1.65,-.56,.8,.5,.03,0x94866c)
+	for i in 4: b.call(.52+i*.12,2.2,-.55,.07,.12,.03,0xa89878)
+	for x in [-1.0,1.0]: for z in [-.6,.6]: q.tubo([[Vector3(x,.42,z-.04),Vector3(.42,0,0),Vector3(0,.42,0),Geo.col(0x4a3020)],[Vector3(x,.42,z+.04),Vector3(.42,0,0),Vector3(0,.42,0),Geo.col(0x4a3020)]],12)
+	var m:=MeshInstance3D.new(); m.mesh=q.mesh(_mat(.1)); tea.add_child(m)
+	for i in mini(3,pupi()): var a:=Attore.new(); tea.add_child(a); a.crea(g,"paladino",.72,"-"); a.vis.top_level=false; a.position=Vector3(-.85+i*.85,1.05,.12); a.vis.transform=Transform3D(Basis().scaled(Vector3.ONE*.72),Vector3.ZERO); a.an.fermo=&"Idle"; a.an.passo(.01,0,0,false); a.set_process(false)
+# la Quarantana: la vedova di Carnevale, appesa tra due case del Rione Junno. Patata ai piedi e una penna sola rimasta
+var qua:Node3D
+func _quarantana():
+	qua=_posa(0,2614.5); qua.rotation.y=PI; var q:=Geo.new(false,7); q.varia=.06; var N:=0x1d1a20; var C:=func(k): return Geo.col(k)
+	var f:=func(u): return Vector3(lerpf(-4.4,4.4,u),5.0-.9*sin(u*PI),0)
+	for i in 10: var a:=i/10.0; var e:=(i+1)/10.0; q.tubo([[f.call(a),Vector3(0,.018,0),Vector3(0,0,.018),C.call(0xb8a884)],[f.call(e),Vector3(0,.018,0),Vector3(0,0,.018),C.call(0xb8a884)]],5)
+	q.tubo([R(4.1,.012,0xb8a884),R(3.86,.012,0xb8a884)],5); q.tubo([R(2.62,.34,N),R(3.0,.24,N),R(3.3,.13,0x2a2630),R(3.42,.17,N),R(3.52,.06,N)],10,true,true,.04); q.sasso(Transform3D(Basis().scaled(Vector3(.11,.13,.11)),Vector3(0,3.67,.075)),C.call(0xe4d4b4),1,.02,2); q.tubo([R(3.55,.14,N),R(3.7,.145,N),R(3.84,.06,N)],8)
+	for s in [-1,1]: q.tubo([[Vector3(s*.14,3.4,0),Vector3(0,.05,0),Vector3(0,0,.05),C.call(N)],[Vector3(s*.42,3.2,.12),Vector3(0,.035,0),Vector3(0,0,.035),C.call(N)]],6); q.scatola(Transform3D(Basis(),Vector3(s*.04,3.69,.18)),Vector3(.026,.022,.02),C.call(0x140d0c)) 
+	q.tubo([[Vector3(.44,2.8,.14),Vector3(.012,0,0),Vector3(0,0,.012),C.call(0x8a6a40)],[Vector3(.44,3.5,.14),Vector3(.012,0,0),Vector3(0,0,.012),C.call(0x8a6a40)]],5); q.sasso(Transform3D(Basis().scaled(Vector3(.07,.13,.07)),Vector3(.44,3.45,.14)),C.call(0xe8e0d0),1,.1,3); q.tubo([[Vector3(-.42,3.18,.14),Vector3(.004,0,0),Vector3(0,0,.004),C.call(0xe8e0d0)],[Vector3(-.42,2.7,.14),Vector3(.03,0,0),Vector3(0,0,.03),C.call(0x8a6a40)]],5)
+	q.sasso(Transform3D(Basis().scaled(Vector3(.12,.1,.12)),Vector3(0,2.48,0)),C.call(0xa8845a),1,.08,4); for i in 6: q.sasso(Transform3D(Basis().scaled(Vector3.ONE*.012),Vector3(cos(i*1.05)*.12,2.49,sin(i*1.05)*.12)),C.call(0x2a1c14),0,0) # i sei buchi delle penne tolte
+	q.scatola(Transform3D(Basis(Vector3.BACK,-.7),Vector3(.16,2.56,.04)),Vector3(.05,.3,.012),C.call(0xeee8dc))
+	var m:=MeshInstance3D.new(); m.mesh=q.mesh(_mat(.15)); qua.add_child(m)
+# le berte: girano in alto finche' Diomede sogna la guerra, poi si posano attorno alla tomba
+var berte:Node3D
+func _berte():
+	berte=Node3D.new(); add_child(berte); var giu:bool=S().boss.get("diomede",false)
+	for i in 3: var m:=MeshInstance3D.new(); m.mesh=g.X.stormo(); m.cast_shadow=0; berte.add_child(m); m.position=[Vector3(-5,20.5,3357),Vector3(5.6,20.5,3356),Vector3(.6,20.5,3352)][i] if giu else Vector3(0,38+i*4,3330-i*90); m.scale=Vector3(.9,.12,.9) if giu else Vector3.ONE*1.6; m.rotation.y=i*2.1; m.set_meta("o",m.position)
 func gatta(q): var n:=Gatta.new(); add_child(n); n.crea(self,q); gatte.append(n)
 func persona(q)->Dictionary:
 		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t in ["cristalda","biancal"] else .92 if q.t in ["mena","masciara"] else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
@@ -107,6 +160,8 @@ func _tamburello(a:Attore):
 func aggiorna():
 	if persa: persa.queue_free(); persa=null
 	var l=S().lost
+	if l and Terreno.zona_di(l.z)==g.zona and not g.T.dentro(l.x,l.z): # i luoghi rifatti nella 2.6 e 2.7: le lacrime perse tornano a una focara
+		var v=D.focare.filter(func(f): return Terreno.zona_di(f.z)==g.zona); v.sort_custom(func(a,b): return absf(a.z-l.z)<absf(b.z-l.z)); l.x=v[0].x; l.z=v[0].z-1.8
 	if l and Terreno.zona_di(l.z)==g.zona:
 		persa=_posa(l.x,l.z); var m:=MeshInstance3D.new(); m.mesh=modello("persa"); m.position.y=.9; persa.add_child(m); persa.add_child(alone(Color(1,.4,.3),1.0,2.2))
 func disegna(dt:float):
@@ -120,6 +175,8 @@ func disegna(dt:float):
 	if persa: persa.get_child(0).rotation.y=T*2
 	if foll: foll.disegna(dt)
 	for n in gatte: n.disegna(dt)
+	if is_instance_valid(berte) and not S().boss.get("diomede",false):
+		for i in berte.get_child_count(): var m=berte.get_child(i); var a:=T*(.22+.03*i)+i*2.0; m.position=m.get_meta("o")+Vector3(cos(a)*(16+i*3),sin(T*.7+i)*1.5,sin(a)*(16+i*3)); m.rotation=Vector3(0,-a,.25)
 	for q in gen:
 		var a:Attore=q.a; var d:=d2(q.q.x,q.q.z); a.vis.visible=d<60 or g.modo=="scena"
 		if not a.vis.visible: continue
@@ -143,6 +200,9 @@ func azione():
 			if absf(f.z-g.P.position.z)<3 and d2(f.x,f.z)<2.3: a=["Riposa alla focara" if s.seen[i] else "Accendi la focara",g.riposa.bind(i)]
 		for c in cunicoli():
 			if d2(c[0],c[1])<2.4 and (c[2]=="" or s.boss.get(c[2],false)): a=[c[3],viaggia.bind(c)]
+		for q in por:
+			if S().porte.has(q.q.id) or d2(q.q.x,q.q.z)>2.6: continue
+			a=["Apri il cancello",apri.bind(q)] if (g.P.position.x-q.q.x)*q.q.verso[0]+(g.P.position.z-q.q.z)*q.q.verso[1]<0 else ["Spingi il cancello",g.msg.bind("È chiuso dall'altra parte.",3.0)]
 		if not g.E.any(func(e): return e.ai=="chase" and e.st!="dead" and g.P.dist(e)<9):
 			for q in gen:
 				if d2(q.q.x,q.q.z)<2.5: a=["Parla con "+q.q.n.split(",")[0].replace("Il ","il ").replace("La ","la "),parla.bind(q)]; break
@@ -177,6 +237,7 @@ func nuova_pagina(p):
 func trova(id:String):
 	if g.ha(id): return
 	S().rel.append(id); mostra(id); g.salva()
+	if id=="strummolo": g.poi(9.0,func(): g.msg("Tieni premuto %s per avvolgere lo spago, lascia per lanciare. Premilo ancora e la trottola torna, passando in mezzo ai nemici."%g.lab("lancio"),9))
 func mostra(id:String): g.sfx("pick"); g.hud.reliquia(scheda(id))
 func scheda(id:String)->Dictionary:
 	for r in D.rel:
@@ -191,10 +252,12 @@ func cunicoli()->Array:
 		[0.0,1996.4,"","Torna a Calena","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Calena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
 		[u[0],u[1],"pizzomunno","Prendi la strada del monte","monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
 		[0.0,2601.2,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [0.0,1998.4,0.0,"Vieste"]],
-		[-9.6,2784.0,"gargano","Scendi nelle cripte, verso gli ulivi","uliveto",[0.0,-7.0,0.0,D.focare[0].n]],
-		[0.0,-9.0,"","Prendi la strada del monte","monte",[-7.8,2784.0,PI/2,"Grotta dell'Arcangelo"] if b.get("gargano",false) else [0.0,2602.8,0.0,"Monte Sant'Angelo"]],
-		[0.0,266.0,"tarantata","Prendi la strada del Salento","otranto",[0.0,1000.6,0.0,"Otranto"]],
-		[0.0,996.4,"","Torna alla scogliera","",[0.0,262.5,PI,"Scogliera del trabucco"]]]
+		[33.6,-618.6,"pizzomunno","Sali sulla barca per le Tremiti","tremiti",[0.0,3002.6,0.0,"San Nicola"]],
+		[0.0,3000.9,"","Sali sulla barca per Peschici","",[37.0,-616.6,.6,"Baia di Peschici"]],
+		[-9.6,2784.0,"gargano","Scendi nelle cripte, verso gli ulivi","uliveto",[0.0,-74.6,0.0,D.focare[0].n]],
+		[0.0,-77.6,"","Prendi la strada del monte","monte",[-7.8,2784.0,PI/2,"Grotta dell'Arcangelo"] if b.get("gargano",false) else [0.0,2602.8,0.0,"Monte Sant'Angelo"]],
+		[0.0,266.0,"tarantata","Prendi la strada del Salento","otranto",[0.0,918.6,0.0,"Otranto"]],
+		[0.0,915.4,"","Torna alla scogliera","",[0.0,262.5,PI,"Scogliera del trabucco"]]]
 func viaggia(c):
 	var A=c[5]; g.mira=null
 	if c[4]!="" and not S().scene.has(c[4]): g.scena(c[4],g.passa.bind(A[0],A[1],A[2],A[3]))

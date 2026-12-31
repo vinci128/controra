@@ -3,7 +3,7 @@
 Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Fatto con Godot 4.8. La prima versione, in Three.js, è archiviata in [controra-threejs](https://github.com/vinci128/controra-threejs), con le app fino alla 1.1.2.
 
 - `./gioca.sh` avvia il gioco.
-- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, monte, terra, salento).
+- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, tremiti, monte, terra, salento).
 - Il motore non è nel repo: `strumenti/prepara-motore.sh` lo scarica in `strumenti/motore` (Linux, 1,4 GB con i modelli di esportazione).
 
 Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). `partita.json.bak` è il salvataggio prima, usato se quello buono si rovina; `partita-precedente.json` è la partita sostituita da una nuova. Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
@@ -12,9 +12,12 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `dati/gioco.json`: numeri, mosse, nemici, oggetti, pagine, scene. `dati/griglia_*.bin`: dove si cammina e a che altezza.
 - `script/gioco.gd`: ciclo a 120 passi al secondo, zone, boss, telecamera, comandi, musica. `menu.gd`, `hud.gd`, `carta.gd`: interfaccia. `salva.gd`: partita, opzioni, tasti.
 - `script/giocatore.gd`, `nemico.gd`, `attore.gd`, `tiri.gd`, `zampe.gd`: combattimento. `mosse.gd`, `animatore.gd`, `pose.gd`, `corpo.gd`, `mantello.gd`: animazioni e corpi.
-- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `gatta.gd`: scazzamurill e gatta nera.
+- `script/aria.gd`: luci, cielo e aria di ogni luogo (voce `luci` di `gioco.json`), sedie e imposte sospese, luce che si stringe sui boss, fili dei tre pupi.
+- `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `gatta.gd`: scazzamurill e gatta nera. `strummolo.gd`: la trottola col filo.
 - `strumenti/costruisci_monte.gd` costruisce Monte Sant'Angelo (scena, griglia e risorse `monte_*`) da una pianta scritta nello script. **Sovrascrive** quella scena, le altre non le tocca.
-- `strumenti/costruisci_mondo.gd` rigenera le zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
+- `strumenti/costruisci_terra.gd` (ulivi, trulli, cattedrale) e `costruisci_salento.gd` (Otranto, cava, Leuca) fanno lo stesso per le loro zone, con i pezzi comuni in `costruttore.gd`. **Sovrascrivono** `terra.tscn` e `salento.tscn`. Con `-- griglia` rifanno solo la griglia.
+- `strumenti/costruisci_tremiti.gd` (San Nicola, alle Tremiti) fa lo stesso per `tremiti.tscn`, e disegna anche il mosaico.
+- `strumenti/costruisci_mondo.gd` rigenera le altre zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
 
 ## Licenze
 - Controra: GPL-3.0 (`LICENSE`).
@@ -43,12 +46,16 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 |---|---|
 | `combattimento` | danni, guardia, parata, schivata, Arti, oggetti, morte e rinascita |
 | `nemici <tipo,tipo>` | ogni mossa dei nemici indicati |
-| `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno, gargano) |
+| `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno, gargano, diomede) |
 | `storia` | passaggi, scene, dialoghi, salvataggio, finale |
 | `salvataggi` | premi dei boss, partita rovinata o messa da parte, opzioni |
 | `lame` | lame da trovare, indole e Arti, effetti degli oggetti chiave, suoni e avvisi |
 | `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |
+| `porte` | cancelli che si aprono da una parte sola, lacrime perse in luoghi rifatti, lume nel frantoio |
+| `pupi` | i tre paladini di legno, il puparo, l'occhio di Angelica, la Quarantana |
 | `monte` | Monte Sant'Angelo: frecce che tornano, toro, spada dell'Arcangelo, pietre della grotta |
+| `strummolo` | trottola: lancio, giro, richiamo, tiriteppola, tasti |
+| `tremiti` | isole Tremiti: barca, chiesa, eremita, lancia, stormo e compagni di Diomede |
 | `musica` | un brano per luogo e per boss, secondo strato in combattimento |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |

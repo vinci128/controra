@@ -13,6 +13,8 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 | `monte` | Monte Sant'Angelo | Tarantella del Gargano, a passo di pellegrini | [1] |
 | `grotta` | scale e grotta | *Sancte Michael archangele*, quarto modo | [3] |
 | `gargano` | Gargano | Tarantella del Gargano coi tamburi bassi | [1] |
+| `tremiti` | isole Tremiti | Carpinese, al passo della risacca | [2] |
+| `diomede` | Diomede | Carpinese, in marcia di guerra | [2] |
 | `terra` | ulivi e Murge | Pizzica di San Vito, rallentata | [4] |
 | `cavaliere` | il Cavaliere | *Fimmene fimmene*, versione in minore | [5] |
 | `tarantata` | la Tarantata | Pizzica di Santu Paulu, girata in minore | [6] |

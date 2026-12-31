@@ -18,6 +18,10 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - **Salvataggi compatibili**: un campo nuovo va in `Salva.nuova()`, così `Salva.aggiusta()` lo aggiunge alle partite vecchie. JSON restituisce float: gli interi vanno riconvertiti in `aggiusta()`. `items` e `seen` si riferiscono alle voci di `dati/gioco.json` per indice: aggiungere in fondo, non riordinare.
 - **`strumenti/costruisci_mondo.gd` e `costruisci_spiaggia.gd` riscrivono le scene**, comprese le modifiche fatte a mano nell'editor. Lanciarli solo se richiesto. Richiedono la scheda video, quindi niente `--headless`.
 - **Monte Sant'Angelo** nasce da `strumenti/costruisci_monte.gd`: la lista `forme()` dà insieme griglia, pavimenti e muretti. Riscrive solo `scene/zone/monte.tscn`, `dati/griglia_monte.bin` e `risorse/zone/monte_*`, quindi anche lì le modifiche fatte nell'editor si perdono.
+- **Ulivi, trulli e Salento** nascono da `strumenti/costruisci_terra.gd` e `costruisci_salento.gd` (base comune: `costruttore.gd`), con la stessa regola: `forme()` dà griglia, pavimenti e muretti, e rilanciarli riscrive la scena. Servono la scheda video e poi `--import`. Non usare `costruisci_mondo.gd` per `terra` e `salento`: rimetterebbe le zone vecchie. Le griglie di prima, da cui viene la cattedrale, sono in `strumenti/origine/`.
+- **Le Tremiti** nascono da `strumenti/costruisci_tremiti.gd`, con la stessa regola. Riscrive `scene/zone/tremiti.tscn`, `dati/griglia_tremiti.bin`, `risorse/zone/tremiti_*` e il mosaico (`risorse/mosaico_tremiti.res`, `materiali/mosaico_tremiti.tres`).
+- **I cancelli** che si aprono da una parte sola sono in `porte` di `gioco.json`: `g` è il numero scritto nella griglia (da 8 in su), quelli aperti stanno in `S.porte`.
+- **Le luci** di ogni zona stanno in `luci` di `gioco.json` e le applica `script/aria.gd`: i valori nelle scene non contano.
 - **Il terreno percorribile non viene dalle mesh**: sta in `dati/griglia_*.bin` (distanza dal bordo, cancello, quota). Spostare la geometria in una scena non cambia dove si cammina.
 - **Le musiche** (`suoni/musica_*.ogg`) nascono da `strumenti/musica.py`: si cambia lì e si rende di nuovo il brano (`python3 strumenti/musica.py <nome>`, poi `--import`). I due strati di un brano devono restare lunghi uguali. Solo melodie tradizionali, con la fonte in `note/musiche.md`; garganiche sul Gargano.
 - **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`, con le novità in `note/<versione>.md`: `strumenti/esporta.sh` si ferma se i numeri non coincidono.
@@ -30,6 +34,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - `Gioco` (`script/gioco.gd`) tiene lo stato: `P` giocatore, `E` nemici, `S` partita, `Z` scena della zona, `T` terreno, `modo` schermata. Gli altri oggetti lo raggiungono con `g`.
 
 ## Contenuti
+- Il tema è il **sogno**: la campana non ha suonato le due, tutti dormono, e le leggende sono ciò che sognano. I burattini sono solo estetica (legno, stoffa, cartapesta): i fili li hanno solo i pupi di Canosa (`PUPI` in `script/aria.gd`).
 - Low poly curato. Luoghi riconoscibili: Peschici soprattutto, dove gli errori si notano subito. Basarsi su foto e fonti e dichiarare le parti inventate.
 - Lore dalle leggende pugliesi, musica dal repertorio popolare.
 

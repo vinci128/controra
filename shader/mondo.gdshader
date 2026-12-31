@@ -4,6 +4,9 @@ render_mode cull_disabled;
 uniform sampler2D grana:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform sampler2D rilievo:repeat_enable,filter_linear_mipmap_anisotropic,hint_normal;
 uniform float muschio=.6; uniform float umido=0.; uniform float mare=-50.; uniform float tono=.92; uniform vec3 polvere:source_color=vec3(.45,.2,.12); uniform float quota_polvere=-50.;
+// ogni luogo il suo muro: tinta; conci = quanta pietra si vede (1 tutta, meno = sotto l'intonaco che cade); secco = pietre senza malta
+uniform vec3 tinta=vec3(1.); uniform float conci=0.; uniform vec2 misura=vec2(.62,.3); uniform float secco=0.; uniform float intonaco=9.; uniform vec3 pietra:source_color=vec3(.8,.72,.56);
+float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 varying vec3 w; varying vec3 nw;
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;nw=normalize(mat3(MODEL_MATRIX)*NORMAL);}
 void fragment(){
@@ -15,6 +18,14 @@ void fragment(){
 	vec3 nx=texture(rilievo,p.zy*2.6).xyz*2.-1.,ny=texture(rilievo,p.xz*2.6).xyz*2.-1.,nz=texture(rilievo,p.xy*2.6).xyz*2.-1.;
 	vec3 nf=FRONT_FACING?nw:-nw;vec3 N=nf+(vec3(0.,nx.y,nx.x)*b.x+vec3(ny.x,0.,ny.y)*b.y+vec3(nz.x,nz.y,0.)*b.z)*mix(mix(.2,.42,abs(nw.y)),.13,calce);
 	c*=tono*(.66+.44*g+.26*g2)*(.82+.36*G);
+	c*=tinta;
+	if(conci>0.&&abs(nw.y)<mix(.6,.86,step(.9,secco))&&lum>.05&&lum<intonaco){
+		float u=abs(nw.x)>abs(nw.z)?w.z:w.x,r0=w.y/misura.y+(secco>0.?(g-.5)*secco*.55:0.),ri=floor(r0),la=misura.x*(.75+.6*hh(vec2(ri,3.))),q0=u/la+hh(vec2(ri,7.))*5.+(secco>0.?(g2-.5)*secco*.5:0.),qi=floor(q0);
+		vec2 bo=vec2(min(fract(q0),1.-fract(q0))*la,min(fract(r0),1.-fract(r0))*misura.y);float lon=clamp(length(fwidth(w))*14.,0.,1.),fu=1.-smoothstep(.006,.022+.014*secco,min(bo.x,bo.y));
+		float dove=conci>=1.?1.:smoothstep(1.-conci,1.-conci+.05,G*.75+g*.25+.12*(1.-smoothstep(0.,2.4,w.y-quota_polvere))*step(-40.,quota_polvere));
+		vec3 cp=mix(c,pietra*tono*lum*1.5*(.62+.5*g+.3*g2),conci>=1.?.25:.8)*(.84+.32*hh(vec2(qi,ri)));cp*=1.-fu*.55*(1.-lon);c=mix(c,cp,dove);calce*=1.-dove;
+		float cad=dove*(1.-dove)*4.;c*=1.-cad*.35;
+	}
 	float lato=1.-abs(nw.y),su=smoothstep(.45,.85,nw.y);
 	float col=smoothstep(.55,.75,texture(grana,vec2((w.x+w.z)*.23,w.y*.035)).r)*smoothstep(.35,.65,G);c*=1.-lato*col*mix(.16,.26,calce)*step(.05,muschio);
 	c=mix(c,mix(vec3(.055,.06,.022),vec3(.10,.085,.03),g2),su*smoothstep(.52,.72,g*.6+G*.45)*muschio*(1.-calce*.6));

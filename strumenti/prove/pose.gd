@@ -6,7 +6,7 @@ func tpose(e)->bool:
 func posa(e)->Array: return range(1,Pose.N).map(func(b): return e.sk.get_bone_pose_rotation(b))
 func prova():
 	nuova()
-	for q in [[0,1.8],[0,60],[64,-656],[0,-540],[0,-1175],[0,2004],[0,1003],[0,1110],[0,2625],[0,2662]]:
+	for q in [[0,-64],[0,60],[64,-656],[0,-540],[0,-1175],[0,2004],[0,922],[-10,1096],[0,2625],[0,2662],[4,3092],[0,3307]]:
 		vai(q[0],q[1]); G.P.inv=99; await fr(1); var pr:=0; var vis:=0; for e in G.E: pr+=int(e.vis.visible and tpose(e))
 		await fr(12); var n:=0; var mo:=0; var P0:={}
 		for e in G.E:

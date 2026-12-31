@@ -20,11 +20,11 @@ func parla(id:String,scelta:=""):
 		await fr(2)
 	ok("parla "+id,dd and G.modo=="gioco",[a[0] if a else "nessuna azione",G.S.npc,G.S.bag,G.S.oil,G.S.tears,G.S.rel])
 func prova():
-	nuova(); var it=Terreno.gioco().items[0]; vai(it[0],it[1]); await aspetta(.2); var o0=G.S.oil; G.premi("act"); await aspetta(.1); ok("ampolla presa",G.S.oil==o0+1 and G.S.items==[0]); G.S.items=range(52) # le altre raccolte: vicino a una persona si raccoglie prima di parlare
-	nuova(); G.S.items=range(52); G.S.boss={dama=true}; await sec(.2)
-	await passaggio(0); await foto("segrete"); await passaggio(1); await passaggio(2); await foto("vieste"); await passaggio(3); G.S.boss.pizzomunno=true; await passaggio(4); await foto("monte"); await passaggio(5); G.S.boss.gargano=true; await passaggio(6); await passaggio(7); G.S.boss.tarantata=true; await passaggio(8); await passaggio(9)
+	nuova(); var it=Terreno.gioco().items[0]; vai(it[0],it[1]); await aspetta(.2); var o0=G.S.oil; G.premi("act"); await aspetta(.1); ok("ampolla presa",G.S.oil==o0+1 and G.S.items==[0]); G.S.items=range(Terreno.gioco().items.size()) # le altre raccolte: vicino a una persona si raccoglie prima di parlare
+	nuova(); G.S.items=range(Terreno.gioco().items.size()); G.S.boss={dama=true}; await sec(.2)
+	await passaggio(0); await foto("segrete"); await passaggio(1); await passaggio(2); await foto("vieste"); await passaggio(3); G.S.boss.pizzomunno=true; await passaggio(4); await foto("monte"); await passaggio(5); G.S.boss.gargano=true; await passaggio(6); await foto("tremiti"); await passaggio(7); await passaggio(8); await passaggio(9); G.S.boss.tarantata=true; await passaggio(10); await passaggio(11)
 	G.S.boss={}; G.S.rel=[]; G.S.tears=700; await parla("mena"); await parla("mena2"); await parla("donato","Peperoncino"); await parla("cristalda","Gli dirò"); ok("anello",G.ha("anello")); G.S.boss.pizzomunno=true; await parla("cristalda2"); await parla("campanaro"); G.S.rel.append("corda"); await parla("campanaro"); await parla("campanaro2"); G.S.rel.append("tamburello"); await parla("rocco"); await parla("custode"); ok("due pietre",G.S.bag.get("pietra",0)==2); await parla("biancal")
-	vai(-12.5,0); 
+	for r in Terreno.gioco().rel: if r.id=="corda": vai(r.x,r.z)
 	for r in Terreno.gioco().rel: if r.id=="pinnacolo": vai(r.x,r.z)
 	await aspetta(.2); await foto("reliquia0"); G.premi("act"); await sec(.4); ok("reliquia presa",G.ha("pinnacolo")); await foto("reliquia")
 	var pg=Terreno.gioco().pag[0]; vai(pg.x,pg.z+1); await aspetta(.2); ok("pagina",G.S.letti.has("trabucco")); G.salva(); var s=Salva.partita(); ok("salvataggio uguale",JSON.stringify(s)==JSON.stringify(Salva.aggiusta(JSON.parse_string(JSON.stringify(G.S)))),s.tears); G.titolo(); await sec(3); await foto("titolo"); G.continua(Salva.partita()); G.M.chiudi(); await libero(); ok("continua",G.modo=="gioco" and G.ha("pinnacolo"),G.zona)

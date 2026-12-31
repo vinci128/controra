@@ -76,5 +76,8 @@ func mesh(mat:Material=null,m:ArrayMesh=null)->ArrayMesh:
 	if m==null: m=ArrayMesh.new()
 	if v.is_empty(): return m
 	var a:=[]; a.resize(Mesh.ARRAY_MAX); a[Mesh.ARRAY_VERTEX]=v; a[Mesh.ARRAY_NORMAL]=n; a[Mesh.ARRAY_COLOR]=c
-	if pelle: a[Mesh.ARRAY_BONES]=os; a[Mesh.ARRAY_WEIGHTS]=ps
+	if pelle:
+		a[Mesh.ARRAY_BONES]=os; a[Mesh.ARRAY_WEIGHTS]=ps; var u:=PackedVector2Array(); var u2:=PackedVector2Array() # posizione a riposo, per venature e trama
+		for p in v: u.append(Vector2(p.x,p.y)); u2.append(Vector2(p.z,0))
+		a[Mesh.ARRAY_TEX_UV]=u; a[Mesh.ARRAY_TEX_UV2]=u2
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a); m.surface_set_material(m.get_surface_count()-1,mat); return m

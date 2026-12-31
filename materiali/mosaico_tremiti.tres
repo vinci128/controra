@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/suolo.gdshader" id="1_jw1pd"]
+[ext_resource type="Texture2D" path="res://risorse/mosaico_tremiti.res" id="2_x7ny8"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="3_88pyp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_jw1pd")
+shader_parameter/disegno = ExtResource("2_x7ny8")
+shader_parameter/grana = ExtResource("3_88pyp")
+shader_parameter/passo = Vector2(0.19, 0.19)
+shader_parameter/rilievo = 0.5
+shader_parameter/lucido = 0.6
+shader_parameter/acceso = 0.12
+shader_parameter/uv_mesh = true
+shader_parameter/tono = 1.0
+shader_parameter/tondo = 0.0
+shader_parameter/satura = 1.0
+shader_parameter/tinta = Vector3(1, 1, 1)

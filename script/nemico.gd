@@ -2,7 +2,7 @@ class_name Nemico extends Attore
 var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
 var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
 # Il viaggio si fa piu' duro e piu' generoso verso sud
-static func grado(z:float)->int: return 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
+static func grado(z:float)->int: return 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d=Mosse.T[tp]; id=i; capo=cp; crea(gioco,tp,d.scale*(1.16 if cp else 1.0),tp); boss=d.has("boss"); G=0 if boss else grado(p.z); var ng:float=g.S.ng if g.S else 0
 	if tp!="pietra" and tp!="pizzomunno" and tp!="cavaliere" and boss==false: mat.set_shader_parameter("tinta",Color.WHITE)
@@ -12,7 +12,7 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
-const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72]}
+const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6]}
 func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
 func sveglia(): verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
 func allerta():
@@ -22,7 +22,7 @@ func allerta():
 		for o in g.E:
 			if o!=self and o.ai=="idle" and not o.boss and o.st!="dead" and dist(o)<6: o.sveglia()
 func libero(f:=.2): set_st("move"); an.az=null; an.stacca(f)
-func ferisci(dm:float,s:float,big:bool,hv:bool):
+func ferisci(dm:float,s:float,big:bool,hv:bool,lieve:=false): # lieve: punge senza interrompere
 	if st=="dead": return
 	var P=g.P
 	if st=="guard" and absf(ang(yaw,verso(P)))<1.5:
@@ -42,7 +42,7 @@ func ferisci(dm:float,s:float,big:bool,hv:bool):
 	if st=="groggy" or st=="phase": return
 	if rdy>0 and big: ginocchio(); return
 	stordisci(s)
-	if st!="guard" and not boss and (not d.has("heavy") or hv) and not (st=="atk" and (t>a.hits[0].t-.3 or a.has("fury"))): barcolla(); cd=maxf(cd,.35); spingi(sin(P.verso(self))*.35,cos(P.verso(self))*.35)
+	if not lieve and st!="guard" and not boss and (not d.has("heavy") or hv) and not (st=="atk" and (t>a.hits[0].t-.3 or a.has("fury"))): barcolla(); cd=maxf(cd,.35); spingi(sin(P.verso(self))*.35,cos(P.verso(self))*.35)
 func barcolla(): set_st("hit"); var c:StringName=[&"Hit_Chest",&"Hit_Head"][randi()%2]; an.azione([[0.0,c,.02,true],[.5,c,minf(.45,Pose.clip[c].l)]],.04)
 func stordisci(v:float):
 	if st=="groggy" or rdy>0: return
@@ -124,7 +124,7 @@ func regole(dt:float):
 		if rdy<=0: rdy=0; sg=d.stag*.55
 	var al:=verso(P); var vel:=(1.1 if ph2 else 1.0)*(1.16 if f3 else 1.1 if lit else 1.0); t+=dt*(asp if st=="atk" else 1.0); var v:=0.0; var ma:=al
 	if boss and st=="move" and g.boss==self:
-		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano"]; g.fase2(self)
+		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano","diomede"]; g.fase2(self)
 		elif tipo=="leucasia" and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); g.fase3(self)
 	if exec: pass
 	elif st=="phase":

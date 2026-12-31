@@ -4,7 +4,7 @@ static var dati:Dictionary; static var zone:={}
 static func gioco()->Dictionary:
 	if dati.is_empty(): dati=JSON.parse_string(FileAccess.get_file_as_string("res://dati/gioco.json"))
 	return dati
-static func zona_di(z:float)->String: return "segrete" if z<-800 else "peschici" if z<-200 else "terra" if z<400 else "salento" if z<1600 else "vieste" if z<2500 else "monte"
+static func zona_di(z:float)->String: return "segrete" if z<-800 else "peschici" if z<-200 else "terra" if z<400 else "salento" if z<1600 else "vieste" if z<2500 else "monte" if z<2950 else "tremiti"
 static func di(n:String)->Terreno:
 	if not zone.has(n): zone[n]=Terreno.new(n)
 	return zone[n]

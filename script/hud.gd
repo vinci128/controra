@@ -23,6 +23,9 @@ func reliquia(r:Dictionary):
 		var l:=Label.new(); l.text=q[0]; l.autowrap_mode=3; l.add_theme_font_override("font",q[1]); l.add_theme_font_size_override("font_size",q[2]); l.add_theme_color_override("font_color",q[3]); v.add_child(l)
 	rq.size.y=0; rqT=9
 func queue_redraw(): d.queue_redraw()
+func trottola()->Texture2D:
+	if not ico.has("strummolo"): ico.strummolo=Cose.icona(g.C.scheda("strummolo").svg)
+	return ico.strummolo
 func icona(k:String)->Texture2D:
 	if not ico.has(k): ico[k]=Cose.icona(Terreno.gioco().usi[k].i)
 	return ico[k]
@@ -38,9 +41,29 @@ func barra(r:Rect2,u:float,c:Color,u2:=0.0,c2:=Color.WHITE): d.draw_rect(r.grow(
 func scritta(p:Vector2,t:String,s:int,f:Font,al:=0,w:=-1.0,c:=CH): d.draw_string_outline(f,p,t,al,w,s,6,Color(0,0,0,.65)); d.draw_string(f,p,t,al,w,s,c)
 func disegna():
 	if g==null or g.P==null: return
-	var S:=d.size; d.draw_texture_rect(vig,Rect2(Vector2.ZERO,S),false)
+	var S:=d.size; d.draw_texture_rect(vig,Rect2(Vector2.ZERO,S),false,Color(1,1,1,.86+.14*g.aria.respiro()))
 	if g.modo=="gioco" and g.S: _gioco(S)
-	if g.nero>0: d.draw_rect(Rect2(Vector2.ZERO,S),Color(.02,.01,.03,g.nero))
+	if g.nero>0: _palpebre(S,g.nero)
+# le palpebre: si chiudono e si riaprono a ogni cambio. Da chiuse resta il rosso del sole che passa attraverso
+func _palpebre(S:Vector2,u:float):
+	var q:=smoothstep(0.0,1.0,u); var n:=28; var N:=15
+	for k in N: # dai veli rossi, piu' chiusi, alla palpebra scura
+		var e:=float(k)/(N-1); var a:float=1.0 if k==N-1 else .05+.16*e; var ap:float=(1-q)*lerpf(.66,.95,e)*S.y; var co:=Color(.30,.05,.03).lerp(Color(.035,.008,.012),e)
+		for s in [-1,1]:
+			var P:=PackedVector2Array([Vector2(0,0 if s<0 else S.y)])
+			for i in n+1: var x:=float(i)/n; var c:=x*2-1; P.append(Vector2(x*S.x,clampf(S.y/2+s*(ap*(1-c*c*.72)-1.5),-2,S.y+2)))
+			P.append(Vector2(S.x,0 if s<0 else S.y))
+			if (P[1+n/2].y>0) if s<0 else (P[1+n/2].y<S.y): d.draw_polygon(_dritto(P,s,S),PackedColorArray([Color(co,a*minf(1,q*3))]))
+			elif q>.02: # il centro e' ancora aperto: si vedono solo gli angoli
+				for l in 2:
+					var A:=PackedVector2Array(); for i in n+1: if (i<=n/2)==(l==0) and ((P[1+i].y>1) if s<0 else (P[1+i].y<S.y-1)): A.append(P[1+i])
+					if A.size()<2: continue
+					A.append(Vector2(A[-1].x,0 if s<0 else S.y)); A.append(Vector2(A[0].x,0 if s<0 else S.y)); d.draw_polygon(A,PackedColorArray([Color(co,a*minf(1,q*3))]))
+	if q>.97: d.draw_rect(Rect2(Vector2.ZERO,S),Color(.030,.007,.012,(q-.97)/.03))
+static func _dritto(P:PackedVector2Array,s:int,S:Vector2)->PackedVector2Array: # niente punti sul bordo dello schermo, o il poligono si annoda
+	var o:=PackedVector2Array([Vector2(-4,-6 if s<0 else S.y+6)])
+	for i in range(1,P.size()-1): o.append(P[i])
+	o.append(Vector2(S.x+4,-6 if s<0 else S.y+6)); return o
 func _gioco(S:Vector2):
 	var P=g.P; var V:float=g.vita(); var FI:float=g.fiato(); var lv:=minf(480,240+V*.6); var lf:=minf(420,190+FI*.6)
 	if g.rosso>0:
@@ -53,6 +76,10 @@ func _gioco(S:Vector2):
 		if pi: d.draw_circle(o+Vector2(-3,-3),2.5,Color(1,.95,.7))
 	var y:=134+((no-1)/10)*36; var k=g.S.uso
 	if k and g.S.bag.get(k,0)>0: d.draw_texture_rect(icona(k),Rect2(26,y-8,36,36),false); scritta(Vector2(70,y+17),"%s ×%d  (%s%s)"%[Terreno.gioco().usi[k].n,g.S.bag[k],g.lab("uso"),", cambia: "+g.lab("scegli") if g.C.borsa().size()>1 else ""],20,F); y+=36
+	if g.ha("strummolo"):
+		var on:bool=g.ST.pronto(); d.draw_texture_rect(trottola(),Rect2(26,y-8,36,36),false,Color(1,1,1,1.0 if on else .5)); scritta(Vector2(70,y+17),"Strummolo  (%s%s)"%[g.lab("lancio"),"" if on else ": richiama"],20,F)
+		if P.st=="fila": barra(Rect2(70,y+23,120,5),P.t/.6,ORO if P.t>.6 else CH)
+		y+=36
 	var at:=[]
 	if P.pepe>g.now: at.append("Forza %d s"%ceili(P.pepe-g.now))
 	if P.unto>g.now: at.append("Olio masciaro %d s"%ceili(P.unto-g.now))

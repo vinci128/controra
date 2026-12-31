@@ -23,13 +23,17 @@ func prova_azione()->bool:
 	var I=g.I
 	if I.buf=="" or g.now-I.bt>.38: return false
 	var b:String=I.buf; var h=a.hits if st=="atk" and not a.has("art") else null
-	if not (st=="move" or st=="guard" or (st=="atk" and (t>a.can or (b=="dodge" and h!=null and (t<h[0].t-.1 or t>h[-1].t+.06))))): return false
+	if not (st=="move" or st=="guard" or st=="fila" and b=="dodge" or (st=="atk" and (t>a.can or (b=="dodge" and h!=null and (t<h[0].t-.1 or t>h[-1].t+.06))))): return false
 	if b=="dodge":
 		if not usa_fiato(17): return false
 		I.buf=""; var m:=forza()>.25; set_st("dodge"); schT=g.now; schOk=false; rot=m; dd=.5 if m and not g.mira else .4 if m else .36; ds=(8.3 if not g.mira else 9.0) if m else -7.8; da=levetta() if m else yaw
 		if rot: yaw=da; an.azione([[0.0,&"Roll",.04],[dd,&"Roll",.92],[dd+.2,&"Roll",1.1]],.05)
 		else: an.azione([[0.0,&"Idle_Shield_Break",0.0,true],[.14,&"Idle_Shield_Break",.12,true],[.36,&"Idle_Shield_Break",.3]],.05)
 		g.sfx("dodge"); g.polvere(position,8); return true
+	if b=="lancio":
+		I.buf=""
+		if not g.ST.pronto() or not usa_fiato(13): return false
+		set_st("fila"); cr=false; an.azione([[0.0,&"Pistol_Reload",.35],[.6,&"Pistol_Reload",.9],[60.0,&"Pistol_Reload",.95]],.12); return true
 	if b=="heal":
 		I.buf=""
 		if oil<1: g.msg("Ampolle vuote: colpisci i nemici per riempirne una."); return false
@@ -113,6 +117,20 @@ func regole(dt:float):
 					if g.mira and not corre: yaw+=ang(yaw,verso(g.mira))*(1-exp(-dt*14)); dirz=ang(yaw,d)
 					else: yaw+=ang(yaw,d)*(1-exp(-dt*13)); dirz=ang(yaw,d)*.4
 				elif g.mira: yaw+=ang(yaw,verso(g.mira))*(1-exp(-dt*12))
+		"fila": # avvolge lo spago finche' si tiene premuto
+			if I.buf=="dodge" and prova_azione(): pass
+			else:
+				var b=g.ST.bersaglio(); var d:=levetta(); std=.4
+				if b: yaw+=ang(yaw,verso(b))*(1-exp(-dt*12))
+				elif m>.3: yaw+=ang(yaw,d)*(1-exp(-dt*9))
+				if m>.12: tg=1.9; spingi(sin(d)*tg*dt,cos(d)*tg*dt)
+				dirz=ang(yaw,d) if m>.12 else 0.0
+				if t>.6 and not cr: cr=true; g.sfx("step",1.7,-4); bagliore(Color(.9,.7,.35),.5); g.vibra(.06,.25)
+				if not I.lancio and t>.14: gi=1 if t>.6 else 0; set_st("lancia"); fatto=false; an.azione([[0.0,&"Punch_Jab",.05],[.16,&"Punch_Jab",.24,true],[.42,&"Punch_Jab",.5]],.06)
+		"lancia":
+			if t>.13 and not fatto: fatto=true; g.ST.lancia(gi==1)
+			if t>.42: libero()
+			elif t>.24 and I.buf!="": libero(.1)
 		"dodge":
 			var u:=t/dd
 			if u<1: var v:=ds*(1.0 if u<.7 else (1-u)/.3*.8+.2); spingi(sin(da)*v*dt,cos(da)*v*dt)
@@ -146,6 +164,7 @@ func subisci(e,dm:float,o:={}):
 	if st=="dodge" and t<dd*.8 and not fury and not schOk and g.ha("ala"): schOk=true; fab=minf(300,fab+16); bagliore(Color(.5,1.1,.7),.6); g.sfx("perfect",1.5,-12)
 	if inv>0 or (st=="dodge" and t<dd*.8 and not fury): return ""
 	if sale>g.now: dm*=.7
+	if g.ha("bronzo"): dm*=.88
 	var gu:bool=I.guard and (st=="guard" or st=="move") and absf(ang(yaw,al))<1.9; var pt:=mid(1.25)+Vector3(sin(al),0,cos(al))*.6
 	if gu and g.now-I.gT<g.finestra()*(.55 if I.gT-I.lastG<.22 else 1.0):
 		g.sfx("perfect"); g.fermo(.09); g.scuoti(.22); g.vibra(.15,.8); g.lampi.getta(pt,26,Color(4,3,1.4),8,.35,6,.035); g.lampi.getta(pt,8,Color(.8,2.4,3),4,.5,2,.04); g.lampo_luce(pt); bagliore(Color(.35,.6,1),.7); yaw=al; fab=minf(300,fab+9); stm=minf(g.fiato(),stm+8); I.gT=g.now-.02
@@ -168,7 +187,7 @@ func subisci(e,dm:float,o:={}):
 			else: e.an.scossa=.25
 		return "p"
 	if gu and not fury:
-		var v:=dm*.5; hp-=v; reg=minf(g.vita()-hp,reg+v); stm-=dm*.85+(42.0 if o.has("rompi") else 0.0); std=.8; g.sfx("block"); g.scuoti(.15); g.vibra(.1,.4); spingi(-sin(al)*.35,-cos(al)*.35); g.lampi.getta(pt,10,Color(3,1.4,.4),4,.4,8,.03); an.scossa=.35; an.scdir=PI/2
+		var v:=dm*.5; hp-=v; reg=minf(g.vita()-hp,reg+v); stm-=dm*.85*(.7 if g.ha("occhio") else 1.0)+(42.0 if o.has("rompi") else 0.0); std=.8; g.sfx("block"); g.scuoti(.15); g.vibra(.1,.4); spingi(-sin(al)*.35,-cos(al)*.35); g.lampi.getta(pt,10,Color(3,1.4,.4),4,.4,8,.03); an.scossa=.35; an.scdir=PI/2
 		if stm<=0: stm=0; set_st("hit"); hl=1.05; an.azione([[0.0,&"Idle_Shield_Break",0.0,true],[.5,&"Idle_Shield_Break",.3],[1.05,&"Idle_Shield_Break",.35]],.05); g.msg("Guardia spezzata")
 	else:
 		ritmo=0; var forte:=dm>28; hp-=dm; reg=0; g.sfx("hurt"); g.fermo(.07); g.scuoti(.5); g.vibra(.2,.9); yaw=al; set_st("hit"); hl=.42; inv=.35; bagliore(Color(1,.12,.06),.8); g.schegge.getta(mid(),12,Color(.35,.01,.01),4,.5,9,.035); spingi(-sin(al)*.7,-cos(al)*.7); g.rosso=.9
