@@ -6,9 +6,9 @@ var I:={x=0.0,y=0.0,run=false,guard=false,heavy=false,buf="",bt=0.0,gT=-9.0,last
 var cy:=0.0; var cp:=.24; var cf:=Vector3.ZERO; var cd:=5.0; var cam:Camera3D; var spalla:=0.0; var scossa:=0.0; var stop:=0.0; var lento:=0.0; var rosso:=0.0; var nero:=1.0; var neroT:=0.0; var passo_f=null
 var zona:=""; var Z:Node3D; var cache:={}; var chieste:={}; var T:Terreno; var X:Tiri; var C:Cose; var M; var hud; var morti:={}; var base_l:={}; var fuochi:=[]; var lume:OmniLight3D
 var schegge:Schegge; var lampi:Schegge; var attese:=[]; var pad:=false; var padT:=-9.0; var spT:=-1.0; var ld:=0.0; var cambT:=0.0; var tipI:=0
-var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0
+var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=""; var forza:=0.0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0
 const VARCO={cavaliere=[1,0],tarantata=[3,1],dama=[4,2],leucasia=[5,3],pizzomunno=[6,4],gargano=[7,5]}
-const TEMA={cavaliere=1,tarantata=2,dama=5,leucasia=6,pizzomunno=7,gargano=1}
+const MUSICHE=["titolo","peschici","segrete","vieste","monte","grotta","terra","salento","dama","pizzomunno","gargano","cavaliere","tarantata","tarantata2","leucasia","finale"] # rese da strumenti/musica.py; i boss hanno il brano col loro nome
 const REL_BOSS={dama="vitello",cavaliere="rosone",tarantata="nastro",leucasia="batacchio",pizzomunno="remo",gargano="freccia"}
 static func prova()->bool: return OS.has_environment("CONTRORA_PROVA")
 func F(i:int)->Dictionary: return Terreno.gioco().focare[i]
@@ -22,12 +22,15 @@ func _ready():
 	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata","folletto","gatta"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
 	for i in 20: var v:=AudioStreamPlayer3D.new(); v.bus=&"Effetti"; v.unit_size=9; v.max_distance=48; v.panning_strength=1.4; v.attenuation_filter_cutoff_hz=20500; add_child(v); voci3.append(v)
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
-	for n in ["1","2","3","4","4s","5","6","7"]: mus[n]=_brano("musica"+n)
+	for n in MUSICHE: mus[n]=_brano("musica_"+n)
 	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
 	volume(); entra("terra"); P.nasci(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
 func _brano(n:String)->AudioStreamPlayer:
 	var v:=AudioStreamPlayer.new(); v.bus=&"Musica"; v.volume_db=-60; add_child(v); var f:="res://suoni/%s.ogg"%n
 	if ResourceLoader.exists(f): v.stream=load(f); v.stream.loop=true
+	f="res://suoni/%s_b.ogg"%n
+	if v.stream and ResourceLoader.exists(f): # due strati insieme: il secondo sale col combattimento
+		var s:=AudioStreamSynchronized.new(); s.stream_count=2; s.set_sync_stream(0,v.stream); var b:AudioStream=load(f); b.loop=true; s.set_sync_stream(1,b); s.set_sync_stream_volume(1,-60); v.stream=s
 	return v
 func canali():
 	for n in ["Musica","Effetti"]:
@@ -64,7 +67,7 @@ func festa(si:bool): # luminarie dell'arena della Tarantata
 	if zona=="terra": Z.get_node("LumiFesta1").visible=si; Z.get_node("Luminarie1").material_override.set_shader_parameter("forza",2.4 if si else .25)
 func svuota():
 	for e in E: e.queue_free()
-	E=[]; X.pulisci(); boss=null; mira=null; brano=0
+	E=[]; X.pulisci(); boss=null; mira=null; brano=""; forza=0
 func popola():
 	svuota(); festa(false); var L:Array=Terreno.gioco().spawn
 	for i in L.size():
@@ -96,7 +99,7 @@ func finestra()->float: return .2+minf(.06,S.lv.t*.01)+(.02 if ha("rosone") else
 func livelli()->int: return S.lv.v+S.lv.r+S.lv.f+S.lv.t
 static func costo(n:int)->int: return roundi(70+14*n+1.3*n*n)
 # ---- partita ----
-func titolo(): modo="titolo"; S=null; giornoT=0; giorno=0; luce_giorno(0); entra("terra"); svuota(); C.prepara(); metti(-3.6,131,.15); P.vis.visible=true; nero=1; neroT=0; aggiorna_fuochi(); M.apri("titolo"); topo(false); brano=0
+func titolo(): modo="titolo"; S=null; giornoT=0; giorno=0; luce_giorno(0); entra("terra"); svuota(); C.prepara(); metti(-3.6,131,.15); P.vis.visible=true; nero=1; neroT=0; aggiorna_fuochi(); M.apri("titolo"); topo(false); brano=""
 func comincia(w:String): Salva.metti_da_parte(); S=Salva.nuova(); S.w=w; tipI=0; morti={}; attese=[]; M.scena(Terreno.gioco().intro,func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
 func continua(s:Dictionary):
 	S=s; morti={}; attese=[]; tipI=0 if S.fire==4 else 9; giorno=0; giornoT=0
@@ -120,7 +123,7 @@ func _rinasci():
 		if T.dist(f.x+q[0],f.z+q[1])>.3: c=Vector2(f.x+q[0],f.z+q[1]); break
 	popola(); metti(c.x,c.y,f.yaw); P.riempi(); P.vis.visible=true; P.set_st("move")
 func passa(x:float,z:float,y:float,n:String): dissolvi(func(): entra(Terreno.zona_di(z)); popola(); metti(x,z,y); hud.banner(n); sfx("bell"); salva())
-func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano=-1; S.deaths+=1; var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; S.lost={x=P.position.x,z=P.position.z,n=persi} if persi else null; S.tears=tieni; C.aggiorna(); salva()
+func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano="-"; S.deaths+=1; var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; S.lost={x=P.position.x,z=P.position.z,n=persi} if persi else null; S.tears=tieni; C.aggiorna(); salva()
 func riposa(i:int):
 	S.seen[i]=true; S.fire=i; P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.0,&"Fixing_Kneeling",.7],[90.0,&"Fixing_Kneeling",.75]],.3); mira=null; sfx("heal"); modo="fuoco"; aggiorna_fuochi()
 	dissolvi(func(): morti={}; P.riempi(); popola(); salva(); topo(false); M.apri("fuoco"))
@@ -167,7 +170,7 @@ func fase2(e):
 	var c:Color=Tiri.tinta(e)[1] if e.tipo!="pizzomunno" else Color(.3,1.2,1.6); e.mat.set_shader_parameter("crepe",1.0); X.onda(e.position,6,c); e.bagliore(c,1.5); sfx("bell")
 	msg({pizzomunno="Le catene tornano a tendersi: qualcuno, dal fondo, tira.",leucasia="Leucasia canta, e il mare sale sul promontorio.",dama="Dalle segrete sale un galoppo.",cavaliere="La pietra si crepa, e dentro brucia.",gargano="Il toro si è alzato. Non è venuto per aiutarlo."}[e.tipo],4.5)
 func fase3(e): X.onda(e.position,8,Color(1.6,1.4,.7)); e.bagliore(Color(1,.8,.4),1.5); sfx("bell"); poi(1.6,func(): sfx("bell")); msg("«Non farlo ripartire.» Il batacchio batte da solo.",4.5)
-func tarantata2(e): festa(true); brano=3; hud.nome_boss="La Tarantata, madre dei ragni"; X.onda(e.position,7,Color(1.7,.24,.12)); e.bagliore(Color(1,.2,.1),1.5)
+func tarantata2(e): festa(true); brano="tarantata2"; hud.nome_boss="La Tarantata, madre dei ragni"; X.onda(e.position,7,Color(1.7,.24,.12)); e.bagliore(Color(1,.2,.1),1.5)
 func caduto(e):
 	morti[e.id]=1; S.tears+=roundi(e.d.tears*e.tk*(1+S.ng*.8)*(1.1 if ha("vitello") else 1.0))
 	if mira==e: mira=vicino(12,func(x,_d): return x.ai!="idle")
@@ -178,7 +181,7 @@ func caduto(e):
 	if nuovo: S.rel.append(pr)
 	var falce:bool=e.tipo=="tarantata" and not S.lame.has("falce")
 	if falce: S.lame.append("falce"); poi(12.5,C.mostra_lama.bind("falce"))
-	S.boss[e.tipo]=true; boss=null; lento=1.4; brano=0; nebbia(e.tipo,false); scuoti(.8); salva(); if e.zampe: e.zampe.queue_free(); e.zampe=null
+	S.boss[e.tipo]=true; boss=null; lento=1.4; brano=""; nebbia(e.tipo,false); scuoti(.8); salva(); if e.zampe: e.zampe.queue_free(); e.zampe=null
 	match e.tipo:
 		"cavaliere": T.cancello(2,false); poi(1.6,func(): hud.banner("Statua infranta",4); sfx("bell"))
 		"dama": poi(1.6,func(): hud.banner("La prediletta riposa",4); sfx("bell"); msg("Nel cortile si è aperta la discesa alle segrete, e al cunicolo di Calena.",6))
@@ -190,7 +193,7 @@ func caduto(e):
 func inizia_boss(t:String):
 	for e in E: if e.tipo==t and e.st!="dead": boss=e
 	if boss==null: return
-	hud.nome_boss=boss.d.n; boss.sveglia(); boss.cd=1.3; mira=boss; nebbia(t,true); brano=TEMA[t]; sfx("bell"); hud.banner(boss.d.n,2.6); hud.mT=0
+	hud.nome_boss=boss.d.n; boss.sveglia(); boss.cd=1.3; mira=boss; nebbia(t,true); brano=t; forza=0; sfx("bell"); hud.banner(boss.d.n,2.6); hud.mT=0
 	if t in ["dama","pizzomunno","leucasia","gargano"]: msg({gargano="«È mio. Il toro, la grotta, il monte. Porta il mio nome.»",dama="«Padre, si vede la tua vela?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
 func mondo():
 	azione_ora=null
@@ -334,15 +337,25 @@ func _process(dt:float):
 	if giorno!=giornoT: giorno=move_toward(giorno,giornoT,dt*.45); luce_giorno(giorno)
 	telecamera(dt)
 func musica(dt:float):
-	var q:="" if brano<0 or P.st=="dead" else str(brano) if brano else "4s" if (zona=="segrete" or sotto()) and modo!="titolo" else "4"; var pa:=modo=="pausa"
+	var q:=""
+	if modo=="titolo": q="titolo"
+	elif modo=="fine": q="finale"
+	elif brano=="-" or P.st=="dead": q=""
+	elif brano!="": q=brano
+	else: q="grotta" if sotto() else zona
+	var pa:=modo=="pausa"; var lotta:=false # con chi ti insegue entra il tamburo, coi boss quando si accendono
+	for e in E:
+		if e.st!="dead" and (e.lit if e.boss else e.ai not in ["idle","home"] and e.position.distance_squared_to(P.position)<400): lotta=true
+	forza=move_toward(forza,1.0 if lotta and q!="" else 0.0,dt*(.9 if lotta else .16))
 	for n in mus:
 		var v:AudioStreamPlayer=mus[n]; if v.stream==null: continue
-		if n==q and not v.playing: v.play(); v.volume_db=-40.0 if brano==0 else -14.0
-		v.volume_db=move_toward(v.volume_db,(-20.0 if pa else -9.0) if n==q else -60.0,dt*(40 if n==q else 24))
+		if n==q and not v.playing: v.play(); v.volume_db=-40.0 if brano=="" else -17.0
+		if v.playing and v.stream is AudioStreamSynchronized: v.stream.set_sync_stream_volume(1,linear_to_db(maxf(.001,forza)))
+		v.volume_db=move_toward(v.volume_db,((-23.0 if pa else -12.0) if brano!="" or modo in ["titolo","fine"] else -26.0 if pa else -15.5) if n==q else -60.0,dt*(40 if n==q else 24))
 		if v.volume_db<=-59 and v.playing and n!=q: v.stop()
 	if cicale.stream:
 		if not cicale.playing: cicale.play()
-		cicale.volume_db=move_toward(cicale.volume_db,-60.0 if (zona=="segrete" or sotto()) and modo!="titolo" else -44.0 if brano else -28.0 if modo=="fine" else -34.0,dt*20)
+		cicale.volume_db=move_toward(cicale.volume_db,-60.0 if (zona=="segrete" or sotto()) and modo!="titolo" else -44.0 if brano!="" else -28.0 if modo=="fine" else -34.0,dt*20)
 	# mare e vento: quanto si sentono dipende da dove si e'
 	var y:=P.position.y; var z:=P.position.z; var m:=-60.0; var w:=-60.0
 	match zona:

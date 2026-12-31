@@ -1,0 +1,36 @@
+# Le musiche: da dove vengono
+
+Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `strumenti/musica.py`, senza registrazioni di altri: ogni strumento è sintetizzato.
+
+| Brano | Dove | Melodia | Letta da |
+|---|---|---|---|
+| `titolo` | schermata iniziale | Tarantella del Gargano (la *montanara* di Carpino), prima strofa | [1] |
+| `peschici` | Peschici | La Carpinese | [2] |
+| `segrete` | segrete del castello | La Carpinese, bassa e rada | [2] |
+| `dama` | la Dama | La Carpinese, da ballo | [2] |
+| `vieste` | Vieste | Tarantella del Gargano, tre strofe | [1] |
+| `pizzomunno` | Pizzomunno | Tarantella del Gargano, lamento | [1] |
+| `monte` | Monte Sant'Angelo | Tarantella del Gargano, a passo di pellegrini | [1] |
+| `grotta` | scale e grotta | *Sancte Michael archangele*, quarto modo | [3] |
+| `gargano` | Gargano | Tarantella del Gargano coi tamburi bassi | [1] |
+| `terra` | ulivi e Murge | Pizzica di San Vito, rallentata | [4] |
+| `cavaliere` | il Cavaliere | *Fimmene fimmene*, versione in minore | [5] |
+| `tarantata` | la Tarantata | Pizzica di Santu Paulu, girata in minore | [6] |
+| `tarantata2` | la Tarantata si rialza | Pizzica di San Vito, di corsa | [4] |
+| `salento` | Salento | *Lu rusciu de lu mare* | [7] |
+| `leucasia` | Leucasia | *Lu rusciu de lu mare*, in tempesta | [7] |
+| `finale` | la campana suona le due | Pizzica di Santu Paulu, in maggiore | [6] |
+
+1. [Tarantella del Gargano](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/Tarantella_del_Gargano.pdf), riduzione di Bruno Bizzarri. Registrata a Carpino da Carpitella e Leydi nel 1966.
+2. Francesco Stumpo, [Tra oralità e scrittura](https://www.blogfoolk.com/2023/09/tra-oralita-e-scrittura-il-mistero.html), trascrizione della Carpinese.
+3. [Sancte Michael archangele](https://www.gregorianum.org/wiki/Sancte_Michael_archangele), da *Cantus varii romano-seraphici*, 1902, p. 229.
+4. [Pizzica di San Vito](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/Uelli_Uella_-_Pizzica_di_San_Vito.pdf).
+5. [Fimmene fimmene](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/fimmine_fimmine.pdf).
+6. [Pizzica di Santu Paulu](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/Pizzica-di-Santu_Paulu.pdf).
+7. [Lu rusciu te lu mare](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/lu_rusciu_te_lu_mare.pdf).
+
+Dagli spartiti vengono la melodia e il giro di accordi. Sono invenzioni nostre i tempi, gli strumenti, le parti di accompagnamento, il passaggio di Santu Paulu al minore e gli accordi di *Fimmene fimmene*, che nello spartito non ci sono.
+
+*Sancte Michael* non è un canto garganico: è un canto di chiesa per l'Arcangelo. I canti dei pellegrini di San Michele li abbiamo cercati, ma senza trovarne le note.
+
+Scartata la pizzica *indiavolata*: è attribuita a Luigi Stifani, morto nel 2000.

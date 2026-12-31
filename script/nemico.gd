@@ -55,7 +55,7 @@ func emergi():
 func muori():
 	emergi()
 	if tipo=="tarantata" and not ph2: # si rialza, e le zampe escono
-		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano=0; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
+		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano="-"; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
 		g.poi(1.6,func(): if st!="dead" and g.boss==self: zampe=Zampe.new(); add_child(zampe); zampe.prepara(self); g.tarantata2(self)); return
 	verso_suo(.78,-6); hp=0; set_st("dead"); exec=false; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.lampi.getta(mid(),24,Color(1.2,1.0,.7),3,1.2,-1.5,.03); g.caduto(self)
 func scegli(dd:float,al:float):

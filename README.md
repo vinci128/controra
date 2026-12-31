@@ -20,7 +20,8 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - Controra: GPL-3.0 (`LICENSE`).
 - Animazioni: Universal Animation Library 1 e 2 di Quaternius, CC0 (`modelli/LICENZA-Quaternius.txt`).
 - Caratteri: Alegreya Sans e Grenze Gotisch, OFL (`font/`).
-- Suoni e musiche: resi dalla versione Three.js di Controra. Versi dei nemici, mare e vento: sintetizzati da `strumenti/suoni.py`.
+- Musiche: melodie tradizionali pugliesi riarrangiate e sintetizzate da `strumenti/musica.py`; fonti in `note/musiche.md`.
+- Suoni: resi dalla versione Three.js di Controra. Versi dei nemici, mare e vento: sintetizzati da `strumenti/suoni.py`.
 
 ## Pacchetti e release
 A ogni push su `main` GitHub prepara i pacchetti Windows e Linux, controlla che i due programmi partano (senza schermo) e li lascia tra gli allegati dell'esecuzione (`.github/workflows/pacchetti.yml`).
@@ -48,6 +49,7 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `lame` | lame da trovare, indole e Arti, effetti degli oggetti chiave, suoni e avvisi |
 | `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |
 | `monte` | Monte Sant'Angelo: frecce che tornano, toro, spada dell'Arcangelo, pietre della grotta |
+| `musica` | un brano per luogo e per boss, secondo strato in combattimento |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |
