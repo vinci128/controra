@@ -18,6 +18,7 @@ func prova():
 	await pronto(b); b.attacca(N); await fino(func(): return b.t>=tt-.12); G.premi("dodge"); await aspetta(.2); ok("schivata",P.hp==100,P.hp)
 	await pronto(b); var h0:float=b.hp; G.premi("light"); await aspetta(.6); ok("leggero 18",absf(h0-b.hp-18)<.1,h0-b.hp)
 	await pronto(b); h0=b.hp; G.premi("heavy"); await aspetta(1.0); G.lascia("heavy"); await aspetta(.5); ok("forte caricato",h0-b.hp>45,h0-b.hp)
+	await pronto(b); b.metti(Vector3(b.position.x,0,b.position.z+6),PI); var pc:Vector3=G.P.position; G.premi("heavy"); await aspetta(1.0); ok("caricando resta fermo",G.P.position.distance_to(pc)<.05,G.P.position.distance_to(pc)); G.lascia("heavy"); await aspetta(.4); ok("  avanza quando lascia",G.P.position.distance_to(pc)>.4,G.P.position.distance_to(pc))
 	for w in ["normanna","saracena","murgia"]:
 		G.S.w=w; P.lama(w); await pronto(b); h0=b.hp; G.premi("art"); await fino(func(): return P.st=="atk",1); await aspetta(1.3); await foto("arte_"+w); await fino(func(): return P.st=="move",3); ok("arte "+w,h0-b.hp>40,h0-b.hp)
 	G.S.w="normanna"; P.lama("normanna"); await pronto(b); b.hp=b.mx*.7; b.stordisci(9999); ok("barra piena",b.rdy>0 or b.st=="groggy",[b.rdy,b.st]); b.set_st("groggy"); h0=b.hp; await aspetta(.3); G.premi("light"); await aspetta(1.7); ok("esecuzione",h0-b.hp>90,h0-b.hp)

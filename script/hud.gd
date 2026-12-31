@@ -35,7 +35,8 @@ func _process(dt):
 	var ve:bool=gi or g.modo=="fuoco"; m.modulate.a=move_toward(m.modulate.a,1.0 if mT>0 and ve else 0.0,dt*4); b.modulate.a=move_toward(b.modulate.a,1.0 if bT>0 and ve else 0.0,dt*1.8); pag.modulate.a=move_toward(pag.modulate.a,1.0 if pagT>0 and gi else 0.0,dt*3); rq.visible=rqT>0 and gi; rq.size.y=0; fps.text="%d fotogrammi al secondo"%Engine.get_frames_per_second() if Salva.O.fps else ""
 	if g.S and gi:
 		hpv+=(g.P.hp/g.vita()-hpv)*(1-exp(-dt*3))
-		if g.boss: bv+=(g.boss.hp/g.boss.mx-bv)*(1-exp(-dt*3))
+		var bb=g.boss if g.boss else g.mini
+		if bb: bv+=(bb.hp/bb.mx-bv)*(1-exp(-dt*3))
 		else: bv=1
 func barra(r:Rect2,u:float,c:Color,u2:=0.0,c2:=Color.WHITE): d.draw_rect(r.grow(2),Color(.05,.02,.05,.75)); d.draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(u2,0,1),r.size.y)),c2); d.draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(u,0,1),r.size.y)),c); d.draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(u,0,1),r.size.y*.35)),c.lightened(.25))
 func scritta(p:Vector2,t:String,s:int,f:Font,al:=0,w:=-1.0,c:=CH): d.draw_string_outline(f,p,t,al,w,s,6,Color(0,0,0,.65)); d.draw_string(f,p,t,al,w,s,c)
@@ -88,7 +89,7 @@ func _gioco(S:Vector2):
 	if at: scritta(Vector2(28,y+16),"   ".join(at),20,F,0,-1,ORO)
 	scritta(Vector2(S.x-328,44),str(g.S.tears),30,FB,2,262); d.draw_circle(Vector2(S.x-44,37),7,Color(.6,.88,1)); d.draw_colored_polygon(PackedVector2Array([Vector2(S.x-51,34),Vector2(S.x-44,18),Vector2(S.x-37,34)]),Color(.6,.88,1))
 	for e in g.E:
-		if e==g.boss or e.st=="dead" or (e.show<=0 and g.mira!=e): continue
+		if e==g.boss or e==g.mini or e.st=="dead" or (e.show<=0 and g.mira!=e): continue
 		var q:Vector3=e.mid(1.95)
 		if g.cam.is_position_behind(q): continue
 		var p:Vector2=g.cam.unproject_position(q); barra(Rect2(p-Vector2(42,0),Vector2(84,6)),e.hp/e.mx,Color(.75,.18,.12)); barra(Rect2(p+Vector2(-42,10),Vector2(84,3)),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.95,.8) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
@@ -97,8 +98,8 @@ func _gioco(S:Vector2):
 		var q:Vector3=g.mira.mid(1.2)
 		if not g.cam.is_position_behind(q): var p:Vector2=g.cam.unproject_position(q); d.draw_circle(p,6,Color(0,0,0,.5)); d.draw_circle(p,4,Color(1,.92,.75))
 	if Salva.O.avvisi: _avvisi(S)
-	if g.boss:
-		var e=g.boss; var w:=minf(760,S.x*.62); var x:=(S.x-w)/2; var yy:=S.y-74; scritta(Vector2(x,yy-12),nome_boss,30,FT); barra(Rect2(x,yy,w,13),e.hp/e.mx,Color(.68,.13,.1),bv,Color(.85,.6,.35)); barra(Rect2(x,yy+20,w,5),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.97,.85) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
+	if g.boss or g.mini:
+		var e=g.boss if g.boss else g.mini; var w:=minf(760,S.x*.62)*(1.0 if g.boss else .72); var x:=(S.x-w)/2; var yy:=S.y-74; scritta(Vector2(x,yy-12),nome_boss if g.boss else e.d.n,30,FT); barra(Rect2(x,yy,w,13),e.hp/e.mx,Color(.68,.13,.1),bv,Color(.85,.6,.35)); barra(Rect2(x,yy+20,w,5),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.97,.85) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
 		if e.show>0 and e.num>0: scritta(Vector2(x,yy-12),str(int(e.num)),26,FB,2,w)
 	if g.azione_ora: 
 		var t:="%s  (%s)"%[g.azione_ora[0],g.lab("act")]; var w:=FB.get_string_size(t,0,-1,24).x+48; var r:=Rect2((S.x-w)/2,S.y*.74,w,46); d.draw_rect(r,Color(.08,.04,.07,.85)); d.draw_rect(r,ORO,false,1.5); scritta(r.position+Vector2(0,31),t,24,FB,1,w)

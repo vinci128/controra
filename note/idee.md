@@ -80,7 +80,7 @@ Il tema è il sonno: la campana non suona le due e si vive dentro il sogno di ch
 
 **Diomede, preso dalle leggende:** le tre pietre di Troia che diventano isole, i compagni mutati in uccelli che piangono come neonati, feroci coi forestieri e miti coi Greci, che lavano la tomba con le ali bagnate; Afrodite e Ares feriti; il fuoco di Atena sull'elmo; l'oro di Glauco scambiato col bronzo.
 
-**Inventato o adattato:** il sentiero sotto la falesia da un capo all'altro, la grotta crollata raggiungibile a piedi, la galera turca sugli scogli, la quarta pietra che diventa il Cretaccio, la tholos e la tomba come due luoghi diversi, l'eremita ancora vivo, le berte a metà fra uomo e uccello, la barca da Peschici che va da sola.
+**Inventato o adattato:** il sentiero sotto la falesia da un capo all'altro, la grotta crollata raggiungibile a piedi, la galera turca sugli scogli, la quarta pietra che diventa il Cretaccio, la tholos e la tomba come due luoghi diversi, l'eremita ancora vivo, le berte a metà fra uomo e uccello, la barca che va da sola da Peschici e da Vieste, il remo di Pizzomunno che serve per salirci.
 
 **Musica:** cercate *Rodianella* e *Viestesana*, senza trovarne le note. Le due musiche nuove vengono dalla Carpinese.
 

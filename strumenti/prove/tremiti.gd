@@ -6,8 +6,10 @@ func parla()->bool:
 	for i in 12: if G.modo=="dialogo": G.M._prossima(); await fr(2)
 	return d
 func prova():
-	nuova(); G.S.items=range(Terreno.gioco().items.size()); vai(34.6,-617.6,-2.4); solo(null); await aspetta(.2); ok("la barca non parte prima del Pizzomunno",G.azione_ora==null or not "Tremiti" in G.azione_ora[0],G.azione_ora)
-	G.S.boss.pizzomunno=true; await aspetta(.2); ok("  dopo si'",G.azione_ora!=null and "Tremiti" in G.azione_ora[0],G.azione_ora); await foto("barca")
+	nuova(); G.S.items=range(Terreno.gioco().items.size()); vai(34.6,-617.6,-2.4); solo(null); await aspetta(.2); ok("senza remo la barca si guarda e basta",G.azione_ora!=null and G.azione_ora[0]=="Guarda la barca",G.azione_ora); G.premi("act"); await aspetta(.3); await foto("promessa"); ok("  e non parte",G.zona=="peschici" and G.modo=="gioco")
+	G.S.rel.append("remo"); await aspetta(.2); ok("  col remo si'",G.azione_ora!=null and "Tremiti" in G.azione_ora[0],G.azione_ora); await foto("barca"); G.S.rel=[]
+	vai(11.4,2238.6,PI/2); solo(null); G.boss=null; G.C.prepara(); await aspetta(.2); ok("a Vieste niente barca prima del Pizzomunno",G.azione_ora==null or not "Tremiti" in G.azione_ora[0])
+	G.S.boss.pizzomunno=true; G.S.rel.append("remo"); vai(11.4,2238.6,PI/2); solo(null); G.boss=null; G.C.prepara(); await sec(1); ok("  dopo si'",G.azione_ora!=null and "Tremiti" in G.azione_ora[0],G.azione_ora); await foto("vieste")
 	var v:=Salva.nuova(); v.seen=range(17).map(func(_i): return true); ok("partita vecchia: focare in piu'",Salva.aggiusta(v).seen.size()==Terreno.gioco().focare.size() and not Salva.aggiusta(v).seen[17])
 	vai(1.5,3190); solo(null); await sec(1.2); ok("in chiesa fa buio",G.in_chiesa() and G.lume.light_energy>.5,G.lume.light_energy); vai(0,3283); solo(null); await sec(1.2); ok("  sul pianoro no",G.lume.light_energy<.1,G.lume.light_energy)
 	vai(7.6,3129.0); solo(null); G.C.prepara(); await aspetta(.2); var b0:int=G.S.bag.get("sale",0); ok("l'eremita parla",await parla()); ok("  e da' il sale",G.S.bag.get("sale",0)==b0+2,G.S.bag)

@@ -6,8 +6,8 @@ func pulisci():
 	L=[]
 static func tinta(e)->Array:
 	if e==null: return ["acqua",Color(.2,.9,1.6)]
-	if e.tipo in ["pizzomunno","pietra","galeotto","cavaliere"]: return ["pietra",Color(1.5,.55,.18)]
-	return ["acqua",Color(.15,.8,1.5)] if e.tipo in ["leucasia","sirena","dama","frate"] else ["brace",Color(1.7,.24,.12)]
+	if e.tipo in ["pizzomunno","pietra","galeotto","cavaliere","rotari","orco","carceriere"]: return ["pietra",Color(1.5,.55,.18)]
+	return ["acqua",Color(.15,.8,1.5)] if e.tipo in ["leucasia","sirena","dama","frate","serpe"] else ["acqua",Color(.75,1.5,.25)] if e.tipo in ["cavalletta","locusta"] else ["brace",Color(1.7,.24,.12)]
 func _anello(disco:bool,c:Color)->MeshInstance3D:
 	var m:=MeshInstance3D.new(); var s:=ShaderMaterial.new(); s.shader=load("res://shader/anello.gdshader"); s.set_shader_parameter("colore",Vector3(c.r,c.g,c.b)); s.set_shader_parameter("disco",1.0 if disco else 0.0)
 	if disco: var q:=PlaneMesh.new(); q.size=Vector2(2,2); m.mesh=q

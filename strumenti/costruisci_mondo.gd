@@ -112,7 +112,7 @@ func zona(n:String):
 	for r in M.raggi:
 		var m=r.m; var T:=Transform3D(Basis(Vector3(m[0],m[1],m[2]),Vector3(m[4],m[5],m[6]),Vector3(m[8],m[9],m[10])),Vector3(m[12],m[13],m[14]))
 		if Terreno.zona_di(m[14])!=n: continue
-		var cy:=CylinderMesh.new(); cy.cap_top=false; cy.cap_bottom=false; cy.radial_segments=20; cy.rings=0; var p=r.p; var mm:=mat("raggio","raggio_"+r.t.to_lower(),{colore=Color(r.c),forza=.22 if r.t=="CylinderGeometry" else .13}); var mi:=MeshInstance3D.new()
+		var cy:=CylinderMesh.new(); cy.cap_top=false; cy.cap_bottom=false; cy.radial_segments=20; cy.rings=0; var p=r.p; var mm:=mat("raggio","raggio_"+r.t.to_lower(),{colore=Color(r.c),forza=.11 if r.t=="CylinderGeometry" else .13}); var mi:=MeshInstance3D.new()
 		if r.t=="ConeGeometry": cy.top_radius=.4; cy.bottom_radius=5; cy.height=70; T=T*Transform3D(Basis(Vector3.RIGHT,-PI/2),Vector3(0,0,35))
 		else: cy.top_radius=p.radiusTop; cy.bottom_radius=p.radiusBottom; cy.height=p.height
 		mi.mesh=cy; mi.material_override=mm; mi.transform=T; mi.cast_shadow=0; nodo(R,mi,"Raggio%d"%R.get_child_count())

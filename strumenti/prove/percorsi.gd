@@ -3,8 +3,8 @@ extends SceneTree
 # cammina davvero (Terreno.muovi, passo di gioco) dalla focara d'inizio a ogni focara e passaggio della zona
 func _init():
 	var D=Terreno.gioco(); var c=D.punti; var tot:=0; var no:=0
-	for z in {"terra":0,"peschici":4,"segrete":-1,"salento":9,"vieste":11,"monte":13,"tremiti":17}:
-		var T:=Terreno.di(z); T.chiusi=0; var F=D.focare[{"terra":0,"peschici":4,"segrete":6,"salento":9,"vieste":11,"monte":13,"tremiti":17}[z]]; var s:=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var pre:=PackedInt32Array(); pre.resize(W*H); pre.fill(-1); var st:=PackedInt32Array(); var p0:=Vector3.ZERO
+	for z in {"terra":0,"peschici":4,"segrete":-1,"salento":9,"vieste":11,"monte":13,"tremiti":17,"calena":20,"umbra":21}:
+		var T:=Terreno.di(z); T.chiusi=0; var F=D.focare[{"terra":0,"peschici":4,"segrete":6,"salento":9,"vieste":11,"monte":13,"tremiti":17,"calena":20,"umbra":21}[z]]; var s:=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var pre:=PackedInt32Array(); pre.resize(W*H); pre.fill(-1); var st:=PackedInt32Array(); var p0:=Vector3.ZERO
 		for a in range(-8,9): for b in range(-8,9):
 			var x=F.x+a*.3; var y=F.z+b*.3
 			if T.dist(x,y)>.4 and st.is_empty(): var k:=int((y-T.z0)/s)*W+int((x-T.x0)/s); pre[k]=k; st.append(k); p0=Vector3(x,0,y)
@@ -19,7 +19,7 @@ func _init():
 				if not bl: pre[b*W+a]=k; st.append(b*W+a)
 		var L:=[]
 		for q in D.focare: L.append([q.n,q.x,q.z])
-		for q in [["discesa"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["verso Calena",0,1996.4],["verso il monte",0,-77.6],["fine scogliera",0,266],["verso scogliera",0,915.4],["giu' dal monte",0,2601.2],["barca",33.6,-618.6],["barca indietro",0,3000.9],["cripte",-9.6,2784],["altare",6,2795.6]]: L.append(q)
+		for q in [["discesa"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["verso Calena",34.6,2007.0],["verso il monte",0,-77.6],["fine scogliera",0,266],["verso scogliera",0,915.4],["giu' dal monte",0,2601.2],["barca",33.6,-618.6],["barca indietro",0,3000.9],["barca a Vieste",13.2,2239],["barca per Vieste",-6.4,3000.9],["cripte",-9.6,2784],["altare",6,2795.6],["cripta",0,3611],["Calena, verso Vieste",-4,3789.2],["foresta, inizio",0,4201.4],["foresta, monte",0,4409],["tratturo",-54,4301.8],["tratturo di Calena",47,3779.6]]: L.append(q)
 		for q in L:
 			if Terreno.zona_di(q[2])!=z: continue
 			tot+=1; var best:=-1; var bd:=2.2

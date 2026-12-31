@@ -12,5 +12,6 @@ shader_parameter/grana = ExtResource("2_5t67j")
 shader_parameter/giorno = 0.0
 shader_parameter/riva = Vector2(-10000, -10000)
 shader_parameter/mosso = 0.0
+shader_parameter/lago = 0.0
 shader_parameter/fondo_a = Vector3(0.01, 0.16, 0.1)
 shader_parameter/fondo_b = Vector3(0.1, 0.42, 0.24)

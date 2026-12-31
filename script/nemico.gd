@@ -1,8 +1,8 @@
 class_name Nemico extends Attore
 var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
-var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
+var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
 # Il viaggio si fa piu' duro e piu' generoso verso sud
-static func grado(z:float)->int: return 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
+static func grado(z:float)->int: return 1 if z>3500 else 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d=Mosse.T[tp]; id=i; capo=cp; crea(gioco,tp,d.scale*(1.16 if cp else 1.0),tp); boss=d.has("boss"); G=0 if boss else grado(p.z); var ng:float=g.S.ng if g.S else 0
 	if tp!="pietra" and tp!="pizzomunno" and tp!="cavaliere" and boss==false: mat.set_shader_parameter("tinta",Color.WHITE)
@@ -12,15 +12,16 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
-const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6]}
+const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6]}
 func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
-func sveglia(): verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
+func visto(): if g.S and not g.S.best.has(tipo): g.S.best[tipo]=0
+func sveglia(): visto(); verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
 func allerta():
 	if ai!="idle": return
 	sveglia()
-	if not boss:
+	if not boss and not mini:
 		for o in g.E:
-			if o!=self and o.ai=="idle" and not o.boss and o.st!="dead" and dist(o)<6: o.sveglia()
+			if o!=self and o.ai=="idle" and not o.boss and not o.mini and o.st!="dead" and dist(o)<6: o.sveglia()
 func libero(f:=.2): set_st("move"); an.az=null; an.stacca(f)
 func ferisci(dm:float,s:float,big:bool,hv:bool,lieve:=false): # lieve: punge senza interrompere
 	if st=="dead": return
@@ -29,12 +30,13 @@ func ferisci(dm:float,s:float,big:bool,hv:bool,lieve:=false): # lieve: punge sen
 		if hv: barcolla(); cd=1.1; s*=1.6; suona("stag")
 		elif P.a and P.st=="atk" and g.S.w=="ceppo": suona("block")
 		else: dm*=.15; s*=.4; suona("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para","Sta parando: spezza la guardia con un Forte, o passagli alle spalle.")
+	if not boss and g.grado_di(tipo)==4: dm*=1.05
 	hp-=dm; num=(num if show>0 else 0.0)+dm; show=3; bagliore(Color(1,.8,.6),.5); allerta()
 	var m:=mid(1.15).lerp(P.mid(1.15),.25); var sch:Color=Color(.72,.66,.54) if Corpo.B[tipo].has("pietra") else Color(.5,.36,.22) if tipo in ["contadino","galeotto","pellegrino"] else Color(.3,.02,.02) if tipo in ["schermidore","tarantata"] else Color(.25,.45,.5) if tipo in ["sirena","leucasia","pescatore"] else Color(.5,.45,.4)
 	g.lampi.getta(m,8 if not hv else 14,Color(3,1.9,.9),5 if not hv else 7,.3,8,.028); g.schegge.getta(m,7 if not hv else 16,sch,4.2 if not hv else 6,.8,14,.06)
 	an.scossa=.22 if not hv else .4; an.scdir=randf_range(-1,1)
 	if P.reg>0: var q:=minf(P.reg,dm*g.recupero()); P.hp+=q; P.reg-=q
-	if not (P.a and P.a.has("art")): P.fab=minf(300,P.fab+dm*.62*(1.15 if g.ha("nastro") else 1.0))
+	if not (P.a and P.a.has("art")): P.fab=minf(300,P.fab+dm*.62*(1.15 if g.ha("nastro") else 1.0)*g.per("arte"))
 	if P.oil<1:
 		P.oilc+=dm*.5
 		if P.oilc>=100: P.oilc=0; P.oil=1; g.sfx("heal"); g.msg("Un'ampolla si è riempita d'olio.")
@@ -126,9 +128,17 @@ func regole(dt:float):
 	if boss and st=="move" and g.boss==self:
 		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano","diomede"]; g.fase2(self)
 		elif tipo=="leucasia" and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); g.fase3(self)
+	if mini and st=="move" and ai=="chase" and not lit and hp<mx*.5: # a meta' cambia passo; il morto di Almissa fa il morto
+		lit=true; set_st("phase"); inv=1.4; g.msg(d.f2,4.5); g.sfx("bell",.8,-6); bagliore(Tiri.tinta(self)[1],1.2)
+		if tipo=="locusta": g.poi(1.0,g.sciame.bind(self))
+		if tipo=="almissa": inv=3.0; an.azione([[0.0,&"Death01",0.0],[Pose.clip[&"Death01"].l,&"Death01",Pose.clip[&"Death01"].l]],.1)
+		else: an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2)
 	if exec: pass
 	elif st=="phase":
-		if t>(2.8 if tipo=="tarantata" else 1.1): libero(.3); cd=.2
+		if t>(2.8 if tipo in ["tarantata","almissa"] else 1.1):
+			libero(.3); cd=.2
+			if tipo=="almissa":
+				for A in d.atk: if A.has("finto"): attacca(A)
 	elif st=="groggy":
 		if t>4.6: libero(.3)
 	elif st=="hit":
@@ -154,7 +164,8 @@ func regole(dt:float):
 			if dd-.3<r and absf(ang(yaw,al))<h.get("arc",1.0):
 				var o:={fury=A.has("fury")}
 				if h.has("rompi"): o.rompi=1
-				P.subisci(self,dm,o)
+				var h0:float=P.hp; P.subisci(self,dm,o)
+				if h.has("olio") and P.hp<h0 and P.oil>0: P.oil-=1; hp=minf(mx,hp+mx*.06); g.sfx("heal",.7); g.lampi.getta(P.mid(.9),14,Color(2.4,1.8,.5),3,.7,2,.03); g.msg("La Serpe ti ha bevuto un'ampolla.")
 			if st!="atk": break
 		if st=="atk" and t>=A.dur:
 			emergi(); libero(.25); cd=randf_range(d.cd[0],d.cd[1])/vel*(.8 if f3 else 1.0); side=1.0 if randf()<.5 else -1.0
@@ -163,14 +174,16 @@ func regole(dt:float):
 	else:
 		cd-=dt
 		if ai=="idle":
-			if not boss and P.st!="dead" and dd<(12.0 if absf(ang(yaw,al))<1.1 else 6.0 if P.sp>5 else 2.6)*(.6 if g.ha("zucchetto") else 1.0) and absf(P.position.y-position.y)<3.5 and (g.zona!="terra" or P.position.z<118 or position.z>118): allerta()
+			if mini: # aspetta che si entri nel suo posto
+				if P.st!="dead" and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()<mini.r and absf(P.position.y-position.y)<3: allerta()
+			elif not boss and P.st!="dead" and dd<(12.0 if absf(ang(yaw,al))<1.1 else 6.0 if P.sp>5 else 2.6)*(.6 if g.ha("zucchetto") else 1.0)*g.per("vista") and absf(P.position.y-position.y)<3.5 and (g.zona!="terra" or P.position.z<118 or position.z>118): allerta()
 		elif ai=="home":
 			var q:=Vector2(casa.x-position.x,casa.z-position.z)
 			if q.length()<.6 or sc>6: ai="idle"; yaw=yc; hp=mx; sc=0; metti(casa,yc); an.fermo=&"Idle"; an.stacca(.3)
 			else: ma=atan2(q.x,q.y); yaw+=ang(yaw,ma)*minf(1,dt*6); v=d.spd
 		elif P.st=="dead": cd=1
 		else:
-			if not boss and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()>32: ai="home"; sc=0
+			if not boss and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()>(mini.r+9 if mini else 32.0): ai="home"; sc=0; lit=lit and mini==null
 			yaw+=clampf(ang(yaw,al),-dt*6,dt*6); var occ:=0
 			for o in g.E: if o!=self and o.st=="atk": occ+=1
 			if reagisci(dd,dt): pass

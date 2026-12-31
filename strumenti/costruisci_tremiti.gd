@@ -63,12 +63,19 @@ func tetto(g:Geo,T:Transform3D,w:float,d:float,y:float,h:float): # due spioventi
 			var x0:=-a+i*(2*a)/(int(w/.9)+1); var x1:=x0+(2*a)/(int(w/.9)+1); var k:=col(TE[rng.randi()%3])
 			if s==0: quad(g,p.call(x0,y+h,-d/2),p.call(x1,y+h,-d/2),p.call(x1,y-.1,.3),p.call(x0,y-.1,.3),k)
 			else: quad(g,p.call(x1,y+h,-d/2),p.call(x0,y+h,-d/2),p.call(x0,y-.1,-d-.3),p.call(x1,y-.1,-d-.3),k)
+	var o:=P("fino",T.origin.x,T.origin.z); var nn:=int(2*a/.42) # i coppi, canale per canale, e il colmo
+	for i in nn+1: for s in [0,1]: var x:=-a+i*2*a/nn; trave(o,p.call(x,y+h+.05,-d/2),p.call(x,y-.04,.32 if s==0 else -d-.32),.075,col(TE[i%3]).lightened(.05),5)
+	trave(o,p.call(-a,y+h+.07,-d/2),p.call(a,y+h+.07,-d/2),.11,col(TE[1]),6)
 	for x in [-w/2,w/2]: g.tri(p.call(x,y-.05,0),p.call(x,y+h-.1,-d/2),p.call(x,y-.05,-d),K[1]); g.tri(p.call(x,y-.05,0),p.call(x,y-.05,-d),p.call(x,y+h-.1,-d/2),K[1])
 func casa(T:Transform3D,w:float,h:float,d:float): # bassa, intonaco scrostato, tetto di coppi
 	var g:=P("mondo",T.origin.x,T.origin.z); g.scatola(T*Transform3D(Basis(),Vector3(0,h/2-2,-d/2)),Vector3(w-.02,h+4,d),caso(K)); tetto(g,T,w,d,h,1.25); var pt:=w*rng.randf_range(-.24,.24); var le:=caso([col(0x4a6a7c),col(0x5d6f52),col(0x7a5238),col(0x3f5868)])
 	st(g,T,pt,1.05,.02,1.0,2.1,.12,le); st(g,T,pt,2.25,.05,1.35,.2,.22,C[0]); for s in [-1,1]: st(g,T,pt+s*.6,1.1,.04,.18,2.2,.18,C[0])
-	var x:=pt+(1.7 if pt<0 else -1.7); if absf(x)<w/2-.5: var acc:=rng.randf()<.2; st(P("luce",T.origin.x,T.origin.z) if acc else g,T,x,1.6,.02,.7,.8,.1,col(0xffa850) if acc else SC); st(g,T,x,1.12,.08,.95,.12,.24,C[1]); for i in 3: st(P("legno",T.origin.x,T.origin.z),T,x-.2+i*.2,1.6,.09,.03,.8,.03,FE) # le grate dei coatti
-	if rng.randf()<.4: st(g,T,w*.3,h+1.3,-d*.4,.5,1.3,.5,K[0])
+	var x:=pt+(1.7 if pt<0 else -1.7); if absf(x)<w/2-.5: var acc:=rng.randf()<.2; infisso(T*Transform3D(Basis(),Vector3(x,1.2,0)),.7,.85,C); for i in 3: st(P("legno",T.origin.x,T.origin.z),T,x-.2+i*.2,1.6,.09,.03,.8,.03,FE) # le grate dei coatti
+	var o:=P("sfondo",T.origin.x,T.origin.z); for s in [-1,1]: for q in [[.45,.6],[1.2,.7],[1.8,.3]]: st(o,T,pt+s*.25,q[0],.09,.38,q[1],.04,le.lightened(.07))
+	st(o,T,0,.3,.03,w,.65,.1,C[1]); st(o,T,0,h-.12,.04,w+.04,.14,.14,C[0]); st(P("legno",T.origin.x,T.origin.z),T,pt+.07,1.05,.12,.05,.13,.05,FE); st(o,T,pt,.04,.3,1.4,.12,.6,C[0])
+	for s in [-1,1]: infisso(T*Transform3D(Basis(Vector3.UP,s*PI/2),Vector3(s*(w/2-.01),1.3,-d/2)),.65,.85,C,false)
+	infisso(T*Transform3D(Basis(Vector3.UP,PI),Vector3(-w*.2,1.3,-d)),.65,.85,C,false); if h>4.2: for q in [-.26,.26]: infisso(T*Transform3D(Basis(),Vector3(q*w,3.0,0)),.7,1.0,C)
+	if rng.randf()<.4: st(g,T,w*.3,h+1.3,-d*.4,.5,1.3,.5,K[0]); st(o,T,w*.3,h+1.98,-d*.4,.68,.1,.68,C[0]); st(o,T,w*.3,h+2.15,-d*.4,.34,.22,.34,K[0])
 	if rng.randf()<.3: lanterna(T*Vector3(pt+(.95 if pt<0 else -.95),2.4,.02),T.basis.z)
 func torre_q(x:float,z:float,y:float,l:float,h:float,giu:=4.0): # quadrata, coi merli
 	var g:=P("mondo",x,z); g.scatola(Transform3D(Basis(),Vector3(x,y+(h-giu)/2,z)),Vector3(l,h+giu,l),caso(K),{},.97); sc(g,x-l/2-.2,x+l/2+.2,y+h-.5,y+h,z-l/2-.2,z+l/2+.2,C[0]); var n:=int(l/1.3)
@@ -80,7 +87,9 @@ func passo_torre(x:float,y:float,z:float,n:Vector2,L:float,h:float,w:=3.6,sp:=5.
 	for s in [-1,1]: var q:=T*Vector3(s*(w/2+(L-w)/4),0,0); occupa(q.x,q.z,(L-w)/4+.6)
 func marina():
 	var g:=P("mondo",0,3000); sc(g,-11.5,11.5,-6,.75,2998.4,3000.2,C[1]); for i in 6: tondo(g,-9+i*3.6,2999.3,.7,1.3,.2,.16,K[1],8)
-	barca(-6.4,-1.0,2996.4,1.3,TINTE[0],1.15,.0); barca(5.2,-1.0,2995.6,1.75,TINTE[2],1.1,.0); barca(-9.6,.85,3009.8,.5,TINTE[3],1.0,.2); trave(P("legno",-6,2997),Vector3(-5.4,1.2,2999.3),Vector3(-6.0,-.1,2997.2),.02,col(0xc9b48a),3)
+	barca(-6.4,-1.0,2996.4,1.3,TINTE[0],1.15,.0); barca(.2,-1.0,2996.2,1.75,TINTE[2],1.15,.0); barca(-9.6,.85,3009.8,.5,TINTE[3],1.0,.2); trave(P("legno",-6,2997),Vector3(-5.4,1.2,2999.3),Vector3(-6.0,-.1,2997.2),.02,col(0xc9b48a),3)
+	for q in [[-6.4,2996.4,0x24506e],[.2,2996.2,0x7a2a20]]: # l'albero con la vela raccolta: le due barche si vedono dal molo
+		var L:=P("legno",q[0],q[1]); trave(L,Vector3(q[0],-.8,q[1]),Vector3(q[0]+.1,4.6,q[1]),.07,LEG[0]); trave(L,Vector3(q[0]-1.7,3.3,q[1]),Vector3(q[0]+1.9,4.3,q[1]),.05,LEG[2]); trave(P("mondo",q[0],q[1]),Vector3(q[0]-1.5,3.2,q[1]),Vector3(q[0]+1.7,4.1,q[1]),.16,col(0xe4d8bc)); trave(L,Vector3(q[0]+.1,4.5,q[1]),Vector3(q[0]+.75,4.4,q[1]),.09,col(q[2]))
 	for q in [[9.6,3002],[9.0,3002.9],[-3.8,3012.2],[-4.6,3012.0]]: anfora(q[0],.8,q[1],1.0)
 	for i in 7: var x:=-9.0+i*2.1; g.sasso(Transform3D(Basis.from_euler(Vector3(i,i*2,0)).scaled_local(Vector3(1.5,1.1,1.4)),Vector3(x*1.6+(3 if i%2 else 0),-1.2,2993.4+(i%3)*.9)),col(0xb4ae9e),1,.25,i)
 	for x in [-1.5,-6.8]: var T:=muro(x,.8,3014.0,Vector2(0,-1)); if libera(T,4.6,4): segna(T,4.6,4); casa(T,4.6,3.2,4)

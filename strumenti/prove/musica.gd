@@ -5,13 +5,13 @@ func suona()->Array: return G.mus.keys().filter(func(n): return G.mus[n].playing
 func strato(n:String)->float: return G.mus[n].stream.get_sync_stream_volume(1)
 func vuoto(): G.X.pulisci(); solo(null)
 func prova():
-	await sec(2); ok("titolo",suona()==["titolo"],suona()); var pari:=true; var giri:=true
+	await fino(func(): return suona()==["titolo"],8); ok("titolo",suona()==["titolo"],suona()); var pari:=true; var giri:=true
 	for n in G.MUSICHE:
 		var s=G.mus[n].stream; if s==null: ok("manca "+n,false); continue
 		if s is AudioStreamSynchronized: pari=pari and absf(s.get_sync_stream(0).get_length()-s.get_sync_stream(1).get_length())<.001; giri=giri and s.get_sync_stream(0).loop and s.get_sync_stream(1).loop
 		else: giri=giri and s.loop and n in ["titolo","finale"]
 	ok("strati lunghi uguali",pari); ok("tutti ricominciano",giri); nuova()
-	for q in [["peschici",0,-560],["segrete",0,-900],["terra",0,58],["salento",0,1010],["vieste",-2,2004],["monte",2,2610],["grotta",6,2778],["tremiti",0,3006]]:
+	for q in [["peschici",0,-560],["segrete",0,-900],["terra",0,58],["salento",0,1010],["vieste",50,2005],["monte",2,2610],["grotta",6,2778],["tremiti",0,3006],["calena",0,3640],["umbra",0,4212]]:
 		vai(q[1],q[2]); vuoto(); await sec(2.6); ok(q[0],suona()==[q[0]] and G.forza==0,[suona(),G.zona,G.forza])
 	# un nemico che insegue porta il tamburo, morto lui se ne va
 	vai(2,2610); vuoto(); await sec(.6); var a:=strato("monte"); var e:=Nemico.new(); G.add_child(e); e.nasci(G,"pellegrino",Vector3(2,0,2618),PI,false,99); G.E.append(e); e.ai="chase"; e.cd=99; G.P.inv=99; await sec(1.8); ok("il tamburo entra",a<-20 and strato("monte")>-1,[a,strato("monte")])

@@ -13,6 +13,8 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 | `monte` | Monte Sant'Angelo | Tarantella del Gargano, a passo di pellegrini | [1] |
 | `grotta` | scale e grotta | *Sancte Michael archangele*, quarto modo | [3] |
 | `gargano` | Gargano | Tarantella del Gargano coi tamburi bassi | [1] |
+| `calena` | Calena all'aperto | Carpinese, come un vespro | [2] |
+| `umbra` | Foresta Umbra | Tarantella del Gargano, lenta | [1] |
 | `tremiti` | isole Tremiti | Carpinese, al passo della risacca | [2] |
 | `diomede` | Diomede | Carpinese, in marcia di guerra | [2] |
 | `terra` | ulivi e Murge | Pizzica di San Vito, rallentata | [4] |

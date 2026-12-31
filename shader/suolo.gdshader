@@ -12,6 +12,8 @@ void fragment(){
 	vec3 c=texture(disegno,u).rgb*tono*(.7+.35*g+.3*g2)*(.8+.4*G);
 	c=mix(vec3(dot(c,vec3(.35,.5,.15))),c,satura)*tinta;
 	vec3 N=normalize(vec3((h-hx)*rilievo,.35,(h-hz)*rilievo));
+	float vic=1.-smoothstep(7.,24.,length(VERTEX)); // da vicino: la pietra consumata, la terra sgranata
+	if(vic>0.){float a=texture(grana,w.xz*3.1).r,ax=texture(grana,w.xz*3.1+vec2(.004,0.)).r,az=texture(grana,w.xz*3.1+vec2(0.,.004)).r;N=normalize(N+vec3(a-ax,0.,a-az)*2.2*vic);c*=mix(1.,.8+.4*a,vic);}
 	float U=lucido*smoothstep(.45,.7,g*.7+g2*.3)*smoothstep(.12,.3,h);
 	ALBEDO=c;ROUGHNESS=mix(.95,.3,U);SPECULAR=mix(.25,.5,U);EMISSION=c*acceso;NORMAL=normalize((VIEW_MATRIX*vec4(N,0.)).xyz);
 	if(tondo>0.&&length(UV-.5)>.5)discard;

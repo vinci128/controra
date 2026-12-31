@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/terra.gdshader" id="1_jo800"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="2_71xbm"]
+[ext_resource type="Texture2D" path="res://risorse/rilievo.tres" id="3_578ec"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_jo800")
+shader_parameter/grana = ExtResource("2_71xbm")
+shader_parameter/rilievo = ExtResource("3_578ec")
+shader_parameter/scala = 0.16
+shader_parameter/forza = 0.95
+shader_parameter/sabbia = 0.0
+shader_parameter/mare = 0.0
+shader_parameter/tinta = Vector3(1, 1, 1)
+shader_parameter/orme = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/n_orme = 0

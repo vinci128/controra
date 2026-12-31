@@ -17,13 +17,20 @@ void fragment(){
 	vec3 c=COLOR.rgb;float lum=dot(c,vec3(.3,.5,.2));float calce=smoothstep(.45,.75,lum);
 	vec3 nx=texture(rilievo,p.zy*2.6).xyz*2.-1.,ny=texture(rilievo,p.xz*2.6).xyz*2.-1.,nz=texture(rilievo,p.xy*2.6).xyz*2.-1.;
 	vec3 nf=FRONT_FACING?nw:-nw;vec3 N=nf+(vec3(0.,nx.y,nx.x)*b.x+vec3(ny.x,0.,ny.y)*b.y+vec3(nz.x,nz.y,0.)*b.z)*mix(mix(.2,.42,abs(nw.y)),.13,calce);
-	c*=tono*(.66+.44*g+.26*g2)*(.82+.36*G);
+	// da vicino: grana fitta, scabrosita' e capelli di crepa nell'intonaco; svaniscono con la distanza
+	float vic=1.-smoothstep(9.,30.,length(VERTEX));float g3=.5;
+	if(vic>0.){g3=texture(grana,p.zy*17.).r*b.x+texture(grana,p.xz*17.).r*b.y+texture(grana,p.xy*17.).r*b.z;
+		vec3 fx=texture(rilievo,p.zy*11.).xyz*2.-1.,fy=texture(rilievo,p.xz*11.).xyz*2.-1.,fz=texture(rilievo,p.xy*11.).xyz*2.-1.;N+=(vec3(0.,fx.y,fx.x)*b.x+vec3(fy.x,0.,fy.y)*b.y+vec3(fz.x,fz.y,0.)*b.z)*vic*mix(.34,.2,calce);}
+	c*=tono*(.66+.44*g+.26*g2)*(.82+.36*G)*mix(1.,.8+.4*g3,vic);
+	c*=1.-.3*vic*calce*(1.-smoothstep(.0,.022,abs(g*.7+g2*.3-.52)))*smoothstep(.5,.62,G);
 	c*=tinta;
 	if(conci>0.&&abs(nw.y)<mix(.6,.86,step(.9,secco))&&lum>.05&&lum<intonaco){
 		float u=abs(nw.x)>abs(nw.z)?w.z:w.x,r0=w.y/misura.y+(secco>0.?(g-.5)*secco*.55:0.),ri=floor(r0),la=misura.x*(.75+.6*hh(vec2(ri,3.))),q0=u/la+hh(vec2(ri,7.))*5.+(secco>0.?(g2-.5)*secco*.5:0.),qi=floor(q0);
 		vec2 bo=vec2(min(fract(q0),1.-fract(q0))*la,min(fract(r0),1.-fract(r0))*misura.y);float lon=clamp(length(fwidth(w))*14.,0.,1.),fu=1.-smoothstep(.006,.022+.014*secco,min(bo.x,bo.y));
 		float dove=conci>=1.?1.:smoothstep(1.-conci,1.-conci+.05,G*.75+g*.25+.12*(1.-smoothstep(0.,2.4,w.y-quota_polvere))*step(-40.,quota_polvere));
-		vec3 cp=mix(c,pietra*tono*lum*1.5*(.62+.5*g+.3*g2),conci>=1.?.25:.8)*(.84+.32*hh(vec2(qi,ri)));cp*=1.-fu*.55*(1.-lon);c=mix(c,cp,dove);calce*=1.-dove;
+		vec3 cp=mix(c,pietra*tono*lum*1.5*(.62+.5*g+.3*g2),conci>=1.?.25:.8)*(.84+.32*hh(vec2(qi,ri)));cp*=1.-fu*.55*(1.-lon);c=mix(c,cp,dove);
+		// lo spigolo smussato di ogni concio
+		vec2 sm=vec2(fract(q0)<.5?-1.:1.,fract(r0)<.5?-1.:1.)*(1.-smoothstep(vec2(0.),vec2(.035+.03*secco),vec2(min(fract(q0),1.-fract(q0))*la,min(fract(r0),1.-fract(r0))*misura.y)));N+=(abs(nw.x)>abs(nw.z)?vec3(0.,sm.y,sm.x):vec3(sm.x,sm.y,0.))*.75*dove*(1.-lon);N+=(vec3(hh(vec2(qi,ri+9.)),hh(vec2(qi+5.,ri)),hh(vec2(qi,ri+3.)))-.5)*.16*dove*(1.-lon);calce*=1.-dove;
 		float cad=dove*(1.-dove)*4.;c*=1.-cad*.35;
 	}
 	float lato=1.-abs(nw.y),su=smoothstep(.45,.85,nw.y);

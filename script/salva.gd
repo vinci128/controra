@@ -15,7 +15,8 @@ static func scrivi(n:String,d):
 	if n=="partita.json" and buona(n): DirAccess.copy_absolute(file(n),file(n+".bak"))
 	DirAccess.rename_absolute(file(n+".tmp"),file(n))
 static func nuova()->Dictionary:
-	return {w="normanna",lv={v=0,r=0,f=0,t=0},tears=0,fire=4,seen=range(Terreno.gioco().focare.size()).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},uso=null,scene=[],tip={},lame=["normanna","saracena","murgia"],porte=[]}
+	return {w="normanna",lv={v=0,r=0,f=0,t=0,i=0},tears=0,fire=4,seen=range(Terreno.gioco().focare.size()).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},uso=null,scene=[],tip={},lame=["normanna","saracena","murgia"],porte=[],
+		robe=["cappellaccio","giubba","rosso","nessuno"],eq={testa="cappellaccio",busto="giubba",manto="rosso",am=["","",""]},asp={corpo=0,pelle=2,chioma=0,cap=0,barba=1,tinta=0},temp={},ferro=0,casse=[],best={},mini=[]}
 static func buona(n:String)->bool: var s=leggi(n); return s is Dictionary and s.has("lv")
 # se la partita e' rovinata si usa il salvataggio prima
 static func partita(n:="partita.json"):
@@ -37,14 +38,19 @@ static func aggiusta(s:Dictionary)->Dictionary:
 	var n:=nuova()
 	for k in n:
 		if not s.has(k): s[k]=n[k]
-	for k in ["tears","fire","oil","deaths","ng"]: s[k]=int(s[k])
-	for k in s.lv: s.lv[k]=int(s.lv[k])
+	for k in ["tears","fire","oil","deaths","ng","ferro"]: s[k]=int(s[k])
+	for q in ["lv","eq","asp"]: s[q].merge(n[q]) # voci nate dopo
+	for b in s.boss: if s.boss[b] and not s.best.has(b): s.best[b]=1
+	for q in ["lv","asp","temp","best"]: for k in s[q]: s[q][k]=int(s[q][k])
 	for k in s.npc: s.npc[k]=int(s.npc[k])
 	for k in s.bag: s.bag[k]=int(s.bag[k])
 	s.items=s.items.map(func(i): return int(i))
 	for b in Gioco.REL_BOSS: # fino alla 2.0.0 uscendo subito dopo un boss il premio andava perso
 		if s.boss.get(b,false) and not s.rel.has(Gioco.REL_BOSS[b]): s.rel.append(Gioco.REL_BOSS[b])
 	if s.boss.get("tarantata",false) and not s.lame.has("falce"): s.lame.append("falce")
+	if s.boss.get("tarantata",false) and not s.robe.has("taranta"): s.robe.append("taranta") # premi nati con la 3.0
+	if s.npc.get("puparo",0)>1 and not s.robe.has("corazza"): s.robe.append("corazza")
+	if s.npc.get("rocco",0)>1 and s.boss.get("tarantata",false) and not s.robe.has("corona"): s.robe.append("corona")
 	while s.seen.size()<Terreno.gioco().focare.size(): s.seen.append(false)
 	return s
 static func opzioni():

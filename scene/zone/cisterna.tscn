@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiali/mondo_segrete.tres" id="1_tipcp"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/cisterna_mondo_m1_m42.res" id="2_63v1k"]
+[ext_resource type="Shape3D" path="res://risorse/zone/cisterna_mondo_m1_m42_forma.res" id="3_o7s7h"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/cisterna_mondo_m1_m41.res" id="4_jjo4k"]
+[ext_resource type="Shape3D" path="res://risorse/zone/cisterna_mondo_m1_m41_forma.res" id="5_v614d"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/cisterna_mondo_m1_m40.res" id="6_8psx7"]
+[ext_resource type="Shape3D" path="res://risorse/zone/cisterna_mondo_m1_m40_forma.res" id="7_q011g"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/cisterna_sfondo_m1_m41.res" id="8_2eket"]
+[ext_resource type="Material" path="res://materiali/legno.tres" id="9_r1nxu"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/cisterna_legno_m1_m41.res" id="10_d2ty2"]
+[ext_resource type="Material" path="res://materiali/luce.tres" id="11_w74oq"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/cisterna_luce_m1_m41.res" id="12_s83ma"]
+
+[node name="Segrete" type="Node3D" unique_id=744624107]
+
+[node name="Mondo" type="Node3D" parent="." unique_id=1772428497]
+
+[node name="mondo_m1_m42" type="MeshInstance3D" parent="Mondo" unique_id=146315166]
+material_override = ExtResource("1_tipcp")
+mesh = ExtResource("2_63v1k")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_m42" unique_id=131833772]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_m42/Corpo" unique_id=1793860151]
+shape = ExtResource("3_o7s7h")
+
+[node name="mondo_m1_m41" type="MeshInstance3D" parent="Mondo" unique_id=1356449859]
+material_override = ExtResource("1_tipcp")
+mesh = ExtResource("4_jjo4k")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_m41" unique_id=1356358566]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_m41/Corpo" unique_id=1830804560]
+shape = ExtResource("5_v614d")
+
+[node name="mondo_m1_m40" type="MeshInstance3D" parent="Mondo" unique_id=1546402640]
+material_override = ExtResource("1_tipcp")
+mesh = ExtResource("6_8psx7")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_m40" unique_id=198853351]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_m40/Corpo" unique_id=998601988]
+shape = ExtResource("7_q011g")
+
+[node name="sfondo_m1_m41" type="MeshInstance3D" parent="Mondo" unique_id=784995690]
+material_override = ExtResource("1_tipcp")
+mesh = ExtResource("8_2eket")
+
+[node name="legno_m1_m41" type="MeshInstance3D" parent="Mondo" unique_id=1060948640]
+material_override = ExtResource("9_r1nxu")
+mesh = ExtResource("10_d2ty2")
+
+[node name="luce_m1_m41" type="MeshInstance3D" parent="Mondo" unique_id=846441043]
+material_override = ExtResource("11_w74oq")
+cast_shadow = 0
+mesh = ExtResource("12_s83ma")
+
+[node name="Lumi" type="Node3D" parent="." unique_id=111594532]
+
+[node name="Lume0" type="OmniLight3D" parent="Lumi" unique_id=739060229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.550001, -3.85, -1141)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume1" type="OmniLight3D" parent="Lumi" unique_id=1764052001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.550001, -3.85, -1141)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume2" type="OmniLight3D" parent="Lumi" unique_id=110340070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, -3.85, -1141.6)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume3" type="OmniLight3D" parent="Lumi" unique_id=1487917900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.45, -3.85, -1141.6)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume4" type="OmniLight3D" parent="Lumi" unique_id=556746033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0275, -5.65, -1120.945)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume5" type="OmniLight3D" parent="Lumi" unique_id=327050697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0275, -5.65, -1120.945)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume6" type="OmniLight3D" parent="Lumi" unique_id=1637987874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, -4.2, -1141)
+light_color = Color(0.45, 0.65, 1, 1)
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 7.0
+omni_attenuation = 1.3
+
+[node name="Lume7" type="OmniLight3D" parent="Lumi" unique_id=1495830780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, -1.3, -1160.2)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.2
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 6.5
+omni_attenuation = 1.3

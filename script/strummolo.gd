@@ -45,7 +45,7 @@ func _tocca(r:float,dm:float,s:float,una:bool,forte:bool)->bool:
 		if e.st=="dead" or e.exec or e.inv>0 or e.sotto or una and e in presi: continue
 		if Vector2(e.position.x-pos.x,e.position.z-pos.z).length()>r+e.scala*.3 or absf(e.position.y-pos.y)>2.2: continue
 		k=true; if una: presi.append(e)
-		var lieve:bool=not forte and e in visti; visti.append(e); colpi+=1; e.ferisci(dm*g.danno()*(1.0 if piena else .5),s*(1.0 if piena else .4),false,false,lieve)
+		var lieve:bool=not forte and e in visti; visti.append(e); colpi+=1; e.ferisci(dm*g.danno()*g.ingegno()*(1.0 if piena else .5),s*(1.0 if piena else .4),false,false,lieve)
 	return k
 func passo(dt:float):
 	if st=="mano": return

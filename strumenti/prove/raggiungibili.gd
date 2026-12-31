@@ -3,18 +3,19 @@ extends SceneTree
 # tutto si raggiunge a piedi? (griglia, senza grafica)
 func _init():
 	var D=Terreno.gioco(); var tot:=0; var no:=0
-	for z in ["terra","peschici","segrete","salento","vieste","monte","tremiti"]:
+	for z in ["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra"]:
 		var T:=Terreno.di(z); T.chiusi=0; var L:=[]; var c=D.punti
 		for q in D.focare: L.append([q.n,q.x,q.z,2.0])
 		for q in D.items: L.append([q[2],q[0],q[1],1.4])
 		for q in D.pag: L.append([q.get("n",q.t),q.x,q.z,2.3])
 		for q in D.rel: if q.x!=null: L.append([q.id,q.x,q.z,1.6])
+		for q in D.casse: L.append(["cassa "+q.id,q.x,q.z,1.5])
 		for q in D.lame: L.append([q.id,q.x,q.z,1.6])
 		for q in D.gente: L.append([q.id,q.x,q.z,2.2])
 		for q in D.gatte: L.append([q.id,q.x,q.z,1.0])
 		for q in D.folletto.punti+[[D.folletto.x,D.folletto.z],[D.tesoro.x,D.tesoro.z]]: L.append(["folletto",q[0],q[1],.6])
 		for q in D.spawn: L.append([q[0],q[1],q[2],.6])
-		for q in [["pes"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["v",0,1996.4],["u",0,-77.6],["f",0,266],["o",0,915.4],["m",0,2601.2],["cripte",-9.6,2784]]: L.append(q+[2.1])
+		for q in [["pes"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["v",34.6,2007.0],["u",0,-77.6],["f",0,266],["o",0,915.4],["m",0,2601.2],["cripte",-9.6,2784]]: L.append(q+[2.1])
 		L=L.filter(func(q): return Terreno.zona_di(q[2])==z); var s=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var vis:=PackedByteArray(); vis.resize(W*H); var st:=PackedInt32Array(); var f0=null
 		for q in D.focare: if Terreno.zona_di(q.z)==z: f0=q; break
 		for a in range(-8,9): for b in range(-8,9):

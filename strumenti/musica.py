@@ -179,6 +179,13 @@ def grotta():  # Sancte Michael archangele, voci sole su un bordone
         for c in w.rstrip('.'): d=1.0 if len(w.rstrip('.'))==1 else .82; d*=2.4 if w[-1]=='.' else 1; L.append((t,PZ[c],d)); t+=d
     n=round(t+4); b=Brano(.46,8,[('Em',n)],1,-7,6.0,1700); b.voce(coro,L,0,0,.33,-.15,1.1,orna=0,lega=1.05); b.voce(coro,L,0,-12,.24,.2,1.1,orna=0,lega=1.05); b.tieni((40,52),.09)
     b.tamb('D......d',.9,None,52); b.tieni((47,53),.07,b.B,str_=coro); return b
+def calena():  # la Carpinese come un vespro: voci basse, organetto in fondo alla navata, una campana ogni giro
+    L,n=leggi(CARPINESE); b=Brano(.4,8,g_carp(),12,-3,4.4,2200); b.tieni((40,47,52),.1); b.voce(coro,L,0,-12,.4,-.15,.95,orna=.1); b.voce(organetto,L,96,0,.13,.25,.85,orna=.3); b.arpeggio(.26,-.35,battente,(0,2,4,2),2,48); b.A.metti(0,campana(47,.26,8),.2,.7); b.A.metti(96*.4,campana(47,.22,8),-.2,.7)
+    b.tamb('D...d...D..d.d..',.7,None,56); b.bassi((0,4),.4,N=b.B); b.voce(violino,L,96,12,.1,.35,.6,b.B,.3); return b
+def umbra():  # la montanara dentro il bosco: ciaramella lontana, flauto che risponde, passo lento
+    b=Brano(.37,8,g_mont(),16,-6,4.6,1900); b.tieni((40,47),.12); t=0
+    for i,st in enumerate((ciaramella,flauto,ciaramella)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0 if st!=flauto else 12,.11 if st!=flauto else .15,-.4 if i%2 else .4,.95,orna=.4); t+=n
+    b.arpeggio(.24,.1,francese,(0,2,1,3),2,46); b.tamb('D.....d.D..d....',.8,None,54); b.tamb('..k...k.',.4); b.bassi((0,3),.4,N=b.B); b.plettro('G...g.G.',.16,-.35,battente,None,44); return b
 def tremiti():  # la Carpinese portata al largo: l'arpeggio sale e scende come la risacca, il flauto risponde da lontano
     L,n=leggi(CARPINESE); b=Brano(.39,8,g_carp(),12,3,4.2,2400); b.arpeggio(.3,-.35,francese,(0,1,2,3,4,3,2,1),1,50); b.tieni((40,47),.1); b.voce(flauto,L,0,12,.17,.25,.9,orna=.5); b.voce(violino,L,96,0,.17,-.15,.8,orna=.3); b.voce(flauto,L,96,12,.07,.4,1.0)
     b.tamb('D..d..d.',.7,None,56); b.bassi((0,3),.42,N=b.B); b.voce(coro,L,96,-12,.22,0,.9,b.B,0); return b
@@ -235,7 +242,7 @@ def leucasia():  # lo stesso mare, che si alza
 def finale():  # Santu Paulu in maggiore: il morso e' passato
     L,n,g=_paulu(False); b=Brano(.165,6,g,16,0,2.2); b.voce(organetto,L,0,0,.17,.2,.4,orna=.35); b.voce(violino,L,n,0,.2,.1,.4,orna=.35); b.voce(flauto,L,n,12,.12,-.2,.5); b.plettro('G.sG.s',.26); b.bassi((0,6),.5); b.tamb('DccDcc',.6,b.A,95,.25,1,96); b.A.metti(0,campana(62,.25,7),0,.6); b.A.metti(192*.165,campana(62,.2,7),0,.6); b.tamb('c..c..',.2); return b
 
-BRANI=dict(titolo=titolo,peschici=peschici,segrete=segrete,vieste=vieste,monte=monte,grotta=grotta,terra=terra,salento=salento,dama=dama,pizzomunno=pizzomunno,gargano=gargano,tremiti=tremiti,diomede=diomede,cavaliere=cavaliere,tarantata=tarantata,tarantata2=tarantata2,leucasia=leucasia,finale=finale)
+BRANI=dict(titolo=titolo,peschici=peschici,segrete=segrete,vieste=vieste,monte=monte,grotta=grotta,calena=calena,umbra=umbra,terra=terra,salento=salento,dama=dama,pizzomunno=pizzomunno,gargano=gargano,tremiti=tremiti,diomede=diomede,cavaliere=cavaliere,tarantata=tarantata,tarantata2=tarantata2,leucasia=leucasia,finale=finale)
 SOLI=('titolo','finale') # senza secondo strato
 def ogg(p,y,q): subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(S),'-ac','2','-i','-','-c:a','libvorbis','-q:a',q,str(p)],input=(y.T.clip(-1,1)*32767).astype('<i2').tobytes(),check=True)
 def rendi(n,dove=pathlib.Path(os.environ.get('CONTRORA_MUSICHE') or Q)):

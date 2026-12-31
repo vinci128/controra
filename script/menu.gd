@@ -3,7 +3,7 @@ extends CanvasLayer
 var g; var R:Control; var scr:=""; var pagU=""; var cap=null; var capT:=0; var dal_gioco:=false; var F:Font; var FB:Font; var FT:Font; var sc:ScrollContainer; var primo:Control
 var SQ:=[]; var si:=0; var sf=null; var DL={}; var di:=0; var rip:=0.0; var dirP:=""; var tast:=false; var conf:=false
 const CH:=Color(.97,.93,.85); const ORO:=Color(.9,.72,.4); const TEN:=Color(.85,.78,.72)
-const LV={v=["Vita","Più salute"],r=["Fiato","Più stamina"],f=["Forza","Più danno"],t=["Mestiere","Recuperi più vita in guardia, parata perfetta più ampia"]}
+const LV={v=["Vita","Più salute"],r=["Fiato","Più stamina"],f=["Forza","Più danno"],t=["Mestiere","Recuperi più vita in guardia, parata perfetta più ampia"],i=["Ingegno","Arti e strummolo più forti"]}
 const REGOLE=[["Parata perfetta","Premi Guardia un attimo prima del colpo: nessun danno, e il nemico si sbilancia."],["Guardia","Tenuta, trasforma parte del danno in vita chiara: la riprendi colpendo subito."],["Freccia rossa","Qualcuno che non vedi sta per colpirti da quella parte. Si toglie dalle Opzioni."],["Strummolo","Tieni premuto finché lo spago è tutto avvolto, poi lascia: gira da solo e punge chi ha vicino. Premi di nuovo per richiamarlo. Lo spago arriva a undici metri."],["Bagliore rosso","Attacco furioso. Si ferma solo con la parata perfetta, oppure esci dalla sua portata."],["Barra che lampeggia","Il nemico sta per cedere: colpiscilo con un Forte caricato o un'Arte, poi avvicinati e premi Colpo per il colpo fatale."],["Alle spalle","Colpo da dietro su chi non ti ha visto è fatale."],["Olio","Cura. Finite le ampolle, colpendo i nemici ne riempi una."],["Guardia rotta","Spallate e calci tolgono molto fiato a chi resta in guardia: schiva di lato."],["Cerchi e anelli","I cerchi a terra scoppiano quando si riempiono: spostati. Gli anelli si attraversano schivando."],["Oggetti","Friselle, peperoncino e sale si trovano per terra o si barattano. «Usa oggetto» consuma quello mostrato sotto le barre, «Cambia oggetto» passa al successivo."],["Focara","Da una focara accesa puoi viaggiare verso tutte le altre che hai già acceso."],["Affila","Il filo si consuma: tieni fermo il passo e affila la lama."]]
 func _ready():
 	layer=2; process_mode=PROCESS_MODE_ALWAYS; F=load("res://font/alegreya-sans-latin-500-normal.woff2"); FB=load("res://font/alegreya-sans-latin-700-normal.woff2"); FT=load("res://font/grenze-gotisch-latin-700-normal.woff2")
@@ -43,7 +43,7 @@ func apri(id:String):
 	var tieni:=""; var gg=get_viewport().gui_get_focus_owner(); var sv:=0
 	if id==scr: tieni=gg.chiave if gg is Carta else ""; sv=sc.scroll_vertical if sc else 0
 	else: conf=false
-	if g.modo=="pausa" and scr=="": dal_gioco=id=="taccuino"
+	if g.modo=="pausa" and scr=="": dal_gioco=id=="taccuino"; posto=""
 	pulisci(); scr=id; call("_"+id); g.sfx("step",1.3,-10); var f:Control=primo
 	if tieni:
 		for k in R.find_children("*","Carta",true,false):
@@ -62,6 +62,9 @@ func torna():
 func indietro():
 	match scr:
 		"pausa": g.torna()
+		"taccuino":
+			if posto: posto=""; apri("taccuino")
+			else: torna()
 		"fuoco": g.alzati()
 		"scena": _fine_scena()
 		"dialogo": _via_dialogo()
@@ -78,12 +81,12 @@ func _titolo():
 func lame(p:Node,f:Callable,ok:=true):
 	var A=Terreno.gioco().armi; var q:=griglia(p,1)
 	var mie:Array=g.S.lame if g.S else Salva.nuova().lame
-	for k in A: if mie.has(k): carta(q,A[k].n,A[k].d,"",f.bind(k),{em=A[k].x,sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
+	for k in A: if mie.has(k): carta(q,A[k].n,A[k].d,"",f.bind(k),{em=A[k].x+(" Tempra %d."%g.S.temp[k] if g.S and g.S.temp.get(k,0) else ""),sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
 func _lama():
 	var v:=pannello("Scegli la lama",false); testo(v,"Potrai cambiarla dallo zaino o a ogni focara."); var s=Salva.partita()
 	if s and s.time>5: testo(v,"La nuova partita prende il posto di quella salvata"+(", che resta da parte: la riprendi da questa schermata." if s.time>60 else "."),22,Color(1,.65,.5))
 	lame(v,func(k): g.comincia(k)); var h:=riga(v); tasto(h,"Indietro",torna,"rosso"); var b=Salva.partita(Salva.PRIMA)
-	if b: tasto(h,"Riprendi la partita da parte (livello %d, %d min)"%[b.lv.v+b.lv.r+b.lv.f+b.lv.t+1,int(b.time/60)],func(): Salva.scambia(); g.continua(Salva.partita()); chiudi())
+	if b: tasto(h,"Riprendi la partita da parte (livello %d, %d min)"%[b.lv.v+b.lv.r+b.lv.f+b.lv.t+b.lv.i+1,int(b.time/60)],func(): Salva.scambia(); g.continua(Salva.partita()); chiudi())
 func _fuoco():
 	var S=g.S; var c:int=g.costo(g.livelli()); var v:=pannello("Focara"); testo(v,"%s. Livello %d."%[g.F(S.fire).n,g.livelli()+1]); capo(v,"Offri lacrime al fuoco"); var n:=0; var sp:=0
 	while sp+g.costo(g.livelli()+n)<=S.tears: sp+=g.costo(g.livelli()+n); n+=1
@@ -91,7 +94,7 @@ func _fuoco():
 	var b:=ProgressBar.new(); b.max_value=c; b.value=S.tears; b.show_percentage=false; b.custom_minimum_size.y=12; var s1:=StyleBoxFlat.new(); s1.bg_color=Color(.56,.82,.9); var s2:=StyleBoxFlat.new(); s2.bg_color=Color(.05,.03,.05); b.add_theme_stylebox_override("fill",s1); b.add_theme_stylebox_override("background",s2); v.add_child(b)
 	testo(v,("Bastano per %s: scegli cosa migliorare."%("un livello" if n==1 else "%d livelli"%n)) if n else "Te ne mancano %d: si raccolgono sconfiggendo i nemici."%(c-S.tears),20,TEN); var q:=griglia(v)
 	for k in LV: carta(q,"%s %d"%[LV[k][0],S.lv[k]+1],LV[k][1],"%d lacrime"%c,_livello.bind(k),{spenta=S.tears<c,rosso=true,k="lv "+k})
-	capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
+	tempra(v); capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
 func _livello(k:String):
 	var c:int=g.costo(g.livelli())
 	if g.S.tears<c: return
@@ -109,28 +112,130 @@ func _viaggia():
 func _pausa():
 	var v:=pannello("Pausa",false); v.size_flags_vertical=4; v.custom_minimum_size.x=420; v.size_flags_horizontal=0; (v.get_parent() as MarginContainer).add_theme_constant_override("margin_left",120)
 	for q in [["Riprendi",g.torna,"rosso"],["Zaino e taccuino",apri.bind("taccuino"),"scuro"],["Comandi e regole",apri.bind("comandi"),"scuro"],["Opzioni",apri.bind("opzioni"),"scuro"],["Torna al titolo",func(): g.salva(); g.dissolvi(g.titolo),"scuro"],["Esci dal gioco",func(): g.salva(); g.esci(),"scuro"]]: tasto(v,q[0],q[1],q[2]).size_flags_horizontal=3
+# ---- zaino e taccuino: cinque schede, con la figura dal vivo a destra ----
+const SCHEDE=[["addosso","Addosso"],["zaino","Zaino"],["aspetto","Aspetto"],["creature","Creature"],["luoghi","Luoghi"]]
+var scheda:="addosso"; var posto:=""; var nuove:={}; var spec:Specchio; var lato:VBoxContainer; var chi:=""
 func _taccuino():
-	var S=g.S; var D=Terreno.gioco(); var b:Array=g.C.borsa(); var ok:bool=g.in_pace(); var v:=pannello("Zaino e taccuino")
-	if not S.uso in b: S.uso=b[0] if b else null
-	capo(v,"Oggetti","scegli quello da tenere in mano")
+	if not g.C.borsa().has(g.S.uso): var b:Array=g.C.borsa(); g.S.uso=b[0] if b else null
+	if pagU.begins_with("best "): # solo finche' l'avviso e' sullo schermo
+		if g.hud.pagT>0: scheda="creature"; chi=pagU.substr(5)
+	elif pagU: scheda="luoghi"
+	var W:float=get_viewport().get_visible_rect().size.x; var largo:=minf(1420,W-90); var c:=ColorRect.new(); c.color=Color(.075,.045,.07,.95); c.set_anchors_preset(15); R.add_child(c); var m:=MarginContainer.new(); m.set_anchors_preset(15); for q in ["top","bottom"]: m.add_theme_constant_override("margin_"+q,34)
+	R.add_child(m); var o:=VBoxContainer.new(); o.name="Col"; o.custom_minimum_size.x=largo; o.size_flags_horizontal=4; o.add_theme_constant_override("separation",12); m.add_child(o)
+	var h:=HBoxContainer.new(); h.add_theme_constant_override("separation",8); o.add_child(h); testo(h,g.lab_menu(-1),20,TEN).size_flags_horizontal=0; (h.get_child(0) as Label).autowrap_mode=0; (h.get_child(0) as Label).size_flags_vertical=4
+	for q in SCHEDE:
+		var k:=carta(h,q[1],"","",_scheda.bind(q[0]),{sel=scheda==q[0],s=25,k="scheda "+q[0]}); k.size_flags_horizontal=0; for l in k.find_children("*","Label",true,false): l.autowrap_mode=0
+	var d:=testo(h,g.lab_menu(1),20,TEN); d.size_flags_horizontal=0; d.autowrap_mode=0; d.size_flags_vertical=4; var l2:=testo(h,"%d lacrime"%g.S.tears+("   Ferro battuto %d"%g.S.ferro if g.S.ferro else ""),22,ORO,FB); l2.horizontal_alignment=2; l2.size_flags_vertical=4
+	primo=null; var hb:=HBoxContainer.new(); hb.size_flags_vertical=3; hb.add_theme_constant_override("separation",26); o.add_child(hb)
+	sc=ScrollContainer.new(); sc.size_flags_vertical=3; sc.size_flags_horizontal=3; sc.horizontal_scroll_mode=0; sc.follow_focus=true; hb.add_child(sc); var mm:=MarginContainer.new(); mm.size_flags_horizontal=3; mm.add_theme_constant_override("margin_right",14); sc.add_child(mm); var v:=VBoxContainer.new(); v.add_theme_constant_override("separation",9); mm.add_child(v)
+	lato=null; spec=null
+	if scheda!="luoghi": lato=VBoxContainer.new(); lato.custom_minimum_size.x=largo*(.34 if scheda!="creature" else .42); lato.size_flags_vertical=3; hb.add_child(lato); if scheda!="zaino": spec=Specchio.new(g); lato.add_child(spec)
+	call("_s_"+scheda,v); g.hud.pagT=0; pagU=""; var t:=tasto(piede(),"Indietro",func(): if posto: posto=""; apri("taccuino") else: torna(),"rosso"); if primo==null: primo=t
+func _scheda(q:String): scheda=q; posto=""; apri("taccuino")
+func gira_scheda(d:int):
+	if scr!="taccuino": return
+	var i:=0; for k in SCHEDE.size(): if SCHEDE[k][0]==scheda: i=k
+	_scheda(SCHEDE[posmod(i+d,SCHEDE.size())][0])
+func voci(p:Node,id:String): # effetti di una veste: verde quello che da', rosso quello che toglie
+	var L:=Robe.voci(id); var h:=HFlowContainer.new(); h.mouse_filter=2; h.add_theme_constant_override("h_separation",16); p.add_child(h)
+	for q in L: var l:=testo(h,q[0],19,Color(.66,.86,.55) if q[1] else Color(1,.58,.46),FB); l.autowrap_mode=0; l.size_flags_horizontal=0
+	if L.is_empty(): testo(h,"Nessun effetto",19,TEN).autowrap_mode=0
+func veste(p:Node,id:String,f,o:={})->Carta:
+	var q:=Robe.di(id); o.merge({ico=Cose.icona(q.svg),lato=60,k="veste "+id}); var k:=carta(p,q.n,q.m if o.get("lunga",true) else "",o.get("des",""),f,o); voci(k.get_child(0).get_child(1),id); return k
+func _s_addosso(v:Node):
+	var S=g.S; spec.io(); var pace:bool=g.in_pace()
+	if posto: # si sceglie cosa mettere
+		var am:=posto.begins_with("am"); var i:=int(posto.substr(2)) if am else 0; var ora:String=S.eq.am[i] if am else S.eq[posto]; capo(v,"Amuleto" if am else {testa="Testa",busto="Vesti",manto="Mantello"}[posto],"scegli cosa portare")
+		if am and ora: carta(v,"Lascia vuoto","","",_metti.bind("",i),{k="veste vuoto"})
+		for q in Robe.mie(S,"am" if am else posto): veste(v,q.id,_metti.bind(q.id,i),{sel=q.id==ora,des="nuovo" if nuove.has(q.id) else "addosso" if am and q.id!=ora and S.eq.am.has(q.id) else ""}); nuove.erase(q.id)
+		if am and Robe.mie(S,"am").is_empty(): testo(v,"Non hai amuleti. Si trovano nelle casse, fuori strada, e addosso a chi le fa la guardia.",21,TEN)
+		_somma(); return
+	if not pace: testo(v,"Con i nemici addosso non ci si cambia.",21,Color(1,.65,.5))
+	for q in Robe.POSTI: capo(v,q[1],_nuovi(S,q[0])); veste(v,S.eq[q[0]],_apri_posto.bind(q[0]),{spenta=not pace,k="posto "+q[0]})
+	var n:=Robe.posti(S); capo(v,"Amuleti",_nuovi(S,"am") if _nuovi(S,"am") else "un posto in più dopo il primo boss, un altro dopo il quarto" if n<3 else "")
+	for i in n:
+		if S.eq.am[i]: veste(v,S.eq.am[i],_apri_posto.bind("am%d"%i),{spenta=not pace,k="posto am%d"%i})
+		else: carta(v,"Posto libero","Scegli un amuleto","",_apri_posto.bind("am%d"%i),{spenta=not pace,k="posto am%d"%i})
+	_somma()
+func _nuovi(S,s:String)->String: var n:=Robe.mie(S,s).filter(func(q): return nuove.has(q.id)).size(); return "" if n==0 else "1 nuovo" if n==1 else "%d nuovi"%n
+func _apri_posto(p:String): if g.in_pace(): posto=p; apri("taccuino")
+func _metti(id:String,i:int):
+	if not g.in_pace(): return
+	Robe.metti(g.S,"am" if posto.begins_with("am") else posto,id,i); g.P.vesti(); g.P.hp=minf(g.P.hp,g.vita()); g.P.stm=minf(g.P.stm,g.fiato()); g.sfx("dodge",1.2,-4); g.salva(); posto=""; apri("taccuino")
+func _somma(): # le cifre che contano, sotto la figura
+	var S=g.S; var q:=griglia(lato,2); q.add_theme_constant_override("h_separation",20); q.add_theme_constant_override("v_separation",2)
+	for x in [["Vita",g.vita(),""],["Fiato",g.fiato(),""],["Danno",W_danno(),""],["Danno subito",g.per("subiti")*(.88 if g.ha("bronzo") else 1.0)*100,"%"]]:
+		var h:=HBoxContainer.new(); h.size_flags_horizontal=3; q.add_child(h); testo(h,x[0],21,TEN); var l:=testo(h,"%d%s"%[roundi(x[1]),x[2]],22,CH,FB); l.horizontal_alignment=2; l.size_flags_horizontal=0; l.autowrap_mode=0
+	testo(lato,"%s%s"%[Terreno.gioco().armi[S.w].n,", tempra %d"%S.temp[S.w] if S.temp.get(S.w,0) else ""],20,ORO).horizontal_alignment=1
+func W_danno()->float: return Terreno.gioco().armi[g.S.w].dmg*(1+g.S.lv.f*.11)*g.per("danno")*Robe.tempra(g.S)
+func _s_zaino(v:Node):
+	var S=g.S; var D=Terreno.gioco(); var b:Array=g.C.borsa(); var ok:bool=g.in_pace(); capo(v,"Oggetti","scegli quello da tenere in mano")
 	for k in b: carta(v,"%s ×%d"%[D.usi[k].n,S.bag[k]],D.usi[k].d,"",func(): S.uso=k; g.salva(); apri("taccuino"),{sel=S.uso==k,ico=g.hud.icona(k),k="uso "+k,em="In mano. Si usa con %s."%g.lab("uso") if S.uso==k else ""})
 	if b.is_empty(): testo(v,"Vuoto. Friselle, peperoncino e sale si trovano per terra, e a Vieste si barattano.",21,TEN)
 	capo(v,"Lama","%d di %d"%[S.lame.size(),D.armi.size()] if ok else "non si cambia con i nemici addosso"); lame(v,func(k):
 		if k!=S.w and g.in_pace(): S.w=k; g.P.lama(k); g.sfx("pick"); g.salva(); apri("taccuino")
 	,ok)
-	capo(v,"Oggetti chiave","%d di %d"%[S.rel.size(),D.rel.size()])
-	for r in D.rel:
-		if S.rel.has(r.id): carta(v,r.n,r.m,"",null,{stile="blu",ico=Cose.icona(r.svg),lato=68,c=Color(.75,.92,1),em=r.get("e",""),nota=true})
-	if S.rel.is_empty(): testo(v,"Si trovano nelle colonne di luce azzurra e battendo i boss.",21,TEN)
-	var P:Array=D.pag.filter(func(p): return p.has("id")); var aree:=[]; var nuo:Carta=null; capo(v,"Taccuino","%d pagine su %d"%[S.letti.size(),P.size()]); testo(v,"Le altre si aggiungono passando vicino ai libri aperti.",21,TEN)
-	for p in P: if not p.a in aree: aree.append(p.a)
-	for a in aree:
-		var L:=P.filter(func(p): return p.a==a); var T:=L.filter(func(p): return S.letti.has(p.id)); capo(v,a,"%d di %d"%[T.size(),L.size()])
+	capo(lato,"Oggetti chiave","%d di %d"%[S.rel.size(),D.rel.size()]); testo(lato,"Fanno effetto da soli, sempre.",20,TEN); var s2:=ScrollContainer.new(); s2.size_flags_vertical=3; s2.horizontal_scroll_mode=0; s2.follow_focus=true; lato.add_child(s2); var q:=VBoxContainer.new(); q.size_flags_horizontal=3; q.add_theme_constant_override("separation",8); s2.add_child(q)
+	for r in D.rel: if S.rel.has(r.id): carta(q,r.n,r.m,"",null,{stile="blu",ico=Cose.icona(r.svg),lato=56,c=Color(.75,.92,1),em=r.get("e",""),nota=true})
+	if S.rel.is_empty(): testo(q,"Si trovano nelle colonne di luce azzurra e battendo i boss.",21,TEN)
+func _s_aspetto(v:Node):
+	var A:Dictionary=g.S.asp; spec.io(); testo(v,"Chi sei, quando ti svegli in un paese che dorme.",22,TEN)
+	_scegli_asp(v,"Corpo","corpo",["Largo","Stretto"]); _tinte(v,"Pelle","pelle",Corpo.PELLI); _scegli_asp(v,"Capelli","chioma",Corpo.TAGLI); _tinte(v,"Colore dei capelli","cap",Corpo.CHIOME); _scegli_asp(v,"Barba","barba",Corpo.BARBE); _tinte(v,"Fascia e fazzoletto","tinta",Corpo.TINTE)
+	testo(v,"Cappelli, vesti e mantelli si cambiano dalla scheda Addosso.",20,TEN)
+	var S=g.S; capo(v,"Doti","livello %d"%(g.livelli()+1)); var q:=griglia(v,2)
+	for k in LV: carta(q,"%s %d"%[LV[k][0],S.lv[k]+1],LV[k][1],"",null,{nota=true,k="dote "+k})
+func _asp(k:String,i:int): g.S.asp[k]=i; g.P.vesti(); g.salva(); apri("taccuino")
+func _scegli_asp(p:Node,nome:String,k:String,L:Array):
+	capo(p,nome); var h:=riga(p)
+	for i in L.size(): var c:=carta(h,L[i],"","",_asp.bind(k,i),{sel=g.S.asp[k]==i,s=21,k="asp %s %d"%[k,i]}); c.size_flags_horizontal=0; for l in c.find_children("*","Label",true,false): l.autowrap_mode=0
+func _tinte(p:Node,nome:String,k:String,L:Array):
+	capo(p,nome); var h:=riga(p)
+	for i in L.size():
+		var c:=Carta.new("carta"); c.sel=g.S.asp[k]==i; c.chiave="asp %s %d"%[k,i]; h.add_child(c); var r:=ColorRect.new(); r.color=Color.hex((L[i]<<8)|255); r.custom_minimum_size=Vector2(46,34); r.mouse_filter=2; c.add_child(r); c.scelta.connect(_asp.bind(k,i))
+func _s_creature(v:Node):
+	var S=g.S; var D=Terreno.gioco(); var n:=0; for q in D.best: if g.grado_di(q.id)>1: n+=1
+	capo(v,"Creature","%d di %d"%[n,D.best.size()]); testo(v,"Chi le sogna non sa di sognarle. Più ne batti, più ne sai: chi conosci bene prende il 5% di danno in più.",21,TEN)
+	if chi=="" or not D.et.has(chi): chi=D.best[0].id; for q in D.best: if g.grado_di(q.id)>0: chi=q.id; break
+	for l in D.luoghi:
+		var L:Array=D.best.filter(func(q): return q.l==l.a)
+		if L.is_empty(): continue
+		capo(v,l.a); var gr:=griglia(v,2)
+		for q in L:
+			var u:int=g.grado_di(q.id); var k:=carta(gr,D.et[q.id].n if u else "Mai incontrata",["Dorme ancora","Vista","%d battute"%S.best.get(q.id,0),"%d battute, studiata"%S.best.get(q.id,0),"Conosciuta"][u] if not D.et[q.id].has("boss") or u<2 else "Boss, battuto",""
+				,_mostra_chi.bind(q.id,true),{k="best "+q.id,s=21,c=CH if u else TEN}); k.focus_entered.connect(_mostra_chi.bind(q.id))
+			if q.id==chi: primo=k
+	_mostra_chi(chi,true)
+var in_mostra:=""
+func _mostra_chi(id:String,forza:=false):
+	if id==in_mostra and not forza or spec==null or not is_instance_valid(spec): return
+	in_mostra=id; chi=id; var u:int=g.grado_di(id); spec.creatura(id,u==0); while lato.get_child_count()>1: var x:=lato.get_child(1); lato.remove_child(x); x.queue_free()
+	var q:Dictionary; for z in Terreno.gioco().best: if z.id==id: q=z
+	testo(lato,Terreno.gioco().et[id].n if u else "Mai incontrata",30,CH,FT)
+	testo(lato,q.t if u>1 else "Battila per sapere chi era." if u else "Qualcosa si muove nel sonno di qualcuno, a %s."%q.l,21,CH if u>1 else TEN)
+	if u>2: testo(lato,q.c,21,ORO)
+	elif u==2: testo(lato,"Ancora %d per sapere come si batte."%(g.STUDIO-g.S.best[id]),20,TEN)
+	if u==3: testo(lato,"Ancora %d per conoscerla bene."%(g.NOTO-g.S.best[id]),20,TEN)
+func _s_luoghi(v:Node):
+	var S=g.S; var D=Terreno.gioco(); var nuo:Carta=null; capo(v,"Taccuino","%d pagine su %d"%[S.letti.size(),D.pag.filter(func(p): return p.has("id")).size()]); testo(v,"Le pagine si aggiungono passando vicino ai libri aperti.",21,TEN)
+	for l in D.luoghi:
+		var L:Array=D.pag.filter(func(p): return p.get("a","")==l.a); var T:=L.filter(func(p): return S.letti.has(p.id))
+		if T.is_empty() and not l.f.any(func(i): return S.seen[int(i)]): continue
+		var ca:Array=D.casse.filter(func(q): return q.a==l.a); var testa:=testo(v,l.a,38,CH,FT); testa.add_theme_constant_override("line_spacing",-8)
+		testo(v,l.t,22); testo(v,"Pagine %d di %d"%[T.size(),L.size()]+("     Casse %d di %d"%[ca.filter(func(q): return S.casse.has(q.id)).size(),ca.size()] if ca else ""),20,ORO,FB); var gr:=griglia(v,2)
 		for p in T:
-			var k:=carta(v,p.n,p.m,"",null,{c=ORO,nota=true})
+			var k:=carta(gr,p.n,p.m,"",null,{c=ORO,nota=true,k="pag "+p.id}); k.size_flags_vertical=1
 			if p.id==pagU: nuo=k
-	if primo==null or nuo: primo=nuo
-	g.hud.pagT=0; pagU=""; var t:=tasto(piede(),"Indietro",torna,"rosso"); if primo==null: primo=t
+			if primo==null: primo=k
+	if nuo: primo=nuo
+func tempra(v:Node): # la lama che hai in mano, al fuoco
+	var S=g.S; var n:int=S.temp.get(S.w,0); var A=Terreno.gioco().armi[S.w]
+	if S.ferro==0 and n==0: return
+	capo(v,"Tempra","ferro battuto: %d"%S.ferro)
+	if n>=Robe.TEMPRA.size(): testo(v,"%s non può diventare migliore di così."%A.n,21,TEN); return
+	var c:Array=Robe.TEMPRA[n]; carta(v,"%s, tempra %d"%[A.n,n+1],"8% di danno in più, solo per questa lama.","%d ferro, %d lacrime"%c,_tempra,{spenta=S.ferro<c[0] or S.tears<c[1],rosso=true,k="tempra"})
+func _tempra():
+	var S=g.S; var n:int=S.temp.get(S.w,0); if n>=Robe.TEMPRA.size() or S.ferro<Robe.TEMPRA[n][0] or S.tears<Robe.TEMPRA[n][1]: return
+	S.ferro-=Robe.TEMPRA[n][0]; S.tears-=Robe.TEMPRA[n][1]; S.temp[S.w]=n+1; g.salva(); g.sfx("grind"); g.sfx("perfect"); apri("fuoco")
 func _comandi():
 	var v:=pannello("Comandi"); var q:=griglia(v); q.add_theme_constant_override("h_separation",18)
 	for r in REGOLE: var l:=testo(q,r[0],21,ORO,FB); l.size_flags_horizontal=0; l.custom_minimum_size.x=200; testo(q,r[1],21)
@@ -213,6 +318,12 @@ func comando(e:InputEvent):
 	if e is InputEventJoypadMotion or e is InputEventJoypadButton and e.button_index in [11,12,13,14]: get_viewport().set_input_as_handled(); return # le direzioni del controller le legge _process
 	if e is InputEventKey and sc: sc.follow_focus=true
 	if e.is_echo() and not (e.is_action("ui_up") or e.is_action("ui_down") or e.is_action("ui_left") or e.is_action("ui_right")): return
+	if scr=="taccuino" and e.is_pressed() and not e.is_echo(): # schede: Q ed E, o i tasti dorsali
+		var dv:=0
+		if e is InputEventKey: dv=-1 if e.physical_keycode==KEY_Q else 1 if e.physical_keycode==KEY_E else 0
+		elif e is InputEventJoypadButton: dv=-1 if e.button_index==9 else 1 if e.button_index==10 else 0
+		if dv: get_viewport().set_input_as_handled(); gira_scheda(dv); return
+		if e.is_action_pressed("diario"): posto=""
 	if e.is_action_pressed("ui_cancel") or e.is_action_pressed("pausa") or scr=="taccuino" and e.is_action_pressed("diario"): get_viewport().set_input_as_handled(); indietro()
 func _process(dt:float):
 	if scr=="" or cap!=null or g.prova() and not tast: dirP=""; return

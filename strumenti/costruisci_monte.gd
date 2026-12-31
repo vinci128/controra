@@ -120,6 +120,10 @@ func tetto(g:Geo,T:Transform3D,w:float,d:float,h:float,c:Color,m:Color): # due f
 	var v:=func(x,y,z): return T*Vector3(x,y,z)
 	var e:=w/2+.2; var p:=d/2+.15
 	quad(g,v.call(-e,-.1,p),v.call(0,h,p),v.call(0,h,-p),v.call(-e,-.1,-p),c); quad(g,v.call(0,h,p),v.call(e,-.1,p),v.call(e,-.1,-p),v.call(0,h,-p),c)
+	var o:=P("fino",T.origin.x,T.origin.z); var nn:=int(2*p/.45) # canali di coppi e colmo
+	for i in nn+1: for s in [-1,1]:
+		var z:=-p+i*2*p/nn; var a:Vector3=v.call(0,h+.05,z); var b:Vector3=v.call(s*(e+.04),-.06,z); var q:=(b-a).normalized(); var t:=T.basis.z*.085; o.tubo([[a,t,t.cross(q)*(1.0 if s>0 else 1.0),c],[b,t,t.cross(q),c.lightened(.06)]],5)
+	o.tubo([[v.call(0,h+.06,p+.05),T.basis.x*.12,T.basis.y*.12,c],[v.call(0,h+.06,-p-.05),T.basis.x*.12,T.basis.y*.12,c]],6)
 	g.tri(v.call(-w/2,0,d/2),v.call(w/2,0,d/2),v.call(0,h,d/2),m); g.tri(v.call(w/2,0,-d/2),v.call(-w/2,0,-d/2),v.call(0,h,-d/2),m)
 # corridoio voltato da a a b (centro del pavimento), largo w
 func galleria(a:Vector3,b:Vector3,w:float,hs:float,k:float,c:Array):
@@ -166,6 +170,7 @@ func terreno():
 func posa(g:Geo,n:String,m:Material,col:=true):
 	if g.v.is_empty(): return
 	var me:=g.mesh(); var mi:=MeshInstance3D.new(); mi.mesh=salva(me,n); mi.material_override=m; nodo(R.get_node("Mondo"),mi,n)
+	if n.begins_with("fino"): mi.cast_shadow=0; mi.visibility_range_end=80
 	if m==LU: mi.cast_shadow=0
 	if col: var b:=StaticBody3D.new(); nodo(mi,b,"Corpo"); var s:=CollisionShape3D.new(); var cp:=ConcavePolygonShape3D.new(); cp.backface_collision=true; cp.set_faces(g.v); s.shape=salva(cp,n+"_forma"); nodo(b,s,"Forma")
 func altrove(f:Dictionary,x:float,z:float)->bool:
@@ -212,9 +217,24 @@ func casa(p:Vector3,n:Vector2,w:float,h:float,d:float,vicina:=true)->bool:
 	var y:=3.4
 	while y<h-.3:
 		for a in ([-.25,.25] if w>3.6 else [0.0]):
-			if rng.randf()<.75: var acc:=rng.randf()<.16; sc_t(P("luce",p.x,p.z) if acc else g,T,a*w,y,f+.02,.66,.95,.1,Geo.col(0xffa850) if acc else SC); sc_t(g,T,a*w,y-.56,f+.06,.95,.1,.2,caso(PI_))
+			if rng.randf()<.75: var acc:=rng.randf()<.16; sc_t(P("luce",p.x,p.z) if acc else g,T,a*w,y,f+.02,.66,.95,.1,Geo.col(0xffa850) if acc else SC); infissi(T*Transform3D(Basis(),Vector3(a*w,y,f+.05)),.66,.95,col)
 		y+=2.5
+	if not vicina: return true
+	# da vicino: zoccolo, cornicione, pannelli e maniglia, gradino, pluviale, coppi in rilievo, finestre sui fianchi
+	var o:=P("sfondo",p.x,p.z); var L:=P("legno",p.x,p.z); sc_t(o,T,0,.3,f+.02,w,.7,.1,caso(PI_)); sc_t(o,T,0,h-.14,f+.05,w+.08,.16,.16,caso(PI_)); sc_t(o,T,pt,.04,f+.3,1.5,.14,.6,caso(PI_))
+	for s in [-1,1]: for q in [[.45,.6],[1.15,.62],[1.72,.32]]: sc_t(o,T,pt+s*.23,q[0],f+.11,.36,q[1],.04,col.lightened(.06))
+	sc_t(L,T,pt+.07,1.05,f+.15,.05,.13,.05,FE); sc_t(L,T,w/2-.2,h/2,f+.07,.09,h-.3,.09,Geo.col(0x6b5a4a))
+	for s in [-1,1]: if rng.randf()<.7 and h>3.6: var F:=T*Transform3D(Basis(Vector3.UP,s*PI/2),Vector3(s*(w/2+.03),h*.62,rng.randf_range(-.2,.2)*d)); sc_t(o,F,0,0,-.02,.62,.9,.06,SC); infissi(F,.62,.9,col)
+	if h>5.2 and w>3.6 and rng.randf()<.4: # balconcino di ferro
+		sc_t(o,T,-.25*w,2.86,f+.3,1.2,.1,.6,caso(PI_)); for i in 9: sc_t(L,T,-.25*w-.56+i*.14,3.3,f+.57,.025,.8,.025,FE)
+		for s in [-1,1]: sc_t(L,T,-.25*w+s*.57,3.3,f+.32,.025,.8,.5,FE); sc_t(o,T,-.25*w+s*.4,2.7,f+.18,.12,.24,.34,caso(PI_))
+		sc_t(L,T,-.25*w,3.72,f+.57,1.2,.04,.04,FE)
 	return true
+func infissi(T:Transform3D,w:float,h:float,im:Color): # cornice, davanzale, telaio e spesso le imposte aperte; T al centro del vano
+	var g:=P("sfondo",T.origin.x,T.origin.z); var k:=caso(PI_); sc_t(g,T,0,h/2+.08,.03,w+.3,.16,.14,k); sc_t(g,T,0,-h/2-.06,.08,w+.36,.12,.26,k)
+	for s in [-1,1]: sc_t(g,T,s*(w/2+.06),0,.02,.12,h,.12,k)
+	var L:=P("legno",T.origin.x,T.origin.z); sc_t(L,T,0,0,.01,.05,h,.05,Geo.col(0x5a4030)); sc_t(L,T,0,h*.14,.01,w,.05,.05,Geo.col(0x5a4030))
+	if rng.randf()<.45: for s in [-1,1]: sc_t(g,T,s*(w*.75+.12),0,.05,w*.5,h,.05,im); for i in 5: sc_t(g,T,s*(w*.75+.12),-h/2+h*(i+.5)/5,.085,w*.4,h*.07,.03,im.darkened(.25))
 func sc_t(g:Geo,T:Transform3D,x:float,y:float,z:float,sx:float,sy:float,sz:float,k:Color):
 	if sx>0: g.scatola(T*Transform3D(Basis(),Vector3(x,y,z)),Vector3(sx,sy,sz),k)
 # fila di case a schiera, facciate lungo a-b

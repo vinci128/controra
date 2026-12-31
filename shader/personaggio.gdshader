@@ -4,7 +4,7 @@ shader_type spatial;
 uniform float pietra=0.0; uniform vec3 pelle:source_color=vec3(0.);
 uniform vec3 occhi:source_color=vec3(1.);
 uniform vec3 lampo=vec3(0.);
-uniform float crepe=0.0;
+uniform float crepe=0.0; global uniform vec4 orlo_cielo; // luce del cielo sui contorni, un valore per luogo: stacca le figure dal fondo scuro
 uniform float svanisci=0.0; uniform vec3 tinta=vec3(1.);
 varying vec3 q; varying float al;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -21,10 +21,14 @@ void fragment(){
 		vec2 tr=q.y>1.2&&abs(q.x)>.24?q.yx:q.xy;vec2 fw=fwidth(tr*430.);float t=sin(tr.x*430.+q.z*430.)*sin(tr.y*430.)*(1.-clamp(max(fw.x,fw.y)*.7,0.,1.));
 		c=mix(c*(1.+.2*t),cl,legno);ro=mix(.93,.48,legno);
 	}
+	// rilievo di trama, legno e pietra, preso dalla grana stessa
+	float al2=dot(c,vec3(.35,.5,.15))/max(dot(b,vec3(.35,.5,.15)),.01);vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);float sx=dFdx(al2),sy=dFdy(al2);vec3 r1=cross(dy,NORMAL),r2=cross(NORMAL,dx);float dt=dot(dx,r1);
+	float vic=1.-smoothstep(3.,12.,length(VERTEX));if(abs(dt)>1e-9)NORMAL=normalize(abs(dt)*NORMAL-sign(dt)*(sx*r1+sy*r2)*.006*vic);
 	c*=tinta;ALBEDO=c;ROUGHNESS=ro;SPECULAR=.35;
 	vec3 e=lampo;
 	if(al<.5){ALBEDO=vec3(.02);e+=occhi*2.6;}
 	if(pietra>.5){float k=abs(no(q*7.)-.5)+abs(no(q*17.+3.)-.5)*.35;e+=occhi*crepe*smoothstep(.055,.0,k)*(1.2+.5*sin(TIME*3.));}
-	EMISSION=e;
+	vec3 su=(INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz;float fr=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.6);
+	EMISSION=e+orlo_cielo.rgb*orlo_cielo.a*fr*(.45+.55*clamp(su.y*.8+.4,0.,1.));
 	RIM=.25;RIM_TINT=.4;
 }

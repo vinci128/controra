@@ -2,7 +2,7 @@ class_name Geo
 # Costruisce mesh low poly a facce piatte, con colori per vertice e (se servono) ossa
 var v:=PackedVector3Array(); var n:=PackedVector3Array(); var c:=PackedColorArray()
 var os:=PackedInt32Array(); var ps:=PackedFloat32Array(); var pelle:=false; var varia:=.05
-var rng:=RandomNumberGenerator.new()
+var rng:=RandomNumberGenerator.new(); var fine:=false # fine = corpi piu' tondi: anelli di mezzo e piu' lati nei tubi
 func _init(con_ossa:=false,seme:=1): pelle=con_ossa; rng.seed=seme
 static func col(h:int)->Color: return Color.hex((h<<8)|255).srgb_to_linear()
 func tri(a:Vector3,b:Vector3,d:Vector3,k:Color,p:=[]):
@@ -19,6 +19,8 @@ func tri(a:Vector3,b:Vector3,d:Vector3,k:Color,p:=[]):
 				os.append(ks[j] if j<ks.size() else 0); ps.append(w[ks[j]]/tot if j<ks.size() else 0.0)
 # anelli: [centro, asse U, asse V, colore, pesi]; il verso e' U x V = avanti lungo il tubo
 func tubo(r:Array,lati:=8,chiudi_a:=true,chiudi_b:=true,irr:=0.0,quadro:=0.0,giro:=0.0):
+	if fine and lati>=6 and quadro==0.0:
+		lati=int(ceil(lati*1.5)); if r.size()>=3: r=_infitti(r)
 	var P:=[]
 	for a in r:
 		var q:=[]
@@ -42,6 +44,20 @@ func tubo(r:Array,lati:=8,chiudi_a:=true,chiudi_b:=true,irr:=0.0,quadro:=0.0,gir
 			var k:=(i+1)%lati
 			if not e[2]: tri(a[0],P[e[1]][k],P[e[1]][i],a[3],[w,w,w] if pelle else [])
 			else: tri(a[0],P[e[1]][i],P[e[1]][k],a[3],[w,w,w] if pelle else [])
+# un anello in mezzo a ogni coppia, sulla curva che passa per i vicini
+func _infitti(r:Array)->Array:
+	var o:=[]
+	for j in r.size()-1:
+		var a=r[j]; var b=r[j+1]; var p=r[maxi(j-1,0)]; var d=r[mini(j+2,r.size()-1)]; o.append(a); var q:=[]
+		for e in 3: q.append(((a[e] as Vector3)+b[e])*.5+((a[e] as Vector3)-p[e]+b[e]-d[e])*.045)
+		q.append(a[3])
+		if pelle:
+			var w:Dictionary=a[4]; var u:Dictionary=b[4]; var t:={}; for k in w: t[k]=float(w[k])
+			for k in u: t[k]=t.get(k,0.0)+u[k]
+			var ks:=t.keys(); ks.sort_custom(func(x,y): return t[x]>t[y]); var f:={}; for i in mini(4,ks.size()): f[ks[i]]=t[ks[i]]
+			q.append(f)
+		o.append(q)
+	o.append(r[-1]); return o
 func scatola(t:Transform3D,s:Vector3,k:Color,w={},rastr:=1.0):
 	var h:=s*.5; var r:=[]
 	for y in [-1,1]:

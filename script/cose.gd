@@ -17,6 +17,13 @@ func modello(k:String)->Mesh:
 		"oil":
 			q.tubo([R(0,.13,0xd9b23a),R(.05,.18,0xe9c94a),R(.18,.17,0xe9c94a),R(.27,.09,0xf6e6a0),R(.38,.065,0xf6e6a0),R(.4,.085,0xf6e6a0),R(.43,.085,0xf6e6a0)],9)
 			q.tubo([R(.42,.055,0x8a5a32),R(.52,.06,0x8a5a32)],7)
+		"cassa":
+			for y in 3: q.scatola(Transform3D(Basis(),Vector3(0,.09+y*.165,0)),Vector3(.98,.16,.56),Geo.col([0x6a4526,0x7a5230,0x6f4a2a][y]))
+			for x in [-.4,.4]: q.scatola(Transform3D(Basis(),Vector3(x,.25,0)),Vector3(.07,.51,.59),Geo.col(0x3a3130))
+			q.scatola(Transform3D(Basis(),Vector3(0,.42,.29)),Vector3(.13,.15,.04),Geo.col(0xc99a45)); q.scatola(Transform3D(Basis(),Vector3(0,.49,0)),Vector3(.86,.02,.44),Geo.col(0x1c1210))
+		"coperchio":
+			q.scatola(Transform3D(Basis(),Vector3(0,.05,.27)),Vector3(1.02,.1,.6),Geo.col(0x7a5230)); q.scatola(Transform3D(Basis(),Vector3(0,.12,.27)),Vector3(.98,.06,.42),Geo.col(0x6a4526))
+			for x in [-.4,.4]: q.scatola(Transform3D(Basis(),Vector3(x,.08,.27)),Vector3(.075,.17,.62),Geo.col(0x3a3130))
 		"tears": q.tubo([R(0,.05,0x8fdcff),R(.05,.12,0x8fdcff),R(.14,.14,0xa8e6ff),R(.24,.09,0xc4f0ff),R(.4,.005,0xe8fbff)],8)
 		"frisella":
 			for j in 2:
@@ -58,7 +65,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; tes=null; persa=null
+	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; tes=null; persa=null
 	if g.S==null: return
 	for i in D.items.size():
 		var q=D.items[i]
@@ -76,6 +83,7 @@ func prepara():
 	for q in D.gente:
 		if Terreno.zona_di(q.z)!=g.zona or not Gente.c_e(self,q.id): continue
 		persona(q)
+	for q in D.casse: if Terreno.zona_di(q.z)==g.zona: cassa(q)
 	for q in D.gatte:
 		if Terreno.zona_di(q.z)==g.zona and Gente.passi(self,"gatta_"+q.id)==0 and not g.ha("masciaro"): gatta(q)
 	for q in D.gente:
@@ -85,6 +93,7 @@ func prepara():
 	if g.zona=="terra": _teatrino()
 	if g.zona=="monte": _quarantana()
 	if g.zona=="tremiti": _berte()
+	if g.zona=="vieste" and S().boss.get("pizzomunno",false): _gozzo()
 	posa_tesoro(); aggiorna()
 # cancelli di ferro che si aprono da una parte sola. verso: da dove si aprono verso l'altra parte
 func porta(q):
@@ -94,11 +103,18 @@ func porta(q):
 		for i in ns+1: var x:float=-s*l*i/ns; m.scatola(Transform3D(Basis(),Vector3(x,1.25,0)),Vector3(.045,2.7,.045),k); m.cono(Transform3D(Basis(),Vector3(x,2.6,0)),.045,0,.22,k,4)
 		for y in [.25,1.3,2.35]: m.scatola(Transform3D(Basis(),Vector3(-s*l/2,y,0)),Vector3(l,.07,.07),k)
 		var i:=MeshInstance3D.new(); i.mesh=m.mesh(load("res://materiali/legno.tres")); c.add_child(i); L.append([c,s])
-	for e in L: e[0].rotation.y=e[1]*1.75 if S().porte.has(q.id) else 0.0
+	for e in L: e[0].rotation.y=e[1]*1.75 if aperta(q,S()) else 0.0
 	por.append({q=q,n=n,L=L})
+# una porta con "mini" o "boss" la tiene chiusa quel nemico: cade lui, si apre lei
+static func aperta(q,s)->bool: return s.porte.has(q.id) or q.has("boss") and s.boss.get(q.boss,false) or q.has("mini") and (s.mini.has(q.mini) or s.boss.get("pizzomunno",false))
+func apri_mini(t:String):
+	for p in por: if p.q.get("mini","")==t: g.T.cancello(int(p.q.g),false); _gira(p); g.sfx("grind",.6,-2); g.msg("La porta della spiaggia si apre.",5)
+func apri_boss(t:String):
+	for p in por: if p.q.get("boss","")==t: _gira(p)
+func _gira(p): for e in p.L: var t:=create_tween(); t.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(e[0],"rotation:y",e[1]*1.75,1.6)
 func apri(p):
 	S().porte.append(p.q.id); g.T.cancello(int(p.q.g),false); g.sfx("grind",.55,-2); g.msg("Il cancello si apre. La strada torna alla focara.",5); g.salva()
-	for e in p.L: var t:=create_tween(); t.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(e[0],"rotation:y",e[1]*1.75,1.6)
+	_gira(p)
 # i pupi scappati dal teatro: battuti una volta, tornano appesi e non girano piu'
 func pupi()->int: return S().npc.keys().filter(func(k): return str(k).begins_with("pupo_")).size()
 func pupo(i:int):
@@ -200,8 +216,11 @@ func azione():
 			if absf(f.z-g.P.position.z)<3 and d2(f.x,f.z)<2.3: a=["Riposa alla focara" if s.seen[i] else "Accendi la focara",g.riposa.bind(i)]
 		for c in cunicoli():
 			if d2(c[0],c[1])<2.4 and (c[2]=="" or s.boss.get(c[2],false)): a=[c[3],viaggia.bind(c)]
+		if a==null and not g.ha("remo") and not s.boss.get("pizzomunno",false) and d2(33.6,-618.6)<2.4: a=["Guarda la barca",guarda_barca]
 		for q in por:
-			if S().porte.has(q.q.id) or d2(q.q.x,q.q.z)>2.6: continue
+			if aperta(q.q,S()) or d2(q.q.x,q.q.z)>2.6: continue
+			if q.q.has("boss"): a=["Spingi il cancello",g.msg.bind("È chiuso. Lo tiene il Cavaliere, finché sta in piedi.",3.5)]; continue
+			if q.q.has("mini"): a=["Spingi il cancello",g.msg.bind("È sbarrato. La chiave la tiene Dragut.",3.5)]; continue
 			a=["Apri il cancello",apri.bind(q)] if (g.P.position.x-q.q.x)*q.q.verso[0]+(g.P.position.z-q.q.z)*q.q.verso[1]<0 else ["Spingi il cancello",g.msg.bind("È chiuso dall'altra parte.",3.0)]
 		if not g.E.any(func(e): return e.ai=="chase" and e.st!="dead" and g.P.dist(e)<9):
 			for q in gen:
@@ -212,6 +231,8 @@ func azione():
 	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=["Scava",scava]
 	for q in rel:
 		if d2(q.r.x,q.r.z)<1.9: a=["Raccogli l'oggetto",prendi_rel.bind(q)]
+	for q in cas:
+		if d2(q.q.x,q.q.z)<1.8 and not q.ap: a=["Apri la cassa",apri_cassa.bind(q)]
 	for q in lam:
 		if d2(q.q.x,q.q.z)<1.9: a=["Raccogli la lama",_raccogli_lama.bind(q)]
 	for q in ogg:
@@ -223,6 +244,27 @@ func prendi_lama(id:String):
 	S().lame.append(id); mostra_lama(id); g.salva()
 func mostra_lama(id:String): var A:Dictionary=D.armi[id]; g.sfx("pick"); g.hud.reliquia({n=A.n,m=A.m,e="%s Si impugna dallo zaino o a una focara."%A.x,svg=A.svg})
 func _raccogli_lama(q): q.n.visible=false; lam.erase(q); prendi_lama(q.q.id)
+# ---- casse: una cassapanca col coperchio, che resta aperta ----
+var cas:=[]
+func cassa(q):
+	var ap:bool=S().casse.has(q.id); var n:=_posa(q.x,q.z); n.rotation.y=q.y; var m:=MeshInstance3D.new(); m.mesh=modello("cassa"); n.add_child(m); var c:=MeshInstance3D.new(); c.mesh=modello("coperchio"); c.position=Vector3(0,.5,-.27); n.add_child(c); var l=null
+	if ap: c.rotation.x=-1.75
+	else: l=alone(Color(1,.72,.34),.9,2.6); n.add_child(l)
+	cas.append({q=q,n=n,c=c,l=l,ap=ap})
+func apri_cassa(q):
+	q.ap=true; S().casse.append(q.q.id); g.sfx("stag",.7,-8); if q.l: q.l.queue_free()
+	var tw:=create_tween(); tw.tween_property(q.c,"rotation:x",-1.75,.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); g.lampi.getta(q.n.position+Vector3.UP*.7,18,Color(2.4,1.7,.6),1.8,.8,-1.4,.03); g.salva(); g.poi(.5,ricevi.bind(q.q.d))
+func ricevi(d:Dictionary): # veste, ferro, lacrime, usi
+	var L:=[]
+	if d.has("lacrime"): S().tears+=int(d.lacrime); L.append("%d lacrime d'ulivo."%d.lacrime)
+	if d.has("uso"): dai(d.uso,int(d.get("n",1))); L.append("%s ×%d."%[D.usi[d.uso].n,int(d.get("n",1))])
+	if d.has("ferro"): S().ferro+=int(d.ferro); L.append("Ferro battuto ×%d: a una focara tempra una lama."%d.ferro)
+	if L: g.msg(" ".join(L),6)
+	if d.has("veste"): veste(d.veste)
+	g.sfx("pick"); g.salva()
+func veste(id:String):
+	if S().robe.has(id): return
+	S().robe.append(id); var v:=Robe.di(id); g.M.nuove[id]=true; g.hud.reliquia({n=v.n,m=v.m,e=Robe.dillo(id)+". Si mette dallo zaino.",svg=v.svg}); g.salva()
 func prendi_rel(q): q.n.visible=false; rel.erase(q); trova(q.r.id)
 func raccogli(q):
 	S().items.append(q.i); q.n.visible=false; ogg.erase(q); g.sfx("pick")
@@ -248,16 +290,36 @@ func cunicoli()->Array:
 	var p=D.punti; var b=S().boss; var F=D.focare[4]; var u=p.uscita
 	return [[p.pes[0],p.pes[1],"dama","Scendi nelle segrete","segrete",[p.su[0],p.su[1]+1.6,0.0,"Segrete del castello"]],
 		[p.su[0],p.su[1],"","Risali nel cortile","",[p.pes[0]+2,p.pes[1],PI/2,"Castello di Peschici"]],
-		[p.giu[0],p.giu[1],"","Prendi la strada di Vieste","vieste",[0.0,1998.4,0.0,"Vieste"]],
-		[0.0,1996.4,"","Torna a Calena","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Calena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
-		[u[0],u[1],"pizzomunno","Prendi la strada del monte","monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
-		[0.0,2601.2,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [0.0,1998.4,0.0,"Vieste"]],
-		[33.6,-618.6,"pizzomunno","Sali sulla barca per le Tremiti","tremiti",[0.0,3002.6,0.0,"San Nicola"]],
+		[p.giu[0],p.giu[1],"","Sali all'abbazia di Calena","calena",[0.0,3613.6,0.0,"Calena"]],
+		[34.6,2007.0,"","Torna a Calena","",[-4.0,3786.6,PI,"Piana di Calena"]],
+		[u[0],u[1],"pizzomunno","Entra nella foresta","umbra",[0.0,4203.6,0.0,"Foresta Umbra"]],
+		[0.0,2601.2,"","Scendi nella foresta","umbra",[0.0,4406.4,PI,"Foresta Umbra"]],
+		[33.6,-618.6,"" if g.ha("remo") else "pizzomunno","Sali sulla barca per le Tremiti","tremiti",[0.0,3002.6,0.0,"San Nicola"]],
 		[0.0,3000.9,"","Sali sulla barca per Peschici","",[37.0,-616.6,.6,"Baia di Peschici"]],
 		[-9.6,2784.0,"gargano","Scendi nelle cripte, verso gli ulivi","uliveto",[0.0,-74.6,0.0,D.focare[0].n]],
 		[0.0,-77.6,"","Prendi la strada del monte","monte",[-7.8,2784.0,PI/2,"Grotta dell'Arcangelo"] if b.get("gargano",false) else [0.0,2602.8,0.0,"Monte Sant'Angelo"]],
 		[0.0,266.0,"tarantata","Prendi la strada del Salento","otranto",[0.0,918.6,0.0,"Otranto"]],
-		[0.0,915.4,"","Torna alla scogliera","",[0.0,262.5,PI,"Scogliera del trabucco"]]]
+		[0.0,915.4,"","Torna alla scogliera","",[0.0,262.5,PI,"Scogliera del trabucco"]],
+		[13.2,2239.0,"pizzomunno","Sali sulla barca per le Tremiti","tremiti",[0.0,3002.6,0.0,"San Nicola"]],
+		[-6.4,3000.9,"pizzomunno","Sali sulla barca per Vieste","",[10.8,2238.4,-PI/2,"Spiaggia del Pizzomunno"]],
+		[0.0,3611.0,"","Scendi nella cripta","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Calena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
+		[-4.0,3789.2,"","Prendi la strada di Vieste","vieste",[37.6,2007.0,PI/2,"Vieste"]],
+		[0.0,4201.4,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [37.6,2007.0,PI/2,"Vieste"]],
+		[0.0,4409.0,"","Prendi la strada del monte","monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
+		[-54.0,4301.8,"","Prendi il tratturo per Calena","",[46.8,3777.4,PI,"Colle di Sant'Elia"]],
+		[47.0,3779.6,"","Prendi il tratturo per la foresta","",[-53.8,4304.4,0.0,"Foresta Umbra"]]]
+func guarda_barca(): # il remo ce l'ha Pizzomunno
+	g.sfx("v_berta",.9,-14); g.msg("La barca c'è, il remo no: se l'è preso il gigante che aspetta a Vieste. Dal largo, dove stanno le Tremiti, piange un neonato. Poi un altro.",9)
+# il gozzo sulla spiaggia del Pizzomunno, dalla parte del mare
+func _gozzo():
+	var n:=_posa(15.6,2239); n.position.y=g.T.quota(12.5,2239)-.25; n.rotation=Vector3(0,.4,.12); n.scale=Vector3.ONE*1.15; var q:=Geo.new(false,8); q.varia=.05; var V:=[]; var B:=Geo.col(0xe8e0cc); var L:=Geo.col(0x5a4030)
+	var F:=func(a,b,c,d,k): q.tri(a,b,d,k); q.tri(b,c,d,k)
+	for i in 9: var u:=i/8.0*2-1; var w:=.85*sqrt(maxf(.02,1-pow(absf(u),2.6))); var su:=.72+.35*u*u; V.append([Vector3(0,.12*u*u,u*2.1),Vector3(w*.62,.3+.1*u*u,u*2.2),Vector3(w,su,u*2.35),Vector3(-w*.62,.3+.1*u*u,u*2.2),Vector3(-w,su,u*2.35)])
+	for i in 8:
+		for l in [[0,1],[1,2],[0,3],[3,4]]: var k:=Geo.col(0x2f6a8a) if l[1] in [2,4] else B; var fu:bool=l[1]<3; F.call(V[i][l[0]],V[i+1][l[0]],V[i+1][l[1]],V[i][l[1]],k if fu else L); F.call(V[i][l[1]],V[i+1][l[1]],V[i+1][l[0]],V[i][l[0]],L if fu else k)
+	for u in [-.8,.5]: q.scatola(Transform3D(Basis(),Vector3(0,.55,u)),Vector3(1.35,.06,.32),L)
+	q.tubo([[Vector3(.5,.7,-1.6),Vector3(.035,0,0),Vector3(0,.035,0),L],[Vector3(.25,.8,1.7),Vector3(.035,0,0),Vector3(0,.035,0),L]],6); q.scatola(Transform3D(Basis(),Vector3(.55,.69,-1.9)),Vector3(.2,.04,.7),B) # il remo
+	var m:=MeshInstance3D.new(); m.mesh=q.mesh(_mat(.1)); n.add_child(m)
 func viaggia(c):
 	var A=c[5]; g.mira=null
 	if c[4]!="" and not S().scene.has(c[4]): g.scena(c[4],g.passa.bind(A[0],A[1],A[2],A[3]))

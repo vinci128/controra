@@ -17,6 +17,7 @@ func applica(n:String,Z:Node3D):
 		for k in ["basso","medio","alto","orlo_nubi","sole"]: m.set_shader_parameter(k,ve(c[k]))
 		for k in ["nubi","fuoco_sole","verso_sole"]: m.set_shader_parameter(k,c[k])
 		so.transform.basis=Basis.looking_at(-ve(c.luce if c.has("luce") else c.sole).normalized())
+	var o:Array=L.get("orlo",[.6,.7,.9,.2]); RenderingServer.global_shader_parameter_set("orlo_cielo",Vector4(o[0],o[1],o[2],o[3]))
 	if L.has("sole"): so.light_color=col(L.sole); so.light_energy=L.sole[3]
 	ri.light_color=col(L.riempi); ri.light_energy=L.riempi[3]
 	a.ambient_light_color=col(L.amb); a.ambient_light_energy=L.amb[3]; a.ambient_light_sky_contribution=L.amb[4]
