@@ -3,7 +3,7 @@
 Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Fatto con Godot 4.8. La prima versione, in Three.js, è archiviata in [controra-threejs](https://github.com/vinci128/controra-threejs), con le app fino alla 1.1.2.
 
 - `./gioca.sh` avvia il gioco.
-- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, terra, salento).
+- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, monte, terra, salento).
 - Il motore non è nel repo: `strumenti/prepara-motore.sh` lo scarica in `strumenti/motore` (Linux, 1,4 GB con i modelli di esportazione).
 
 Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). `partita.json.bak` è il salvataggio prima, usato se quello buono si rovina; `partita-precedente.json` è la partita sostituita da una nuova. Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
@@ -13,6 +13,7 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `script/gioco.gd`: ciclo a 120 passi al secondo, zone, boss, telecamera, comandi, musica. `menu.gd`, `hud.gd`, `carta.gd`: interfaccia. `salva.gd`: partita, opzioni, tasti.
 - `script/giocatore.gd`, `nemico.gd`, `attore.gd`, `tiri.gd`, `zampe.gd`: combattimento. `mosse.gd`, `animatore.gd`, `pose.gd`, `corpo.gd`, `mantello.gd`: animazioni e corpi.
 - `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `gatta.gd`: scazzamurill e gatta nera.
+- `strumenti/costruisci_monte.gd` costruisce Monte Sant'Angelo (scena, griglia e risorse `monte_*`) da una pianta scritta nello script. **Sovrascrive** quella scena, le altre non le tocca.
 - `strumenti/costruisci_mondo.gd` rigenera le zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
 
 ## Licenze
@@ -41,11 +42,12 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 |---|---|
 | `combattimento` | danni, guardia, parata, schivata, Arti, oggetti, morte e rinascita |
 | `nemici <tipo,tipo>` | ogni mossa dei nemici indicati |
-| `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno) |
+| `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno, gargano) |
 | `storia` | passaggi, scene, dialoghi, salvataggio, finale |
 | `salvataggi` | premi dei boss, partita rovinata o messa da parte, opzioni |
 | `lame` | lame da trovare, indole e Arti, effetti degli oggetti chiave, suoni e avvisi |
 | `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |
+| `monte` | Monte Sant'Angelo: frecce che tornano, toro, spada dell'Arcangelo, pietre della grotta |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |

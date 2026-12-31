@@ -12,7 +12,7 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
-const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74]}
+const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72]}
 func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
 func sveglia(): verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=&"Sword_Idle"; an.stacca(.3)
 func allerta():
@@ -30,7 +30,7 @@ func ferisci(dm:float,s:float,big:bool,hv:bool):
 		elif P.a and P.st=="atk" and g.S.w=="ceppo": suona("block")
 		else: dm*=.15; s*=.4; suona("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para","Sta parando: spezza la guardia con un Forte, o passagli alle spalle.")
 	hp-=dm; num=(num if show>0 else 0.0)+dm; show=3; bagliore(Color(1,.8,.6),.5); allerta()
-	var m:=mid(1.15).lerp(P.mid(1.15),.25); var sch:Color=Color(.72,.66,.54) if Corpo.B[tipo].has("pietra") else Color(.5,.36,.22) if tipo in ["contadino","galeotto"] else Color(.3,.02,.02) if tipo in ["schermidore","tarantata"] else Color(.25,.45,.5) if tipo in ["sirena","leucasia","pescatore"] else Color(.5,.45,.4)
+	var m:=mid(1.15).lerp(P.mid(1.15),.25); var sch:Color=Color(.72,.66,.54) if Corpo.B[tipo].has("pietra") else Color(.5,.36,.22) if tipo in ["contadino","galeotto","pellegrino"] else Color(.3,.02,.02) if tipo in ["schermidore","tarantata"] else Color(.25,.45,.5) if tipo in ["sirena","leucasia","pescatore"] else Color(.5,.45,.4)
 	g.lampi.getta(m,8 if not hv else 14,Color(3,1.9,.9),5 if not hv else 7,.3,8,.028); g.schegge.getta(m,7 if not hv else 16,sch,4.2 if not hv else 6,.8,14,.06)
 	an.scossa=.22 if not hv else .4; an.scdir=randf_range(-1,1)
 	if P.reg>0: var q:=minf(P.reg,dm*g.recupero()); P.hp+=q; P.reg-=q
@@ -124,7 +124,7 @@ func regole(dt:float):
 		if rdy<=0: rdy=0; sg=d.stag*.55
 	var al:=verso(P); var vel:=(1.1 if ph2 else 1.0)*(1.16 if f3 else 1.1 if lit else 1.0); t+=dt*(asp if st=="atk" else 1.0); var v:=0.0; var ma:=al
 	if boss and st=="move" and g.boss==self:
-		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia"]; g.fase2(self)
+		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano"]; g.fase2(self)
 		elif tipo=="leucasia" and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); g.fase3(self)
 	if exec: pass
 	elif st=="phase":

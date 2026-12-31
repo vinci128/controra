@@ -1,0 +1,1002 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materiali/mondo_monte.tres" id="1_0mgmh"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_suolo.res" id="2_sfhps"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_suolo_forma.res" id="3_ratfn"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_suolo_lontano.res" id="4_fgcq4"]
+[ext_resource type="Material" path="res://materiali/suolo_chianche.tres" id="5_4ija4"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_chianche.res" id="6_41g8p"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_chianche_forma.res" id="7_0w540"]
+[ext_resource type="Material" path="res://materiali/suolo_terra.tres" id="8_26mvv"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_terra.res" id="9_jmfe6"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_terra_forma.res" id="10_sakkw"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_m1_1.res" id="11_rmuen"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_m1_1_forma.res" id="12_pfcaj"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_1_1.res" id="13_1n2b3"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_1_1_forma.res" id="14_vx6qg"]
+[ext_resource type="Material" path="res://materiali/legno.tres" id="15_naw4u"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_1_1.res" id="16_p5bvp"]
+[ext_resource type="Material" path="res://materiali/luce.tres" id="17_o3d4n"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_1_1.res" id="18_tcgxe"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_0_2.res" id="19_kdc1c"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_0_2_forma.res" id="20_cltbs"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_0_2.res" id="21_5h4gw"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_0_2.res" id="22_071if"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_m1_2.res" id="23_wdt13"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m1_2.res" id="24_hiqmi"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_0_0.res" id="25_0wea0"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_0_0_forma.res" id="26_vocvp"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_0_0.res" id="27_86ybm"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_0_1.res" id="28_i1v12"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_0_1_forma.res" id="29_jir21"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_m1_0.res" id="30_1xsp7"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_m1_0_forma.res" id="31_4rx7p"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m1_0.res" id="32_f2b0c"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_0_1.res" id="33_yjqu3"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_m1_2.res" id="34_yy2g5"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_m1_2_forma.res" id="35_j8vxl"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_0.res" id="36_4l5ss"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m2_0.res" id="37_dqlhm"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_0.res" id="38_h0ef7"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_0.res" id="39_0pma0"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_0.res" id="40_il13l"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_1_0.res" id="41_jm2vs"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_1.res" id="42_faufj"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_1.res" id="43_m6a7t"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m1_1.res" id="44_1jh5s"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_1.res" id="45_d72if"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m2_1.res" id="46_l2egn"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_2.res" id="47_7rq77"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_2.res" id="48_p6mdg"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_2.res" id="49_3pfeo"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_2.res" id="50_df6bg"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_1_2.res" id="51_cuhdd"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m2_2.res" id="52_mackk"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_m1_m1.res" id="53_nisdc"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_m1_m1_forma.res" id="54_0lklr"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_0_m1.res" id="55_3jwbd"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_0_m1_forma.res" id="56_agu7q"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_3.res" id="57_ciyhh"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_m1_3.res" id="58_asd8t"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_m1_3_forma.res" id="59_t7vib"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_0_3.res" id="60_j0mls"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_0_3_forma.res" id="61_xfl3e"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_m1_3.res" id="62_efrl1"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m1_3.res" id="63_4f32c"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_0_3.res" id="64_a2fke"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_0_3.res" id="65_c73e0"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_0_4.res" id="66_ft5tf"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_0_4_forma.res" id="67_cjx28"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_0_4.res" id="68_7f3tr"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_0_4.res" id="69_2ykv3"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_legno_m1_4.res" id="70_14rsi"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_luce_m1_4.res" id="71_ninbu"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_mondo_m1_4.res" id="72_8ptbx"]
+[ext_resource type="Shape3D" path="res://risorse/zone/monte_mondo_m1_4_forma.res" id="73_yiawt"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_4.res" id="74_lgx4y"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_5.res" id="75_cp7p8"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_5.res" id="76_ocap0"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_3.res" id="77_4phe6"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_4.res" id="78_1k78n"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_3.res" id="79_q2y2i"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_3.res" id="80_h65ce"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_1.res" id="81_m1h2h"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_4.res" id="82_8dgex"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_3.res" id="83_3jrvb"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m2_m1.res" id="84_6cdjf"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_5.res" id="85_3rx4t"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_5.res" id="86_6ljwc"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_0.res" id="87_av4m2"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_4.res" id="88_0qnq3"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_5.res" id="89_le348"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_1.res" id="90_hysbr"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_1_m1.res" id="91_de8c4"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_4.res" id="92_3d2h1"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_2.res" id="93_besbq"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_m1_m1.res" id="94_3iq4k"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_2_m1.res" id="95_hvscq"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_sfondo_0_m1.res" id="96_rk6x0"]
+[ext_resource type="FontFile" path="res://font/grenze-gotisch-latin-700-normal.woff2" id="97_lxp4b"]
+[ext_resource type="Material" path="res://materiali/mare_monte.tres" id="98_e3crs"]
+[ext_resource type="ArrayMesh" path="res://risorse/zone/monte_fascina.res" id="99_nvdxo"]
+[ext_resource type="Material" path="res://materiali/fuoco.tres" id="100_u5pgs"]
+[ext_resource type="Shader" path="res://shader/nebbia.gdshader" id="101_k0d0h"]
+[ext_resource type="Shader" path="res://shader/cielo.gdshader" id="102_b8the"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_x67jc"]
+size = Vector2(2600, 1500)
+
+[sub_resource type="QuadMesh" id="QuadMesh_6583a"]
+size = Vector2(1.7, 2.3)
+center_offset = Vector3(0, 1.05, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_q7ra8"]
+size = Vector2(1.7, 2.3)
+center_offset = Vector3(0, 1.05, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_u4nd5"]
+size = Vector2(1.7, 2.3)
+center_offset = Vector3(0, 1.05, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2dmie"]
+render_priority = 0
+shader = ExtResource("101_k0d0h")
+shader_parameter/forza = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_2bpfu"]
+size = Vector2(4.4, 5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73m5k"]
+shader = ExtResource("102_b8the")
+shader_parameter/giorno = 0.0
+shader_parameter/sole = Vector3(-0.2, 0.27, 1)
+
+[sub_resource type="Sky" id="Sky_gqt17"]
+sky_material = SubResource("ShaderMaterial_73m5k")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_d58nb"]
+background_mode = 2
+sky = SubResource("Sky_gqt17")
+ambient_light_source = 3
+ambient_light_color = Color(0.3, 0.27, 0.46, 1)
+ambient_light_sky_contribution = 0.75
+ambient_light_energy = 1.35
+tonemap_mode = 3
+tonemap_exposure = 0.95
+tonemap_white = 5.0
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 2.4
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.04
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_light_color = Color(0.24, 0.08, 0.07, 1)
+fog_density = 0.0016
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0012
+volumetric_fog_albedo = Color(0.95, 0.72, 0.62, 1)
+volumetric_fog_anisotropy = 0.62
+volumetric_fog_length = 110.0
+volumetric_fog_ambient_inject = 0.1
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.04
+
+[node name="Monte" type="Node3D" unique_id=1258172639]
+
+[node name="Mondo" type="Node3D" parent="." unique_id=669777735]
+
+[node name="mondo_suolo" type="MeshInstance3D" parent="Mondo" unique_id=185972330]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("2_sfhps")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_suolo" unique_id=1338502977]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_suolo/Corpo" unique_id=144873643]
+shape = ExtResource("3_ratfn")
+
+[node name="suolo_lontano" type="MeshInstance3D" parent="Mondo" unique_id=1529508441]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("4_fgcq4")
+
+[node name="chianche" type="MeshInstance3D" parent="Mondo" unique_id=1353060797]
+material_override = ExtResource("5_4ija4")
+mesh = ExtResource("6_41g8p")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/chianche" unique_id=917120300]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/chianche/Corpo" unique_id=2007532271]
+shape = ExtResource("7_0w540")
+
+[node name="terra" type="MeshInstance3D" parent="Mondo" unique_id=1747700356]
+material_override = ExtResource("8_26mvv")
+mesh = ExtResource("9_jmfe6")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/terra" unique_id=1098062929]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/terra/Corpo" unique_id=1932223641]
+shape = ExtResource("10_sakkw")
+
+[node name="mondo_m1_1" type="MeshInstance3D" parent="Mondo" unique_id=1421892423]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("11_rmuen")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_1" unique_id=1972796287]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_1/Corpo" unique_id=626614922]
+shape = ExtResource("12_pfcaj")
+
+[node name="mondo_1_1" type="MeshInstance3D" parent="Mondo" unique_id=1264371482]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("13_1n2b3")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_1_1" unique_id=1901128555]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_1_1/Corpo" unique_id=1738199468]
+shape = ExtResource("14_vx6qg")
+
+[node name="legno_1_1" type="MeshInstance3D" parent="Mondo" unique_id=1640270423]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("16_p5bvp")
+
+[node name="luce_1_1" type="MeshInstance3D" parent="Mondo" unique_id=2098497316]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("18_tcgxe")
+
+[node name="mondo_0_2" type="MeshInstance3D" parent="Mondo" unique_id=580686161]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("19_kdc1c")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_0_2" unique_id=2132076548]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_0_2/Corpo" unique_id=224379603]
+shape = ExtResource("20_cltbs")
+
+[node name="legno_0_2" type="MeshInstance3D" parent="Mondo" unique_id=129236988]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("21_5h4gw")
+
+[node name="luce_0_2" type="MeshInstance3D" parent="Mondo" unique_id=1444910067]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("22_071if")
+
+[node name="legno_m1_2" type="MeshInstance3D" parent="Mondo" unique_id=721877328]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("23_wdt13")
+
+[node name="luce_m1_2" type="MeshInstance3D" parent="Mondo" unique_id=1079193944]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("24_hiqmi")
+
+[node name="mondo_0_0" type="MeshInstance3D" parent="Mondo" unique_id=1823459752]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("25_0wea0")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_0_0" unique_id=1034815495]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_0_0/Corpo" unique_id=1457054110]
+shape = ExtResource("26_vocvp")
+
+[node name="luce_0_0" type="MeshInstance3D" parent="Mondo" unique_id=505841092]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("27_86ybm")
+
+[node name="mondo_0_1" type="MeshInstance3D" parent="Mondo" unique_id=1033365325]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("28_i1v12")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_0_1" unique_id=858878969]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_0_1/Corpo" unique_id=1631304584]
+shape = ExtResource("29_jir21")
+
+[node name="mondo_m1_0" type="MeshInstance3D" parent="Mondo" unique_id=319863077]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("30_1xsp7")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_0" unique_id=1946469241]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_0/Corpo" unique_id=186200886]
+shape = ExtResource("31_4rx7p")
+
+[node name="luce_m1_0" type="MeshInstance3D" parent="Mondo" unique_id=1379025102]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("32_f2b0c")
+
+[node name="luce_0_1" type="MeshInstance3D" parent="Mondo" unique_id=813339162]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("33_yjqu3")
+
+[node name="mondo_m1_2" type="MeshInstance3D" parent="Mondo" unique_id=1467712239]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("34_yy2g5")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_2" unique_id=1891082377]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_2/Corpo" unique_id=355703400]
+shape = ExtResource("35_j8vxl")
+
+[node name="sfondo_m2_0" type="MeshInstance3D" parent="Mondo" unique_id=1465116388]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("36_4l5ss")
+
+[node name="luce_m2_0" type="MeshInstance3D" parent="Mondo" unique_id=1835628199]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("37_dqlhm")
+
+[node name="sfondo_m1_0" type="MeshInstance3D" parent="Mondo" unique_id=1926216805]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("38_h0ef7")
+
+[node name="sfondo_0_0" type="MeshInstance3D" parent="Mondo" unique_id=1117596838]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("39_0pma0")
+
+[node name="sfondo_1_0" type="MeshInstance3D" parent="Mondo" unique_id=1872883544]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("40_il13l")
+
+[node name="luce_1_0" type="MeshInstance3D" parent="Mondo" unique_id=1412230839]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("41_jm2vs")
+
+[node name="sfondo_m2_1" type="MeshInstance3D" parent="Mondo" unique_id=333448305]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("42_faufj")
+
+[node name="sfondo_m1_1" type="MeshInstance3D" parent="Mondo" unique_id=1985035292]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("43_m6a7t")
+
+[node name="luce_m1_1" type="MeshInstance3D" parent="Mondo" unique_id=686786716]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("44_1jh5s")
+
+[node name="sfondo_0_1" type="MeshInstance3D" parent="Mondo" unique_id=2114484731]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("45_d72if")
+
+[node name="luce_m2_1" type="MeshInstance3D" parent="Mondo" unique_id=49446198]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("46_l2egn")
+
+[node name="sfondo_m2_2" type="MeshInstance3D" parent="Mondo" unique_id=1017891169]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("47_7rq77")
+
+[node name="sfondo_m1_2" type="MeshInstance3D" parent="Mondo" unique_id=1021795177]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("48_p6mdg")
+
+[node name="sfondo_0_2" type="MeshInstance3D" parent="Mondo" unique_id=1877592340]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("49_3pfeo")
+
+[node name="sfondo_1_2" type="MeshInstance3D" parent="Mondo" unique_id=272901166]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("50_df6bg")
+
+[node name="luce_1_2" type="MeshInstance3D" parent="Mondo" unique_id=1650480807]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("51_cuhdd")
+
+[node name="luce_m2_2" type="MeshInstance3D" parent="Mondo" unique_id=909560889]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("52_mackk")
+
+[node name="mondo_m1_m1" type="MeshInstance3D" parent="Mondo" unique_id=1445185611]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("53_nisdc")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_m1" unique_id=673570027]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_m1/Corpo" unique_id=372328466]
+shape = ExtResource("54_0lklr")
+
+[node name="mondo_0_m1" type="MeshInstance3D" parent="Mondo" unique_id=926562460]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("55_3jwbd")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_0_m1" unique_id=1844686005]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_0_m1/Corpo" unique_id=1943022677]
+shape = ExtResource("56_agu7q")
+
+[node name="sfondo_0_3" type="MeshInstance3D" parent="Mondo" unique_id=474645421]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("57_ciyhh")
+
+[node name="mondo_m1_3" type="MeshInstance3D" parent="Mondo" unique_id=1206689866]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("58_asd8t")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_3" unique_id=1381134694]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_3/Corpo" unique_id=942188325]
+shape = ExtResource("59_t7vib")
+
+[node name="mondo_0_3" type="MeshInstance3D" parent="Mondo" unique_id=165566665]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("60_j0mls")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_0_3" unique_id=1218790423]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_0_3/Corpo" unique_id=529988572]
+shape = ExtResource("61_xfl3e")
+
+[node name="legno_m1_3" type="MeshInstance3D" parent="Mondo" unique_id=2139128994]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("62_efrl1")
+
+[node name="luce_m1_3" type="MeshInstance3D" parent="Mondo" unique_id=1711856274]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("63_4f32c")
+
+[node name="legno_0_3" type="MeshInstance3D" parent="Mondo" unique_id=1691775092]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("64_a2fke")
+
+[node name="luce_0_3" type="MeshInstance3D" parent="Mondo" unique_id=1388251273]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("65_c73e0")
+
+[node name="mondo_0_4" type="MeshInstance3D" parent="Mondo" unique_id=954238968]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("66_ft5tf")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_0_4" unique_id=1997490964]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_0_4/Corpo" unique_id=410908766]
+shape = ExtResource("67_cjx28")
+
+[node name="legno_0_4" type="MeshInstance3D" parent="Mondo" unique_id=1958996716]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("68_7f3tr")
+
+[node name="luce_0_4" type="MeshInstance3D" parent="Mondo" unique_id=805279815]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("69_2ykv3")
+
+[node name="legno_m1_4" type="MeshInstance3D" parent="Mondo" unique_id=1418523367]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("70_14rsi")
+
+[node name="luce_m1_4" type="MeshInstance3D" parent="Mondo" unique_id=1743054101]
+material_override = ExtResource("17_o3d4n")
+cast_shadow = 0
+mesh = ExtResource("71_ninbu")
+
+[node name="mondo_m1_4" type="MeshInstance3D" parent="Mondo" unique_id=990949380]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("72_8ptbx")
+
+[node name="Corpo" type="StaticBody3D" parent="Mondo/mondo_m1_4" unique_id=1188058278]
+
+[node name="Forma" type="CollisionShape3D" parent="Mondo/mondo_m1_4/Corpo" unique_id=214307236]
+shape = ExtResource("73_yiawt")
+
+[node name="sfondo_1_4" type="MeshInstance3D" parent="Mondo" unique_id=486369526]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("74_lgx4y")
+
+[node name="sfondo_m2_5" type="MeshInstance3D" parent="Mondo" unique_id=941750259]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("75_cp7p8")
+
+[node name="sfondo_m1_5" type="MeshInstance3D" parent="Mondo" unique_id=221636664]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("76_ocap0")
+
+[node name="sfondo_1_3" type="MeshInstance3D" parent="Mondo" unique_id=442652848]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("77_4phe6")
+
+[node name="sfondo_m2_4" type="MeshInstance3D" parent="Mondo" unique_id=577963243]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("78_1k78n")
+
+[node name="sfondo_2_3" type="MeshInstance3D" parent="Mondo" unique_id=619617760]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("79_q2y2i")
+
+[node name="sfondo_m1_3" type="MeshInstance3D" parent="Mondo" unique_id=601303129]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("80_h65ce")
+
+[node name="sfondo_1_1" type="MeshInstance3D" parent="Mondo" unique_id=45749488]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("81_m1h2h")
+
+[node name="sfondo_2_4" type="MeshInstance3D" parent="Mondo" unique_id=226964840]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("82_8dgex")
+
+[node name="sfondo_m2_3" type="MeshInstance3D" parent="Mondo" unique_id=687149072]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("83_3jrvb")
+
+[node name="sfondo_m2_m1" type="MeshInstance3D" parent="Mondo" unique_id=1567726971]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("84_6cdjf")
+
+[node name="sfondo_2_5" type="MeshInstance3D" parent="Mondo" unique_id=1358366823]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("85_3rx4t")
+
+[node name="sfondo_1_5" type="MeshInstance3D" parent="Mondo" unique_id=1881289390]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("86_6ljwc")
+
+[node name="sfondo_2_0" type="MeshInstance3D" parent="Mondo" unique_id=1674333496]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("87_av4m2")
+
+[node name="sfondo_0_4" type="MeshInstance3D" parent="Mondo" unique_id=1242642399]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("88_0qnq3")
+
+[node name="sfondo_0_5" type="MeshInstance3D" parent="Mondo" unique_id=2135430710]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("89_le348")
+
+[node name="sfondo_2_1" type="MeshInstance3D" parent="Mondo" unique_id=467142381]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("90_hysbr")
+
+[node name="sfondo_1_m1" type="MeshInstance3D" parent="Mondo" unique_id=1823547989]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("91_de8c4")
+
+[node name="sfondo_m1_4" type="MeshInstance3D" parent="Mondo" unique_id=1648044765]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("92_3d2h1")
+
+[node name="sfondo_2_2" type="MeshInstance3D" parent="Mondo" unique_id=1627051769]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("93_besbq")
+
+[node name="sfondo_m1_m1" type="MeshInstance3D" parent="Mondo" unique_id=841106802]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("94_3iq4k")
+
+[node name="sfondo_2_m1" type="MeshInstance3D" parent="Mondo" unique_id=1516543829]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("95_hvscq")
+
+[node name="sfondo_0_m1" type="MeshInstance3D" parent="Mondo" unique_id=114935825]
+material_override = ExtResource("1_0mgmh")
+mesh = ExtResource("96_rk6x0")
+
+[node name="Scritta-3" type="Label3D" parent="." unique_id=105943084]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.4, 16.15, 2711.13)
+pixel_size = 0.0052
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.09, 0.08, 1)
+text = "TERRIBILIS EST
+LOCUS ISTE"
+font = ExtResource("97_lxp4b")
+font_size = 64
+outline_size = 0
+
+[node name="Scritta3" type="Label3D" parent="." unique_id=60715264]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.4, 16.15, 2711.13)
+pixel_size = 0.0052
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.09, 0.08, 1)
+text = "HIC DOMUS DEI EST
+ET PORTA COELI"
+font = ExtResource("97_lxp4b")
+font_size = 64
+outline_size = 0
+
+[node name="Golfo" type="MeshInstance3D" parent="." unique_id=1058065033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -118, 1620)
+material_override = ExtResource("98_e3crs")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_x67jc")
+
+[node name="Focare" type="Node3D" parent="." unique_id=2125383296]
+
+[node name="F13" type="Node3D" parent="Focare" unique_id=1076731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2609)
+
+[node name="Fascina" type="MeshInstance3D" parent="Focare/F13" unique_id=266515749]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("99_nvdxo")
+
+[node name="Fiamma" type="MeshInstance3D" parent="Focare/F13" unique_id=1780907551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = ExtResource("100_u5pgs")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_6583a")
+
+[node name="Luce" type="OmniLight3D" parent="Focare/F13" unique_id=1003512018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+light_color = Color(1, 0.48, 0.17, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.7
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+omni_range = 11.0
+
+[node name="F14" type="Node3D" parent="Focare" unique_id=360912312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 10, 2697)
+
+[node name="Fascina" type="MeshInstance3D" parent="Focare/F14" unique_id=284853732]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("99_nvdxo")
+
+[node name="Fiamma" type="MeshInstance3D" parent="Focare/F14" unique_id=1492689014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = ExtResource("100_u5pgs")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_q7ra8")
+
+[node name="Luce" type="OmniLight3D" parent="Focare/F14" unique_id=1696166300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+light_color = Color(1, 0.48, 0.17, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.7
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+omni_range = 11.0
+
+[node name="F15" type="Node3D" parent="Focare" unique_id=1405173917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, -7.2, 2757)
+
+[node name="Fascina" type="MeshInstance3D" parent="Focare/F15" unique_id=1059232886]
+material_override = ExtResource("15_naw4u")
+mesh = ExtResource("99_nvdxo")
+
+[node name="Fiamma" type="MeshInstance3D" parent="Focare/F15" unique_id=905736135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+material_override = ExtResource("100_u5pgs")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_u4nd5")
+
+[node name="Luce" type="OmniLight3D" parent="Focare/F15" unique_id=691464903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+light_color = Color(1, 0.48, 0.17, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.7
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 60.0
+omni_range = 11.0
+
+[node name="Nebbie" type="Node3D" parent="." unique_id=750154458]
+
+[node name="N5" type="MeshInstance3D" parent="Nebbie" unique_id=175683565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -4.1, 2768.1)
+material_override = SubResource("ShaderMaterial_2dmie")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2bpfu")
+
+[node name="Lumi" type="Node3D" parent="." unique_id=225391106]
+
+[node name="Lume0" type="OmniLight3D" parent="Lumi" unique_id=549428452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.4, 17.35, 2673.3499)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume1" type="OmniLight3D" parent="Lumi" unique_id=2046594510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.6, 17.35, 2673.3499)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume2" type="OmniLight3D" parent="Lumi" unique_id=198065796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.25, 17.35, 2664.5)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume3" type="OmniLight3D" parent="Lumi" unique_id=1504786671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.6, 2709)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.0
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 9.0
+omni_attenuation = 1.3
+
+[node name="Lume4" type="OmniLight3D" parent="Lumi" unique_id=517478801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.450001, 2710.7)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume5" type="OmniLight3D" parent="Lumi" unique_id=489448428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 13.150001, 2697.6)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume6" type="OmniLight3D" parent="Lumi" unique_id=1670147562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 13.950001, 2704.7)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume7" type="OmniLight3D" parent="Lumi" unique_id=532102915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 13.950001, 2704.7)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume8" type="OmniLight3D" parent="Lumi" unique_id=1353151986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3999996, 12.75, 2714)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume9" type="OmniLight3D" parent="Lumi" unique_id=1371983310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4000001, 9.55, 2722.8)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume10" type="OmniLight3D" parent="Lumi" unique_id=245586301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 5.95, 2735)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume11" type="OmniLight3D" parent="Lumi" unique_id=77052068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.55, 2733)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume12" type="OmniLight3D" parent="Lumi" unique_id=674693136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -0.85, 2743)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume13" type="OmniLight3D" parent="Lumi" unique_id=401564753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -2.65, 2748.4)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume14" type="OmniLight3D" parent="Lumi" unique_id=835661999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, -3.65, 2766.55)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume15" type="OmniLight3D" parent="Lumi" unique_id=108971295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, -3.65, 2766.55)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume16" type="OmniLight3D" parent="Lumi" unique_id=1491990518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, -3.85, 2757.7)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume17" type="OmniLight3D" parent="Lumi" unique_id=1950212189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, -3.85, 2762.3)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.4
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume18" type="OmniLight3D" parent="Lumi" unique_id=206998140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -2.9, 2796)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 3.0
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 9.0
+omni_attenuation = 1.3
+
+[node name="Lume19" type="OmniLight3D" parent="Lumi" unique_id=1670921905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, -2.5, 2786)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.2
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 9.0
+omni_attenuation = 1.3
+
+[node name="Lume20" type="OmniLight3D" parent="Lumi" unique_id=1009774534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, -3.5, 2789)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.0
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume21" type="OmniLight3D" parent="Lumi" unique_id=700876642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, -2.6, 2774.5)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 2.0
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 9.0
+omni_attenuation = 1.3
+
+[node name="Lume22" type="OmniLight3D" parent="Lumi" unique_id=643275502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -3.4, 2776)
+light_color = Color(0.5, 0.62, 1, 1)
+light_energy = 1.8
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 8.0
+omni_attenuation = 1.3
+
+[node name="Lume23" type="OmniLight3D" parent="Lumi" unique_id=605203740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, -4.6, 2784)
+light_color = Color(1, 0.5, 0.18, 1)
+light_energy = 1.6
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 6.0
+omni_attenuation = 1.3
+
+[node name="Lume24" type="OmniLight3D" parent="Lumi" unique_id=1204996180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -3.4, 2784)
+light_color = Color(0.75, 0.72, 0.95, 1)
+light_energy = 1.5
+light_volumetric_fog_energy = 0.5
+light_specular = 0.3
+distance_fade_enabled = true
+distance_fade_begin = 38.0
+distance_fade_length = 14.0
+omni_range = 14.0
+omni_attenuation = 1.3
+
+[node name="SoleNero" type="DirectionalLight3D" parent="." unique_id=551330486]
+transform = Transform3D(0.9219821, 0.16211423, -0.35166457, 0, 0.90814847, 0.41864833, 0.38723248, -0.38598627, 0.83729666, 0, 0, 0)
+light_color = Color(1, 0.74, 0.5, 1)
+light_energy = 2.0
+light_volumetric_fog_energy = 1.6
+light_angular_distance = 0.8
+shadow_enabled = true
+shadow_blur = 1.2
+directional_shadow_split_1 = 0.08
+directional_shadow_split_2 = 0.22
+directional_shadow_max_distance = 95.0
+
+[node name="Riempimento" type="DirectionalLight3D" parent="." unique_id=1035986678]
+transform = Transform3D(-0.8944272, -0.26024005, 0.3636965, 0, 0.81325, 0.5819144, -0.4472136, 0.5204801, -0.727393, 0, 0, 0)
+light_color = Color(0.52, 0.55, 0.95, 1)
+light_energy = 0.38
+light_volumetric_fog_energy = 0.0
+light_specular = 0.2
+sky_mode = 1
+
+[node name="Aria" type="WorldEnvironment" parent="." unique_id=427558473]
+environment = SubResource("Environment_d58nb")

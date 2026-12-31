@@ -68,6 +68,13 @@ static func dice(C,id:String)->Dictionary:
 			if p>1: return {r=["Allora, quest'olio? Un'ampolla a me, e le altre te le ungo."],s=pa}
 			var viste:=passi(C,"gatta_peschici")+passi(C,"gatta_vieste")
 			return {r=["Ti guardo da Peschici. A Vieste ti sei accorto di me e sono dovuta scappare. Pochi guardano le gatte. Pochissimi le accarezzano." if viste>1 else "Una gatta nera non si accarezza, lo sanno anche i bambini. Tu l'hai fatto lo stesso.","Di notte ci ungevamo e ci buttavamo nel vuoto, sopra le spine e sopra i sarmenti, fino al noce di Benevento. Da quando il sole è fermo, chi si butta cade. Così sono rimasta a terra.","Mi resta l'olio. Se vuoi ungo il tuo: ti ridarà il fiato, e per un poco le braccia andranno da sole. Ma un'ampolla la tengo io, per la prima notte che viene."],s=pa}
+		"custode":
+			if B.get("gargano"): return {r=["Si è voltata anche l'ultima, allora. Ottocento volte l'ho sentita fischiare, da quassù.","Lascia in pace il toro. Era venuto a pregare, lui."]}
+			if p==0: return {r=["Piano, che ti sentono. I pellegrini non si voltano mai, ma le orecchie ce le hanno.","Nell'anno della peste l'Arcangelo disse di benedire i sassi della grotta. Una croce, due lettere, e il male passava oltre. Io li custodisco. Tieni: alzane uno, e chi ti sta addosso vacilla.","Laggiù c'è Gargano. Tira a chiunque, come tirò al toro. E la freccia, da allora, torna sempre indietro. Schivala, e poi ricordati che torna."],f=D.call("custode",1,"pietra",2,"Due pietre della grotta.")}
+			return {r=["Ottantasei gradini. A scendere li contano tutti. A salire, nessuno."]}
+		"biancal":
+			if p==0: return {r=["Sei un messo dell'imperatore? No. Hai le scarpe rotte.","Mi chiamava il suo tesoro, e i tesori si chiudono a chiave. Contavo gli inverni dalla finestra. Adesso l'inverno non viene, e io ho perso il conto.","Le ho piante qui, una per una. A me non servono più."],f=D.call("biancal",1,"tears",350)}
+			return {r=["Se incontri un inverno, digli che lo aspetto."]}
 		"rocco":
 			if p<2 and B.get("tarantata"): return {r=["Ha smesso. L'ho sentita smettere da qui. Era mia sorella.","Non dire niente. Suonavo io per lei, e mi sono fermato perché avevo le mani spaccate. Tu invece l'hai accompagnata fino alla fine."],f=D.call("rocco",2,"tears",400)}
 			if p<2 and C.g.ha("tamburello"): return {r=["Il mio tamburello. La pelle è andata, ma i sonagli tengono.","Era mia sorella, quella che balla là in fondo. Ho suonato tre giorni e tre notti, poi mi si sono spaccate le mani. È colpa mia se non ha trovato la fine.","Senti il ritmo: tre colpi corti, poi uno che si fa aspettare. È l'ultimo che fa male. Ti do il peperoncino che tenevo per restare sveglio."],f=D.call("rocco",2,"pepe",3,"Tre peperoncini.")}

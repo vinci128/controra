@@ -12,7 +12,8 @@ func prova():
 	nuova(); await sec(.3); ok("si parte con tre lame",G.S.lame.size()==3)
 	var v:=Salva.nuova(); v.erase("lame"); v.boss={tarantata=true}; ok("partite vecchie: tre lame, piu' quella della Tarantata",Salva.aggiusta(v).lame==["normanna","saracena","murgia","falce"])
 	for q in Terreno.gioco().lame:
-		vai(q.x,q.z-1.5); G.S.items=range(41); solo(null); G.C.prepara(); await sec(.8); await foto("terra_"+q.id); ok("a terra "+q.id,G.azione_ora!=null and G.azione_ora[0]=="Raccogli la lama",G.azione_ora); G.premi("act"); await sec(.5); await foto("presa_"+q.id); ok("  presa",G.S.lame.has(q.id) and G.C.lam.is_empty()); G.C.prepara(); ok("  una volta sola",G.C.lam.is_empty())
+		vai(q.x,q.z-1.5); G.S.items=range(Terreno.gioco().items.size()); solo(null); if q.has("dopo"): G.S.boss[q.dopo]=true
+		G.C.prepara(); await sec(.8); await foto("terra_"+q.id); ok("a terra "+q.id,G.azione_ora!=null and G.azione_ora[0]=="Raccogli la lama",G.azione_ora); G.premi("act"); await sec(.5); await foto("presa_"+q.id); ok("  presa",G.S.lame.has(q.id) and G.C.lam.is_empty()); G.C.prepara(); ok("  una volta sola",G.C.lam.is_empty()); if q.has("dopo"): G.S.boss.erase(q.dopo)
 	vai(19,-1130); G.popola(); var c=null
 	for e in G.E: if e.capo and e.tipo=="galeotto": c=e
 	solo(c); c.ferisci(99999,1,false,false); await aspetta(.3); ok("il capo dei galeotti lascia il ceppo",G.S.lame.has("ceppo"))
@@ -41,4 +42,4 @@ func prova():
 	ok("lacrime a terra",[Cose.lacrime_a_terra(-600),Cose.lacrime_a_terra(2050),Cose.lacrime_a_terra(90),Cose.lacrime_a_terra(1120)]==[220,330,440,770])
 	G.boss=null; solo(null); G.S.lame=Terreno.gioco().armi.keys(); G.S.rel=Terreno.gioco().rel.map(func(r): return r.id); G.pausa("taccuino"); await sec(.4); G.M.sc.scroll_vertical=250; await fr(3); await foto("zaino"); G.torna()
 	await sec(2); var z0:float=G.mare.volume_db; vai(0,-1130); await sec(3); ok("il mare tace nelle segrete",z0>-30 and G.mare.volume_db<-55,[z0,G.mare.volume_db])
-	G.piu_dura(); await libero(); ok("le lame restano nella partita piu' dura",G.S.lame.size()==7)
+	G.piu_dura(); await libero(); ok("le lame restano nella partita piu' dura",G.S.lame.size()==Terreno.gioco().armi.size())

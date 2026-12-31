@@ -1,6 +1,6 @@
 # Idee dopo la 2.1.0
 
-La 2.1.0 è chiusa. I punti 1 e 2 di «Da fare» sono nella 2.2.0; il 3 non è iniziato.
+La 2.1.0 è chiusa. I punti 1 e 2 di «Da fare» sono nella 2.2.0, il 3 nella 2.3.0.
 
 Regola per i testi: Controra è un'opera di fantasia. Le leggende trovate si inseriscono con la voce della leggenda, senza «pare» e «forse».
 
@@ -43,9 +43,18 @@ Ordine proposto. 1 e 2 possono uscire insieme, 3 merita una versione sua.
 
 **Nel gioco (proposta).** Boss: Gargano con il suo toro, da battere rimandandogli le frecce. San Michele non si combatte: è una presenza, e il premio è la sua spada. Le pietre benedette possono diventare un oggetto d'uso.
 
-**Da decidere:** dove sta nel viaggio. Sulla mappa verrebbe dopo Vieste e prima degli ulivi.
+**Fatto nella 2.3.0**, da giocare. Sta tra Vieste e gli ulivi, come deciso.
+
+**Pianta.** Ricavata dalla vista dall'alto di Google Maps e dalle foto di Wikimedia Commons, con le distanze accorciate. Nel gioco il nord è avanti e l'ovest a sinistra: si sale dal Rione Junno, si passa la Tomba di Rotari, il castello resta a ovest, poi sagrato, 86 gradini, atrio, grotta.
+
+**Preso dal vero:** doppio arco con timpano, nicchia e due rosoni; campanile ottagonale; cancellata con le pigne; scritte dei portali; 86 gradini in cinque rampe; atrio con ballatoi; porte di bronzo a 24 riquadri; roccia bassa da un lato e navata gotica dall'altro; Torre dei Giganti a cinque lati, 18 metri.
+
+**Inventato o adattato:** le svolte della scala, l'interno delle mura del castello, le cripte longobarde come strada per gli ulivi, i Giganti che costruiscono la torre in una notte, i pellegrini che salgono all'indietro, Gargano ancora vivo con le corna in testa e il pungolo da bovaro, il custode, le parole di Bianca Lancia.
+
+**Da chiedere a chi è del posto:** se le battute suonano giuste, e se manca qualche luogo o usanza.
 
 ## Fonti
 - Folletto: [fiabe garganiche](https://www.civico93.it/fiabe-garganiche-scazzamurredde-ovvero-il-folletto-scazzamurredde/), [Amara terra mia](https://www.amaraterramia.it/2010/09/lu-scazzamurreddhu.html), [Pro Loco San Bartolomeo](https://proloco.sanbartolomeo.info/2022/10/u-scazzamurrill/) (letta solo in sintesi)
 - Masciare: [Priscio di Puglia](https://www.prisciodipuglia.it/le-masciare-di-puglia-tra-magia-fede-e-superstizione/)
 - San Michele: [Liber de apparitione](https://en.wikipedia.org/wiki/Liber_de_apparitione_Sancti_Michaelis), [santuario](https://en.wikipedia.org/wiki/Sanctuary_of_Monte_Sant%27Angelo), [Finestre sull'Arte](https://www.finestresullarte.info/en/works-and-artists/the-shrine-of-st-michael-at-monte-sant-angelo-and-the-cult-of-the-archangel-on-the-gargano), [le pietre della grotta](https://www.statoquotidiano.it/06/09/2025/monte-santangelo-la-grotta-di-san-michele-dove-le-pietre-custodiscono-peccati-e-miracoli/1231918/) (letta solo in sintesi)
+- Monte Sant'Angelo: [foto dell'esterno](https://commons.wikimedia.org/wiki/Category:San_Michele_Arcangelo_(Monte_Sant%27Angelo)), [foto dell'interno](https://commons.wikimedia.org/wiki/Category:San_Michele_Arcangelo_(Monte_Sant%27Angelo)_-_Interior), [86 gradini](https://artsandculture.google.com/story/dwVRKf7XclGPNw), [porte di bronzo](https://www.touringclub.it/destinazioni/monte-sant_angelo/vedere/213640-santuario-di-s-michele-arcangelo), [cripte longobarde](https://www.italia.it/it/puglia/foggia/complesso-santuariale-di-san-michele-arcangelo), [castello e Bianca Lancia](https://en.wikipedia.org/wiki/Monte_Sant%27Angelo_Castle)

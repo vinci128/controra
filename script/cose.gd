@@ -3,7 +3,7 @@ class_name Cose extends Node3D
 var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var persa:Node3D; var chi=null; var modelli:={}
 var D:Dictionary:
 	get: return Terreno.gioco()
-const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1)}
+const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
 func S()->Dictionary: return g.S
 func d2(x:float,z:float)->float: return Vector2(g.P.position.x-x,g.P.position.z-z).length()
 # ---- modelli ----
@@ -32,6 +32,8 @@ func modello(k:String)->Mesh:
 		"sale":
 			q.tubo([R(0,.14,0xd9cdb8),R(.08,.19,0xe6dcc6),R(.2,.15,0xe6dcc6),R(.27,.05,0xb9a784),R(.34,.1,0xd9cdb8)],8,true,true,.08)
 			for i in 6: q.sasso(Transform3D(Basis().scaled(Vector3.ONE*(.03+.01*(i%2))),Vector3(.2+.05*sin(i*2.0),.03,.1*cos(i*1.7))),Color.WHITE,0,.2,i)
+		"pietra": # con la croce e le iniziali dell'arcangelo
+			q.sasso(Transform3D(Basis().scaled(Vector3(.2,.15,.17)),Vector3(0,.13,0)),Geo.col(0xb5b0a4),1,.2,3); q.scatola(Transform3D(Basis(Vector3.RIGHT,-.5),Vector3(0,.25,.08)),Vector3(.03,.02,.17),Geo.col(0x7a2018)); q.scatola(Transform3D(Basis(Vector3.RIGHT,-.5),Vector3(0,.26,.06)),Vector3(.12,.02,.03),Geo.col(0x7a2018))
 		"libro":
 			for s in [-1,1]:
 				var B:=Basis(Vector3.BACK,s*.3); q.scatola(Transform3D(B,Vector3(s*.16,0,0)),Vector3(.32,.03,.44),Geo.col(0x9a2a22)); q.scatola(Transform3D(B,Vector3(s*.148,.035,0)),Vector3(.28,.035,.39),Geo.col(0xf6eedb))
@@ -69,7 +71,7 @@ func prepara():
 		if r.x==null or Terreno.zona_di(r.z)!=g.zona or g.ha(r.id): continue
 		var n:=_posa(r.x,r.z); var s:=Sprite3D.new(); s.texture=icona(r.svg); s.billboard=1; s.pixel_size=.0062; s.position.y=.62; s.shaded=false; s.alpha_cut=1; n.add_child(s); n.add_child(alone(Color(.4,.8,1),1.0,3.4)); rel.append({r=r,n=n,m=s})
 	for q in D.lame: # piantata a terra, col manico in su
-		if Terreno.zona_di(q.z)!=g.zona or S().lame.has(q.id): continue
+		if Terreno.zona_di(q.z)!=g.zona or S().lame.has(q.id) or q.has("dopo") and not S().boss.get(q.dopo,false): continue
 		var n:=_posa(q.x,q.z); var o=Corpo.lama(q.id); var m:=MeshInstance3D.new(); m.mesh=o.mesh; m.rotation=Vector3(PI/2-.16,.6,0); m.position.y=o.punta-.18; n.add_child(m); n.add_child(alone(Color(1,.62,.25),1.0,3.4)); lam.append({q=q,n=n})
 	for q in D.gente:
 		if Terreno.zona_di(q.z)!=g.zona or not Gente.c_e(self,q.id): continue
@@ -82,7 +84,7 @@ func prepara():
 	posa_tesoro(); aggiorna()
 func gatta(q): var n:=Gatta.new(); add_child(n); n.crea(self,q); gatte.append(n)
 func persona(q)->Dictionary:
-		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t=="cristalda" else .92 if q.t in ["mena","masciara"] else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
+		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t in ["cristalda","biancal"] else .92 if q.t in ["mena","masciara"] else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
 		if q.t=="rocco": _tamburello(a)
 		gen.append({q=q,a=a}); return gen[-1]
 # quello di cui parla lo scazzamurill, quando gli si rende lo zucchetto
@@ -136,7 +138,7 @@ func azione():
 			var d:=d2(q.p.x,q.p.z)
 			if d<6: nuova_pagina(q.p)
 			if d<m: m=d; a=[q.p.t,g.msg.bind(q.p.m,10.0)]
-		for i in 13:
+		for i in D.focare.size():
 			var f=D.focare[i]
 			if absf(f.z-g.P.position.z)<3 and d2(f.x,f.z)<2.3: a=["Riposa alla focara" if s.seen[i] else "Accendi la focara",g.riposa.bind(i)]
 		for c in cunicoli():
@@ -187,8 +189,10 @@ func cunicoli()->Array:
 		[p.su[0],p.su[1],"","Risali nel cortile","",[p.pes[0]+2,p.pes[1],PI/2,"Castello di Peschici"]],
 		[p.giu[0],p.giu[1],"","Prendi la strada di Vieste","vieste",[0.0,1998.4,0.0,"Vieste"]],
 		[0.0,1996.4,"","Torna a Calena","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Calena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
-		[u[0],u[1],"pizzomunno","Prendi la strada degli ulivi","uliveto",[0.0,-7.0,0.0,D.focare[0].n]],
-		[0.0,-9.0,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [0.0,1998.4,0.0,"Vieste"]],
+		[u[0],u[1],"pizzomunno","Prendi la strada del monte","monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
+		[0.0,2601.2,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [0.0,1998.4,0.0,"Vieste"]],
+		[-9.6,2784.0,"gargano","Scendi nelle cripte, verso gli ulivi","uliveto",[0.0,-7.0,0.0,D.focare[0].n]],
+		[0.0,-9.0,"","Prendi la strada del monte","monte",[-7.8,2784.0,PI/2,"Grotta dell'Arcangelo"] if b.get("gargano",false) else [0.0,2602.8,0.0,"Monte Sant'Angelo"]],
 		[0.0,266.0,"tarantata","Prendi la strada del Salento","otranto",[0.0,1000.6,0.0,"Otranto"]],
 		[0.0,996.4,"","Torna alla scogliera","",[0.0,262.5,PI,"Scogliera del trabucco"]]]
 func viaggia(c):
@@ -210,6 +214,12 @@ func applica_uso():
 	match k:
 		"frisella": P.hp=minf(g.vita(),P.hp+g.vita()*.34); g.sfx("heal"); g.lampi.getta(P.mid(),12,Color(2.2,1.7,.6),2,.7,-2,.03)
 		"pepe": P.pepe=g.now+45; g.sfx("fury"); g.lampi.getta(P.mid(),18,Color(3,.5,.2),3,.8,-3,.03)
+		"pietra":
+			g.X.onda(P.position,6.5,Color(1.6,1.2,.6)); P.bagliore(Color(1.2,.9,.5),1.0); g.sfx("bell"); g.lampi.getta(P.mid(1.6),26,Color(3,2.2,1),6,.7,2,.035)
+			for e in g.E:
+				if e.st=="dead" or e.exec or e.inv>0 or P.dist(e)>6.8: continue
+				e.stordisci(48)
+				if not e.boss and e.st!="groggy": e.barcolla(); e.cd=maxf(e.cd,1.2)
 		"sale": P.sale=g.now+45; g.sfx("charge"); g.lampi.getta(P.mid(),18,Color(2.5,2.5,2.5),3,.8,3,.03)
 	if S().bag[k]<1:
 		var b:=borsa(); S().uso=b[0] if b else null

@@ -1,6 +1,6 @@
 class_name Giocatore extends Attore
 var pepe:=0.0; var unto:=0.0; var sale:=0.0; var dur:=100.0; var gi:=0; var fatto:=false; var hp:=100.0; var reg:=0.0; var stm:=100.0; var std:=0.0; var fab:=100.0; var oil:=3; var oilc:=0.0; var inv:=0.0; var combo:=0; var combo_t:=0.0
-var dd:=.36; var ds:=0.0; var da:=0.0; var rot:=false; var hl:=.42; var cr:=false; var sw:=-1; var ex=null; var exd:=false; var curato:=false; var ritmo:=0; var schT:=-9.0; var schOk:=false; var scampo:=false; var mantello:Mantello
+var dd:=.36; var ds:=0.0; var da:=0.0; var rot:=false; var hl:=.42; var cr:=false; var sw:=-1; var ex=null; var exd:=false; var curato:=false; var ritmo:=0; var schT:=-9.0; var luceT:=-9.0; var schOk:=false; var scampo:=false; var mantello:Mantello
 func lama(w:String): Corpo.cambia(arma,w)
 func W()->Dictionary: return Terreno.gioco().armi[g.S.w]
 func nasci(gioco): crea(gioco,"brigante",1.0,"normanna"); mantello=Mantello.new(); sk.add_child(mantello); mantello.prepara(sk)
@@ -66,7 +66,7 @@ func colpisci(h):
 		if d>r or (absf(ang(yaw,verso(e)))>h.get("arc",1.15) and d>.6): continue
 		any=true; e.ferisci(w.dmg*g.danno()*h.m*ch*indole(d)*(1.0 if dur>0 else .65)*(1.35 if e.st=="groggy" else 1.0),7*h.s*w.stag*ch*(1.3 if ch>1 else 1.0),ch>1 or a.has("art"),h.s>2)
 	if any:
-		ritmo+=1; schT=-9.0
+		ritmo+=1; schT=-9.0; luceT=-9.0
 		g.fermo(.085 if h.s>2 else .05); g.scuoti(.25 if h.s>2 else .08); g.sfx("hit"); g.vibra(.12,.5)
 		if not a.has("art"): dur=maxf(0,dur-1.1*pow(h.s,.4)*(.5 if g.ha("ferro") else 1.0))
 	elif g.X.spezza(mid(),r+.4): pass
@@ -77,6 +77,7 @@ func indole(d:float)->float:
 	match g.S.w:
 		"fiocina": if d>1.8: k=1.3
 		"falce": k=1+minf(.3,ritmo*.03)
+		"michele": if g.now<luceT: k=1.5
 		"coltello": if not a.has("art") and g.now-schT<1.3: k=1.7
 	if g.ha("tamburello") and combo==2 and not a.has("art") and not a.has("charge"): k*=1.25
 	return k
@@ -155,7 +156,11 @@ func subisci(e,dm:float,o:={}):
 				if n!=e and n.st!="dead" and not n.exec and n.inv<=0 and dist(n)<3.8:
 					n.stordisci(18)
 					if not n.boss and not n.d.has("heavy") and n.st!="groggy": n.barcolla(); n.cd=maxf(n.cd,.6)
-		if o.has("shot"): o.shot.own=true; o.shot.v*=-1.6; o.shot.l=2.0
+		luceT=g.now+3.0
+		if g.S.w=="michele": g.lampi.getta(arma.nodo.global_transform*arma.punta,16,Color(4,3,1.2),3,.5,-1,.03)
+		if o.has("shot"):
+			o.shot.own=true; o.shot.v*=-1.6; o.shot.l=2.0
+			if o.shot.has("freccia"): o.shot.v=(o.shot.e.mid(1.3)-o.shot.n.position).normalized()*21 # la freccia sa da chi tornare
 		elif e:
 			var last:bool=e.a!=null and e.hi>=e.a.hits.size()
 			e.stordisci(52.0 if fury else 21.0*(1.15 if e.boss else 1.0)); e.show=2
