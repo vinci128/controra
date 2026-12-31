@@ -4,17 +4,17 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 
 | Brano | Dove | Melodia | Letta da |
 |---|---|---|---|
-| `titolo` | schermata iniziale | Tarantella del Gargano (la *montanara* di Carpino), prima strofa | [1] |
+| `titolo` | schermata iniziale | Tarantella del Gargano (la *montanara* di Carpino), prima strofa e ritornello | [1] [8] |
 | `peschici` | Peschici | La Carpinese | [2] |
 | `segrete` | segrete del castello | La Carpinese, bassa e rada | [2] |
 | `dama` | la Dama | La Carpinese, da ballo | [2] |
-| `vieste` | Vieste | Tarantella del Gargano, tre strofe | [1] |
-| `pizzomunno` | Pizzomunno | Tarantella del Gargano, lamento | [1] |
-| `monte` | Monte Sant'Angelo | Tarantella del Gargano, a passo di pellegrini | [1] |
+| `vieste` | Vieste | Tarantella del Gargano, ritornello e tre strofe | [1] [8] |
+| `pizzomunno` | Pizzomunno | Tarantella del Gargano, lamento, col ritornello | [1] [8] |
+| `monte` | Monte Sant'Angelo | Tarantella del Gargano, a passo di pellegrini, col ritornello in fondo | [1] [8] |
 | `grotta` | scale e grotta | *Sancte Michael archangele*, quarto modo | [3] |
-| `gargano` | Gargano | Tarantella del Gargano coi tamburi bassi | [1] |
+| `gargano` | Gargano | Tarantella del Gargano coi tamburi bassi e il ritornello | [1] [8] |
 | `calena` | Calena all'aperto | Carpinese, come un vespro | [2] |
-| `umbra` | Foresta Umbra | Tarantella del Gargano, lenta | [1] |
+| `umbra` | Foresta Umbra | Tarantella del Gargano, lenta, col ritornello | [1] [8] |
 | `tremiti` | isole Tremiti | Carpinese, al passo della risacca | [2] |
 | `diomede` | Diomede | Carpinese, in marcia di guerra | [2] |
 | `terra` | ulivi e Murge | Pizzica di San Vito, rallentata | [4] |
@@ -32,6 +32,9 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 5. [Fimmene fimmene](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/fimmine_fimmine.pdf).
 6. [Pizzica di Santu Paulu](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/Pizzica-di-Santu_Paulu.pdf).
 7. [Lu rusciu te lu mare](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/lu_rusciu_te_lu_mare.pdf).
+8. [Tarantella del Gargano, spartito «Carpino»](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/tarantellagargano_CARPINO.pdf): il ritornello strumentale e due strofe, quella delle rose e quella della fontana. Il ritornello è quasi uguale in una [partitura del 2026](https://pizzicaspartiti.altervista.org/wp-content/uploads/2026/01/tarantella_del_Gargano.pdf). Presa solo la melodia; il giro di accordi resta quello di [1].
+
+**Rodianella e viestesana** sono modi di accompagnare la tarantella di Carpino, non canzoni: la prima in maggiore, la seconda tra maggiore e minore. Le registrazioni di Piccininno e Sacco sono nell'[Archivio Sonoro](http://www.archiviosonoro.org/archivio-sonoro/archivio-sonoro-puglia/fondo-castigliego/carpino.html), da chiedere all'archivio; le analizza Salvatore Villani, *I cantori e musici di Carpino* (Nota, con 2 CD).
 
 Dagli spartiti vengono la melodia e il giro di accordi. Sono invenzioni nostre i tempi, gli strumenti, le parti di accompagnamento, il passaggio di Santu Paulu al minore e gli accordi di *Fimmene fimmene*, che nello spartito non ci sono.
 

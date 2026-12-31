@@ -13,6 +13,11 @@ CARPINESE='''-:16 | -:3 E5 E5 E5 E5 E5 | D#5:3 D#5 C5:2 C5 B4:4 D5 D5 D5 E5 D5:1
 MONTANARA=['-:5 F#5 G5 F#5:2 E5:2 F#5 F#5 F#5 G5 F#5 | E5 D5:2 B4 B4:t B4:t B4:t | B4:3 E5 E5 E5 E5 E5 | D5 B4:2 B4 A4 A4 G4 F#4 | E4:3 E4 E4 E4 F#4 F#4 | G4 B4:2 B4 B4:t B4:t C5:t | B4:12 -:12',
  'D5:3 E5:2 F#5:2 G5 | F#5 E5:2 F#5 F#5 F#5 G5 F#5 | E5 D5:2 B4 B4:t B4:t B4:t | B4:3 E5:.5 E5:.5 E5 E5 F#5 E5 | D5 B4:2 B4 B4:t B4:t B4:t | B4:3 E5:.5 E5:.5 E5 E5 F#5 E5 | D5 B4:2 B4 B4:t B4:t C5:t | B4:12 -:12',
  'D5:3 E5:2 F#5:2 G5 | F#5 E5:2 F#5 F#5 F#5 G5 F#5 | E5 D5:2 B4 B4:t B4:t B4:t | B4:3 E5 E5 E5 E5 E5 | D5 B4:2 B4 B4:t B4:t B4:t | B4:2 D5 D5 D5 D5 D5 D5 | D5:2 B4 B4 A4 A4 G4 F#4 | E4:3 E4:.5 E4:.5 E4 E4 F#4 F#4 | G4:t D5:t C5:t B4:t C5:t B4:t | B4:12 -:12'] # Sol Si7 | Mim Do Re
+# dallo spartito Carpino: il ritornello di chitarra e due strofe, girate come la montanara di sopra (Sol per primo). In fondo alle strofe c'e' l'attacco del ritornello
+RITORNELLO='G4 A4 B4 C5 B4 A4 G4 F#4 | E4:2 - E4:.5 E4:.5 E4 F#4 G4 A4 | B4 C5 D5 C5 B4 A4 G4 F#4 | E4:4 -:4'
+ATTACCO='B4 C5:2 A4:2'
+STROFA_ROSE='-:t D5:t D5:t E5:t F#5:t G5:t | F#5:2 E5 F#5 G5:t G5:t F#5:t | E5 D5:2 C5 B4 B4 B4:2 | -:t E5:t E5:t E5 E5 E5 E5 | E5:2 D5 C5 B4 B4 B4 B4 | B4:2 - B4 C5 C5 D5 E5 | E5 F#5:2 E5 D#5 C5 B4:2 | B4:4 C5:2 A4:2'
+STROFA_FONTE='D5:t D5:t E5:t F#5:t G5:t F#5:t | F#5 E5 E5 F#5 G5:t G5:t F#5:t | E5 D5:2 C5 B4 B4 B4:2 | - E5 E5 E5 E5 E5:2 E5 | F#5 E5 E5 D#5 D#5 C5:2 B4 | B4:2 - C5 C5 D5:2 E5 | F#5 E5:2 D#5:2 C5 B4:2 | B4 D5 D5 D5 D5 D5 D5 D5 | D5 C5 C5 B4 B4 A4 G4 F#4 | E4:2 - E4:.5 E4:.5 E4 F#4 G4 A4 | B4:t D5:t C5:t B4 B4 B4:2 | B4:4 C5:2 A4:2'
 VITO_A='-:2 E4 E4 F4 E4 | A4:2 E4 E4 F4 E4 | G#4:2 E4 E4 F4 E4 | G#4:2 E4 E4 F4 E4 | A4:2 E4 E4 F4 E4 | A4:2 E4 E4 F4 E4 | G#4:2 E4 E4:2 F4 | E4:2 D4 C4:2 B3'
 VITO_B='A3:5 E4 | E4:3 E4:3 | D4:3 B3:3 | D4:3 B3:3 | C4:3 A3:3 | C4:3 A3:3 | B3:3 D4:3 | C4:3 B3 C4 B3'
 VITO_C='A3:6 | A4:3 A4:3 | A4:3 F4:3 | F4:2 F4 G4:2 F4 | F4:3 E4:3 | E4:3 E4:3 | E4:3 D4:2 D4 | C4 D4 C4 B3 C4 B3' # Lam Lam Mi Mi; C: Lam Rem Lam Mi
@@ -154,10 +159,20 @@ def g_mont(): return [('G',4),('B7',4),('Em',4),('C',2),('D',2)]
 def g_carp(): return [('Em',8),('Am',4),('B',4)]
 def g_vito(c): return [(a,6) for a in c.split()]
 
+def monta(b,parti):  # una parte dopo l'altra: (melodia, voci), voce = (strumento, ottava, forza, posto, eco, abbellimenti). Dove la strofa finisce in pausa si aggiunge l'attacco del ritornello
+    t=0
+    for s,voci in parti:
+        L,n=leggi(s)
+        for st,ott,v,pan,ec,orna in voci:
+            b.voce(st,L,t,ott,v,pan,ec,orna=orna)
+            if s==RITORNELLO and t and prima in MONTANARA: b.voce(st,leggi(ATTACCO)[0],t-5,ott,v*.85,pan,ec,orna=0)
+        t+=n; prima=s
+    assert abs(t-b.len)<.01,(t,b.len)
+
 # ---------- Gargano ----------
 def titolo():  # la montanara da sola sulla battente, con la campana ferma sotto
-    L,n=leggi(MONTANARA[0]); b=Brano(.34,8,g_mont(),7,-2,3.4,2600); b.arpeggio(.34,-.3,battente,(0,2,3,1),1,50)
-    b.voce(battente,L,16,0,1.25,.15,.5); b.bassi((0,),.4); b.tieni((40,47),.07); b.A.metti(0,campana(50,.35,8),0,.6); b.A.metti(56*.34*1.0,campana(50,.22,8),.2,.6); return b
+    b=Brano(.34,8,g_mont(),7,-2,3.4,2600); b.arpeggio(.34,-.3,battente,(0,2,3,1),1,50)
+    monta(b,[(MONTANARA[0],[(battente,0,1.25,.15,.5,0)]),(RITORNELLO,[(battente,0,.8,.15,.6,0)])]); b.bassi((0,),.4); b.tieni((40,47),.07); b.A.metti(0,campana(50,.35,8),0,.6); b.A.metti(56*.34*1.0,campana(50,.22,8),.2,.6); return b
 def peschici():  # la Carpinese come una serenata di primo pomeriggio
     L,n=leggi(CARPINESE); b=Brano(.33,8,g_carp(),12,-2,2.6); b.arpeggio(.36,-.35,francese,(0,1,2,4,1,2,4,2),1,52); b.bassi((0,),.42)
     b.voce(battente,L,0,0,.62,.3,.4); b.voce(flauto,L,96,0,.2,.15,.6,orna=.5); b.plettro('G..g.gS.',.12,.4,battente,None,50,96)
@@ -166,11 +181,11 @@ def segrete():  # la stessa melodia, sotto terra: bassa, rada, su un bordone
     L,n=leggi(CARPINESE); b=Brano(.43,8,g_carp(),6,-7,4.5,1500); b.tieni((40,47,52),.13); b.voce(coro,L,0,-12,.38,-.1,.9,orna=0); b.arpeggio(.2,.4,battente,(0,3),4,46)
     b.tamb('D.......d...d...',.8,None,58); b.bassi((0,4,6),.4,N=b.B); return b
 def vieste():  # la montanara in riva al mare: flauto, chitarra, passo di barca
-    b=Brano(.30,8,g_mont(),16,0,2.8); b.arpeggio(.36,-.35,francese,(0,2,3,1),1,50); b.bassi((0,3),.4); t=0
-    for i,st in enumerate((flauto,organetto,flauto)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0,.2 if st==flauto else .13,.2,.55,orna=.45); t+=n
+    b=Brano(.30,8,g_mont(),21,0,2.8); b.arpeggio(.36,-.35,francese,(0,2,3,1),1,50); b.bassi((0,3),.4); rit=(RITORNELLO,[(battente,0,.5,.3,.4,0),(flauto,12,.1,-.2,.6,0)])
+    monta(b,[rit,(MONTANARA[0],[(flauto,0,.2,.2,.55,.45)]),rit,(STROFA_ROSE,[(organetto,0,.13,.2,.55,.3)]),rit,(STROFA_FONTE,[(flauto,0,.2,.2,.55,.35)])])
     b.plettro('G.gSg.gS',.13,.4,battente,None,52,80); b.tamb('DccdcDcc',.5); b.tamb('k..k..k.',.45); b.bassi((0,2,3),.36,N=b.B); return b
 def monte():  # la montanara a passo di pellegrini: zampogna, tamburo, voci
-    b=Brano(.36,8,g_mont(),11,-4,3.2,2600); b.tieni((40,47),.13); L,n=leggi(MONTANARA[0]); M,_=leggi(MONTANARA[2]); b.voce(ciaramella,L,0,0,.15,.15,.55,orna=.5); b.voce(coro,M,80,-12,.34,-.1,.7,orna=.1); b.voce(ciaramella,M,80,0,.07,.3,.6,orna=.4)
+    b=Brano(.36,8,g_mont(),11,-4,3.2,2600); b.tieni((40,47),.13); L,n=leggi(MONTANARA[0]); M,n=leggi(STROFA_ROSE); M+=unisci(leggi(RITORNELLO)[0],n); b.voce(ciaramella,L,0,0,.15,.15,.55,orna=.5); b.voce(coro,M,80,-12,.34,-.1,.7,orna=.1); b.voce(ciaramella,M,80,0,.07,.3,.6,orna=.4)
     b.plettro('G...g...',.2,-.35,battente,None,48); b.tamb('D.......d.......',.6,b.A,62); b.A.metti(0,campana(52-4,.2,7),.3,.7); b.tamb('D..dD.dd',.75,None,72); b.tamb('c.cc.cc.',.4); b.bassi((0,3),.42,N=b.B); return b
 def grotta():  # Sancte Michael archangele, voci sole su un bordone
     PZ=dict(c=60,d=62,e=64,f=65,g=67,h=69,x=70,i=71,j=72); L=[]; t=2.0
@@ -183,15 +198,15 @@ def calena():  # la Carpinese come un vespro: voci basse, organetto in fondo all
     L,n=leggi(CARPINESE); b=Brano(.4,8,g_carp(),12,-3,4.4,2200); b.tieni((40,47,52),.1); b.voce(coro,L,0,-12,.4,-.15,.95,orna=.1); b.voce(organetto,L,96,0,.13,.25,.85,orna=.3); b.arpeggio(.26,-.35,battente,(0,2,4,2),2,48); b.A.metti(0,campana(47,.26,8),.2,.7); b.A.metti(96*.4,campana(47,.22,8),-.2,.7)
     b.tamb('D...d...D..d.d..',.7,None,56); b.bassi((0,4),.4,N=b.B); b.voce(violino,L,96,12,.1,.35,.6,b.B,.3); return b
 def umbra():  # la montanara dentro il bosco: ciaramella lontana, flauto che risponde, passo lento
-    b=Brano(.37,8,g_mont(),16,-6,4.6,1900); b.tieni((40,47),.12); t=0
-    for i,st in enumerate((ciaramella,flauto,ciaramella)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0 if st!=flauto else 12,.11 if st!=flauto else .15,-.4 if i%2 else .4,.95,orna=.4); t+=n
+    b=Brano(.37,8,g_mont(),16,-6,4.6,1900); b.tieni((40,47),.12)
+    monta(b,[(MONTANARA[0],[(ciaramella,0,.11,.4,.95,.4)]),(RITORNELLO,[(flauto,12,.13,-.4,.95,.1)]),(STROFA_FONTE,[(ciaramella,0,.11,.4,.95,.3)]),(RITORNELLO,[(flauto,12,.13,-.4,.95,.1)]),('-:16',[])])
     b.arpeggio(.24,.1,francese,(0,2,1,3),2,46); b.tamb('D.....d.D..d....',.8,None,54); b.tamb('..k...k.',.4); b.bassi((0,3),.4,N=b.B); b.plettro('G...g.G.',.16,-.35,battente,None,44); return b
 def tremiti():  # la Carpinese portata al largo: l'arpeggio sale e scende come la risacca, il flauto risponde da lontano
     L,n=leggi(CARPINESE); b=Brano(.39,8,g_carp(),12,3,4.2,2400); b.arpeggio(.3,-.35,francese,(0,1,2,3,4,3,2,1),1,50); b.tieni((40,47),.1); b.voce(flauto,L,0,12,.17,.25,.9,orna=.5); b.voce(violino,L,96,0,.17,-.15,.8,orna=.3); b.voce(flauto,L,96,12,.07,.4,1.0)
     b.tamb('D..d..d.',.7,None,56); b.bassi((0,3),.42,N=b.B); b.voce(coro,L,96,-12,.22,0,.9,b.B,0); return b
 def pizzomunno():  # la montanara diventa lamento, e poi mareggiata
-    b=Brano(.205,8,g_mont(),16,2,1.8); t=0
-    for i,st in enumerate((violino,organetto,violino)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0,.24 if st==violino else .15,.15,.4,orna=.3); b.tremolo(battente,L,t,12,.16,.45); t+=n
+    b=Brano(.205,8,g_mont(),19,2,1.8); rit=(RITORNELLO,[(battente,0,.55,-.3,.4,0),(violino,0,.15,.3,.4,0)]); P_=[(MONTANARA[1],[(violino,0,.24,.15,.4,.3)]),rit,(STROFA_FONTE,[(violino,0,.23,.15,.4,.2),(organetto,0,.09,-.2,.4,.2)]),rit,(STROFA_ROSE,[(violino,12,.17,.15,.45,.3)])]; monta(b,P_); t=0
+    for m,_ in P_: L,n=leggi(m); b.tremolo(battente,L,t,12,.16,.45); t+=n
     b.plettro('G.gSg.GS',.24); b.bassi((0,3),.5); b.tamb('DccdcDcc',.6,b.A); b.tamb('D..D..D.',.85,None,60); b.plettro('GsgSgsGs',.2,.45); return b
 def dama():  # la Carpinese che balla da sola nel castello
     L,n=leggi(CARPINESE); b=Brano(.19,8,g_carp(),18,1,2.6); b.arpeggio(.4,-.3,battente,(0,3,2,4,1,3,2,4),1,54); b.bassi((0,4),.5); b.voce(violino,L,0,0,.24,.15,.5,orna=.5); b.voce(violino,L,96,12,.13,.3,.6,orna=.3); b.voce(flauto,L,96,0,.16,-.2,.5); b.voce(violino,L,192,0,.24,.1,.5)
@@ -200,11 +215,10 @@ def diomede():  # la Carpinese in marcia di guerra: due ciaramelle come un aulo 
     L,n=leggi(CARPINESE); b=Brano(.2,8,g_carp(),18,-2,2.2); b.tieni((40,47),.1); b.voce(ciaramella,L,0,0,.2,-.25,.4,orna=.3); b.voce(ciaramella,L,96,0,.17,-.3,.4); b.voce(ciaramella,L,96,12,.09,.35,.5); b.voce(coro,L,192,-12,.55,.1,.6,orna=0); b.voce(violino,L,192,12,.12,.3,.5,orna=.2)
     b.plettro('G..gG.gg',.26,-.35,battente,None,45); b.bassi((0,3,6),.5); b.tamb('D..D..DD',.85,b.A,64); b.tamb('D.dDd.DD',.85,None,76); b.tremolo(battente,L,0,12,.12,.4); b.tremolo(violino,L,192,12,.1,.4); b.plettro('GsgSgsGs',.18,.45); return b
 def gargano():  # tutte e due le melodie del monte, coi tamburi bassi; alla fine risponde il canto della grotta
-    b=Brano(.185,8,g_mont(),21,-5,2.4,2600); b.tieni((40,47),.11); t=0
-    for i,st in enumerate((ciaramella,coro,ciaramella)): L,n=leggi(MONTANARA[i]); b.voce(st,L,t,0 if st!=coro else -12,.25 if st!=coro else .6,.1,.4,orna=.3); t+=n
-    L,n=leggi(MONTANARA[1]); b.voce(ciaramella,L,t,0,.2,.2,.4); b.voce(coro,L,t,-12,.5,-.2,.5)
+    b=Brano(.185,8,g_mont(),26,-5,2.4,2600); b.tieni((40,47),.11); rit=(RITORNELLO,[(ciaramella,0,.2,.25,.35,0),(battente,-12,.55,-.3,.3,0)])
+    monta(b,[(MONTANARA[0],[(ciaramella,0,.25,.1,.4,.3)]),rit,(MONTANARA[2],[(coro,-12,.6,.1,.4,.1)]),rit,(STROFA_FONTE,[(ciaramella,0,.23,.1,.4,.2)]),(MONTANARA[1],[(ciaramella,0,.2,.2,.4,.25),(coro,-12,.5,-.2,.5,.1)])])
     b.plettro('G.gGg.GS',.26,-.35,battente,None,45); b.bassi((0,3),.55); b.tamb('D..D..d.',.95,b.A,60); b.tamb('c.cc.cCc',.45,b.A)
-    b.tamb('DddDddDd',.8,None,74); b.plettro('GsgSgsGs',.2,.45); C=[(i*8,m,7.6) for i,m in enumerate([64,67,69,67,64,62,64,64]*5+[64,64])]; b.voce(coro,C,0,-12,.4,0,.9,b.B,0); return b
+    b.tamb('DddDddDd',.8,None,74); b.plettro('GsgSgsGs',.2,.45); C=[(i*8,m,7.6) for i,m in enumerate(([64,67,69,67,64,62,64,64]*7)[:52])]; b.voce(coro,C,0,-12,.4,0,.9,b.B,0); return b
 
 # ---------- dagli ulivi al Capo ----------
 def _vito(o,tr,giri,**k): return Brano(o,6,g_vito('Am Am E E Am Am E E '*3+'Am Am Dm Dm Am Am E E '*2),giri,tr,**k)
