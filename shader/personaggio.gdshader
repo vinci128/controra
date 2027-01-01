@@ -10,6 +10,16 @@ varying vec3 q; varying float al;
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float no(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void vertex(){q=vec3(UV,UV2.x);al=COLOR.a;}
+#if CURRENT_RENDERER == RENDERER_MOBILE
+// telefoni: pochissime letture, una sola faccia della grana
+void fragment(){
+	vec3 b=COLOR.rgb;float g=no(q*(pietra>.5?40.:80.));if(svanisci>0.&&no(q*14.)<svanisci)discard;
+	ALBEDO=b*mix(1.,.62+.62*g,pietra>.5?1.:.45)*tinta;ROUGHNESS=mix(.82,.93,pietra);SPECULAR=.35;vec3 e=lampo;
+	if(al<.5){ALBEDO=vec3(.02);e+=occhi*2.6;}
+	if(pietra>.5&&crepe>0.)e+=occhi*crepe*smoothstep(.055,.0,abs(no(q*7.)-.5))*(1.2+.5*sin(TIME*3.));
+	float fr=1.-clamp(dot(NORMAL,VIEW),0.,1.);fr*=fr*fr;EMISSION=e+orlo_cielo.rgb*orlo_cielo.a*fr*.7;
+}
+#else
 void fragment(){
 	float g=no(q*(pietra>.5?26.:60.))*.6+no(q*(pietra>.5?70.:140.))*.4;
 	vec3 b=COLOR.rgb,c=b*mix(1.,.62+.62*g,pietra>.5?1.:.45);float ro=mix(.82,.93,pietra);
@@ -32,3 +42,4 @@ void fragment(){
 	EMISSION=e+orlo_cielo.rgb*orlo_cielo.a*fr*(.45+.55*clamp(su.y*.8+.4,0.,1.));
 	RIM=.25;RIM_TINT=.4;
 }
+#endif

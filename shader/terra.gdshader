@@ -6,6 +6,15 @@ uniform float scala=.35; uniform float forza=.8; uniform float sabbia=0.; unifor
 uniform vec3 orme[24]; uniform int n_orme=0;
 varying vec3 w; varying vec3 nw;
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;nw=normalize(mat3(MODEL_MATRIX)*NORMAL);}
+#if CURRENT_RENDERER == RENDERER_MOBILE
+// telefoni: pochissime letture, una sola faccia della grana
+void fragment(){
+	vec3 an=abs(nw);vec2 p=an.y>an.x&&an.y>an.z?w.xz:an.x>an.z?w.zy:w.xy;float g=texture(grana,p*scala).r,g2=texture(grana,p*scala*5.).r;
+	vec3 c=COLOR.rgb*tinta*(.62+.5*g+.26*g2);
+	if(sabbia>.5)c*=.93+.1*(sin(w.x*3.1+w.z*7.4+g*7.)*.5+.5);else c=mix(c*.98,vec3(.10,.115,.05),smoothstep(.62,.8,g)*smoothstep(.55,.9,nw.y)*.7);
+	float bag=1.-smoothstep(mare+.12,mare+.75,w.y);ALBEDO=c*mix(1.,.42,bag);ROUGHNESS=mix(.93,.3,bag);SPECULAR=.3;
+}
+#else
 void fragment(){
 	vec3 b=pow(abs(nw),vec3(4.));b/=b.x+b.y+b.z;vec3 p=w*scala;
 	float g=texture(grana,p.zy).r*b.x+texture(grana,p.xz).r*b.y+texture(grana,p.xy).r*b.z;
@@ -22,3 +31,4 @@ void fragment(){
 	c*=mix(1.,.42,bag);r=mix(r,.16,bag*.9);
 	ALBEDO=c;ROUGHNESS=r;SPECULAR=mix(.3,.6,bag);NORMAL=normalize((VIEW_MATRIX*vec4(normalize(N),0.)).xyz);
 }
+#endif

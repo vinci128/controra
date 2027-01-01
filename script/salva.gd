@@ -59,6 +59,7 @@ static func aggiusta(s:Dictionary)->Dictionary:
 	while s.seen.size()<Terreno.gioco().focare.size(): s.seen.append(false)
 	return s
 static func opzioni():
+	if OS.has_feature("mobile"): O.q=0; O.scala=.85; O.fps=true; O.testo=1.25 # per un telefono si parte leggeri: 720 righe ingrandite
 	var o=leggi("opzioni.json")
 	if o is Dictionary: O.merge(o,true); O.q=int(O.q); _tasti_vecchi()
 # fino alla 3.0 la croce affilava e sfogliava lo zaino: chi aveva cambiato i tasti si tiene i suoi, le azioni nuove prendono quelli liberati

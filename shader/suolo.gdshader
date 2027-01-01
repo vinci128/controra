@@ -5,6 +5,14 @@ uniform sampler2D grana:repeat_enable,filter_linear_mipmap_anisotropic;
 uniform vec2 passo=vec2(.19); uniform float rilievo=1.; uniform float lucido=0.; uniform float acceso=0.; uniform bool uv_mesh=false; uniform float tono=1.; uniform float tondo=0.; uniform float satura=1.; uniform vec3 tinta=vec3(1.);
 varying vec3 w;
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+#if CURRENT_RENDERER == RENDERER_MOBILE
+// telefoni: pochissime letture, una sola faccia della grana
+void fragment(){
+	vec2 u=uv_mesh?UV:w.xz*passo;vec3 t=texture(disegno,u).rgb;float g=texture(grana,w.xz*.05).r,g2=texture(grana,w.xz*.9).r;
+	vec3 c=t*tono*(.7+.35*g+.3*g2);c=mix(vec3(dot(c,vec3(.35,.5,.15))),c,satura)*tinta;
+	ALBEDO=c;ROUGHNESS=mix(.95,.5,lucido*smoothstep(.45,.7,g));SPECULAR=.3;EMISSION=c*acceso;if(tondo>0.&&length(UV-.5)>.5)discard;
+}
+#else
 void fragment(){
 	vec2 u=uv_mesh?UV:w.xz*passo;vec2 e=vec2(1./512.);vec3 k=vec3(.33);
 	float h=dot(texture(disegno,u).rgb,k),hx=dot(texture(disegno,u+vec2(e.x*1.5,0.)).rgb,k),hz=dot(texture(disegno,u+vec2(0.,e.y*1.5)).rgb,k);
@@ -18,3 +26,4 @@ void fragment(){
 	ALBEDO=c;ROUGHNESS=mix(.95,.3,U);SPECULAR=mix(.25,.5,U);EMISSION=c*acceso;NORMAL=normalize((VIEW_MATRIX*vec4(N,0.)).xyz);
 	if(tondo>0.&&length(UV-.5)>.5)discard;
 }
+#endif

@@ -47,6 +47,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - **Oggetti da raccogliere e icone** sono modelli di `script/modelli.gd`; `script/icone.gd` li fotografa all'avvio. Un oggetto nuovo va aggiunto lì.
 - **`arco()` scende di 2 m sotto la sua base**: se poggia su colonne o sta davanti a una porta va passato `piede` a 0, altrimenti il piede resta appeso nel varco.
 - **Barche, anfore, carretti, pozzi**: i costruttori stampano `TOCCA ...` (`ingombro()` in `costruttore.gd`) quando tagliano un muretto o si toccano: va risolto.
+- **Android** (di prova, non pubblicato): `strumenti/motore/android/apk.sh` crea l'APK. Gli shader hanno un ramo `RENDERER_MOBILE`, con poche letture di texture e senza copia dello schermo; nel cielo niente `TIME`, o la luce d'ambiente si rifà a ogni fotogramma (35 ms). I tagli a ombre e dettagli sono in `_telefono()` di `gioco.gd`, i comandi touch in `script/tocco.gd`. Sul PC si vede con `CONTRORA_TOCCO=1` e `--rendering-method mobile`.
 - **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`, con le novità in `note/<versione>.md`: `strumenti/esporta.sh` si ferma se i numeri non coincidono.
 
 ## Codice

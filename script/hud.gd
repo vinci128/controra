@@ -26,16 +26,18 @@ func queue_redraw(): d.queue_redraw()
 # ---- la croce: tre oggetti e l'altra lama, ognuno sulla sua direzione ----
 const CROCE=[["pepe",Vector2(0,-1)],["sale",Vector2(-1,0)],["pietra",Vector2(0,1)],["cambio",Vector2(1,0)]]
 var lampo:={}; var vivo:=0.0; var ST:={}
+const TROTTOLA:=Vector2(131.6,34.7)
+func centro(S:Vector2)->Vector2: return Vector2(150,S.y*.42) if g.to.attivo() else Vector2(108,S.y-112) # coi comandi sullo schermo in basso sta la levetta
 func tocco(k:String): lampo[k]=g.now; vivo=4
 func _casella(c:Vector2,l:float,u:float,k:String): # fondo scuro, orlo d'oro che si accende quando si usa
 	var b:=clampf(1-(g.now-lampo.get(k,-9.0))*2.2,0,1); var s:StyleBoxFlat=ST.get(k)
 	if s==null: s=StyleBoxFlat.new(); s.set_corner_radius_all(10); s.set_border_width_all(2); s.anti_aliasing=true; ST[k]=s
 	s.bg_color=Color(.07,.035,.06,.78*u).lerp(Color(.55,.36,.14,.9),b*.7); s.border_color=Color(ORO,(.35+.65*b)*u); d.draw_style_box(s,Rect2(c-Vector2.ONE*l/2,Vector2.ONE*l))
 func _tasto(c:Vector2,k:String,u:float): # il tasto, solo con la tastiera: sul controller parla la forma
-	if g.pad: return
+	if g.pad or g.to.attivo(): return
 	var t:String=g.lab(k); var w:=F.get_string_size(t,0,-1,16).x+10; d.draw_rect(Rect2(c-Vector2(w/2,10),Vector2(w,20)),Color(.05,.02,.05,.85*u)); scritta(c+Vector2(-w/2,6),t,16,F,1,w,Color(CH,u))
 func _croce(S:Vector2):
-	var P=g.P; var o:=Vector2(108,S.y-112); var l:=56.0; var u:=lerpf(.62,1.0,clampf(vivo,0,1)); var fine:={pepe=P.pepe,sale=P.sale}
+	var P=g.P; var o:=centro(S); var l:=56.0; var u:=lerpf(.62,1.0,clampf(vivo,0,1)); var fine:={pepe=P.pepe,sale=P.sale}
 	for q in CROCE:
 		var k:String=q[0]; var c:Vector2=o+q[1]*(l+5)*.98; var n:int=g.S.bag.get(k,0); var la:=k=="cambio"; var c_e:bool=n>0 if not la else g.S.w2!=""; _casella(c,l,u,k)
 		var t:=Icone.di("lama_"+g.S.w2 if la else k) if c_e or not la else null

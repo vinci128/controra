@@ -24,7 +24,8 @@ func _ready():
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
 	for n in MUSICHE: mus[n]=_brano("musica_"+n)
 	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); so=Sogno.new(); so.g=self; add_child(so); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); add_child(Icone.new()); Specchio.scalda(self); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
-	get_tree().auto_accept_quit=false
+	if OS.has_feature("mobile"): Engine.physics_ticks_per_second=60; Engine.max_physics_steps_per_frame=4; Engine.max_fps=30
+	to=Tocco.new(); to.g=self; add_child(to); get_tree().auto_accept_quit=false; get_tree().quit_on_go_back=false
 	volume(); entra("terra"); P.nasci(self); ST=Strummolo.new(); add_child(ST); ST.crea(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
 func _brano(n:String)->AudioStreamPlayer:
 	var v:=AudioStreamPlayer.new(); v.bus=&"Musica"; v.volume_db=-60; add_child(v); var f:="res://suoni/%s.ogg"%n
@@ -318,9 +319,10 @@ func mondo():
 	elif zona=="sogno" and not S.boss.get("scazzamurill") and Vector2(x,z).distance_to(Sogno.C0)<11.5: so.incontro()
 	elif zona=="peschici" and not S.boss.get("dama") and Vector2(x,z+402).length()<12.6: inizia_boss("dama")
 func consiglio_i(i:int)->String:
+	if Tocco.vivo and not pad: return ["Il dito a sinistra cammina, a destra gira lo sguardo. Tieni Forte per caricarlo, tieni Schiva per correre.","Premi Guardia un attimo prima del colpo nemico: è la parata perfetta.","Mira blocca lo sguardo sul nemico; una strisciata a destra passa a un altro.","Pepe, Sale, Pietra e Lama si usano toccandoli sulla croce."][i]
 	return ["%s: Colpo. %s: Forte, tieni premuto per caricarlo. %s: Schiva, tieni premuto per correre. Colpo di corsa è un attacco a parte."%[lab("light"),lab("heavy"),lab("dodge")],"Premi %s un attimo prima del colpo nemico: è la parata perfetta."%lab("guard"),"Se pari in ritardo perdi vita chiara: colpisci subito per riprenderla.","%s blocca lo sguardo sul nemico, %s passa a un altro. Da dietro, Colpo è fatale su chi non ti ha visto."%[lab("lock"),"la levetta destra" if pad else "la rotella"]][i]
 # ---- comandi ----
-func lab(a:String)->String: return Salva.nome(Salva.tasti("pad" if pad else "kb")[a])
+func lab(a:String)->String: return Tocco.nome(a) if Tocco.vivo and not pad else Salva.nome(Salva.tasti("pad" if pad else "kb")[a])
 func lab_menu(v:int)->String: return Salva.nome("B9" if v<0 else "B10") if pad else "Q" if v<0 else "E"
 func premi(b:String):
 	match b:
@@ -357,11 +359,11 @@ func cambia(s:int):
 	if b: mira=b; cambT=t; sfx("step")
 # Steam e simili possono mandare lo stesso tasto del controller anche come tastiera o mouse: il gemello si scarta.
 # Se arriva prima del controller aspetta 60 ms, poi passa solo se era davvero la tastiera (torna con rip acceso)
-var coda:=[]; var kbOk:=false; var rip:=false
+var to:Tocco; var coda:=[]; var kbOk:=false; var rip:=false
 func doppio(e,T0:float)->bool:
 	if e is InputEventJoypadButton or e is InputEventJoypadMotion and absf(e.axis_value)>.35:
 		pad=true; padT=T0; return false
-	if e is InputEventAction or e is InputEventJoypadMotion or rip: return false
+	if e is InputEventAction or e is InputEventJoypadMotion or e is InputEventScreenTouch or e is InputEventScreenDrag or rip: return false
 	var fr:=T0-padT<.35
 	if e is InputEventMouseMotion:
 		if not fr and pad and T0-padT>1 and e.relative.length()>2: pad=false
@@ -399,6 +401,9 @@ func pausa(s:String):
 	modo="pausa"; vuota(); topo(false); salva(); M.apri(s)
 func _notification(w):
 	if w==NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and M and not prova(): pausa("pausa")
+	if w==NOTIFICATION_WM_GO_BACK_REQUEST and M: # il tasto indietro dei telefoni
+		if modo=="gioco": pausa("pausa")
+		else: M.indietro()
 	if w==NOTIFICATION_WM_CLOSE_REQUEST:
 		if S and modo!="fine": salva()
 		esci()
@@ -415,6 +420,7 @@ func legge()->bool: return chieste.keys().any(func(n): return ResourceLoader.loa
 func leggi(dt:float):
 	if prova(): return
 	var v:=Vector2(Input.get_axis("sx","dx"),Input.get_axis("giu","su")); var j:=Vector2(Input.get_joy_axis(0,JOY_AXIS_LEFT_X),-Input.get_joy_axis(0,JOY_AXIS_LEFT_Y))
+	if to.leva!=Vector2.ZERO: j=to.leva
 	if j.length()>.16: v=j.normalized()*minf(1,(j.length()-.16)/.8)
 	I.x=-v.x if vi else v.x; I.y=v.y; I.run=spT>0 and Time.get_ticks_msec()/1000.0-spT>.22
 	var r:=Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)); if absf(r.x)<.16: r.x=0
@@ -538,8 +544,20 @@ func qualita():
 	if cam.attributes==null: var ca:=CameraAttributesPractical.new(); ca.dof_blur_far_distance=46; ca.dof_blur_far_transition=60; ca.dof_blur_amount=.035; cam.attributes=ca; RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_MEDIUM,false)
 	cam.attributes.dof_blur_far_enabled=q>1 # lo sfondo un poco sfocato: il mondo sembra piccolo, da teatrino
 	RenderingServer.directional_shadow_atlas_set_size([1024,2048,4096,8192][q],true); RenderingServer.directional_soft_shadow_filter_set_quality([0,2,3,4][q]); soleN.directional_shadow_max_distance=[45,70,95,130][q]
+	if Tocco.telefono: _telefono(v)
 	for n in ["Erba","Papaveri","Foglie"]:
 		var N=Z.get_node_or_null(n)
 		if N:
 			for m in N.get_children():
-				if m is MultiMeshInstance3D: m.multimesh.visible_instance_count=int(m.multimesh.instance_count*[.35,.7,1.0,1.0][q]) if n!="Foglie" else -1
+				if m is MultiMeshInstance3D: m.multimesh.visible_instance_count=int(m.multimesh.instance_count*[.25 if Tocco.telefono else .35,.7,1.0,1.0][q]) if n!="Foglie" else -1
+func _telefono(v:Viewport): # misurato su un telefono di fascia media: pesano ombre, filtri a schermo intero e dettagli lontani
+	v.screen_space_aa=Viewport.SCREEN_SPACE_AA_DISABLED; if Salva.O.q>0: return
+	v.msaa_3d=Viewport.MSAA_2X; soleN.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; soleN.directional_shadow_split_1=.3; soleN.directional_shadow_max_distance=32
+	for n in Z.find_children("*","GeometryInstance3D",true,false):
+		var k:=String(n.name)
+		if k.begins_with("fino"): n.visibility_range_end=32
+		elif k.begins_with("sfondo"):
+			if zona!="umbra": n.cast_shadow=0; n.visibility_range_end=90 # nella foresta sono le chiome: senza ombra entra il sole
+		elif k.begins_with("legno"): n.cast_shadow=0
+		elif n is MultiMeshInstance3D and n.visibility_range_end>0: n.visibility_range_end=42
+	for n in Z.find_children("*","OmniLight3D",true,false): n.shadow_enabled=false; n.distance_fade_enabled=true; n.distance_fade_begin=26; n.distance_fade_length=8
