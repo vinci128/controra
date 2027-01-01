@@ -2,9 +2,9 @@
 
 Filo: il gioco è cresciuto in fretta e va equilibrato prima di allargarlo; le storie nuove vengono dai racconti di Peschici e dagli appunti di lore dell'utente.
 
-- [ ] **3.2.0, chiusura**: giocare `note/3.2.0.md`, correggere, pubblicare.
-- [x] **3.3, equilibrio** (fatto il 2027-01-01, da giocare; i numeri vanno ancora confrontati col diario di una partita intera): curva dei boss, lame, lacrime e livelli; la partita più dura cambia i nemici, non solo i numeri. Serve una partita intera dall'inizio, con tempi e morti per zona.
-- [x] **3.4 e 3.5, scelte nel finale e il sud** (fatte il 2027-01-01, da giocare: `note/3.5.0.md`): una storia con una scelta a Trani e Alberobello; una visione nel Salento; varianti di nemici per `terra`. Le scelte (campanaccio e Baborca compresi) si vedono nel finale.
+- [x] **3.2.0–3.5.0**: giocate e approvate, escono insieme come 3.5.0.
+- [x] **3.3, equilibrio** (fatto il 2027-01-01; i numeri vanno ancora confrontati col diario di una partita intera): curva dei boss, lame, lacrime e livelli; la partita più dura cambia i nemici, non solo i numeri. Serve una partita intera dall'inizio, con tempi e morti per zona.
+- [x] **3.4 e 3.5, scelte nel finale e il sud** (fatte il 2027-01-01, `note/3.5.0.md`): una storia con una scelta a Trani e Alberobello; una visione nel Salento; varianti di nemici per `terra`. Le scelte (campanaccio e Baborca compresi) si vedono nel finale.
 - [x] **Rosetta e Fiordaliso** e **Uria**: fatte il 2027-01-01, da giocare. Anticipate su richiesta dell'utente. Restano da scrivere altre pagine di Calena.
 - **Solo idee, per ora non si fanno:** il Fatone e i sampaolari. Manca il materiale.
 - Di riserva: Castel del Monte. Poi, se serve, l'inglese.

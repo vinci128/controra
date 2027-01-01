@@ -1,4 +1,4 @@
-CONTRORA 3.1.0
+CONTRORA 3.5.0
 
 Estrai tutta la cartella dallo zip, poi apri Controra.exe.
 
