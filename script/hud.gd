@@ -1,6 +1,6 @@
 extends CanvasLayer
 # Interfaccia durante il gioco: barre, ampolle, oggetto in mano, boss, avvisi
-var g; var d:Control; var F:Font; var FB:Font; var FT:Font; var m:Label; var b:Label; var mT:=0.0; var bT:=0.0; var hpv:=1.0; var bv:=1.0; var vig:GradientTexture2D; var nome_boss:=""; var pag:Label; var pagT:=0.0; var rq:PanelContainer; var rqT:=0.0; var ico:={}; var fps:Label
+var g; var d:Control; var F:Font; var FB:Font; var FT:Font; var m:Label; var b:Label; var mT:=0.0; var bT:=0.0; var hpv:=1.0; var bv:=1.0; var vig:GradientTexture2D; var nome_boss:=""; var pag:Label; var pagT:=0.0; var rq:PanelContainer; var rqT:=0.0; var fps:Label
 const CH:=Color(.97,.93,.85); const ORO:=Color(.9,.72,.4)
 func _ready():
 	layer=1; vig=GradientTexture2D.new(); vig.fill=1; vig.fill_from=Vector2(.5,.5); vig.fill_to=Vector2(1.05,1.05); vig.width=256; vig.height=256; vig.gradient=Gradient.new(); vig.gradient.offsets=PackedFloat32Array([.45,1]); vig.gradient.colors=PackedColorArray([Color(.02,0,.03,0),Color(.02,0,.03,.62)])
@@ -17,23 +17,44 @@ func banner(t:String,s:=3.0): b.text=t; bT=s
 func pagina(t:String): pag.text="%s\n%s per leggere"%[t,g.lab("diario")]; pagT=6
 func reliquia(r:Dictionary):
 	for n in rq.get_children(): n.queue_free()
-	var h:=HBoxContainer.new(); h.add_theme_constant_override("separation",16); rq.add_child(h); var i:=TextureRect.new(); i.texture=Cose.icona(r.svg); i.custom_minimum_size=Vector2(84,84); i.expand_mode=1; i.stretch_mode=5; i.size_flags_vertical=0; h.add_child(i); var v:=VBoxContainer.new(); v.size_flags_horizontal=3; h.add_child(v)
+	var h:=HBoxContainer.new(); h.add_theme_constant_override("separation",16); rq.add_child(h); var i:=TextureRect.new(); i.texture=Icone.di(r.id) if r.has("id") else Cose.icona(r.svg); i.custom_minimum_size=Vector2(84,84); i.expand_mode=1; i.stretch_mode=5; i.size_flags_vertical=0; h.add_child(i); var v:=VBoxContainer.new(); v.size_flags_horizontal=3; h.add_child(v)
 	for q in [[r.n,FB,24,Color(.75,.92,1)],[r.m,F,20,CH],[r.get("e",""),F,19,ORO]]:
 		if not q[0]: continue
 		var l:=Label.new(); l.text=q[0]; l.autowrap_mode=3; l.add_theme_font_override("font",q[1]); l.add_theme_font_size_override("font_size",q[2]); l.add_theme_color_override("font_color",q[3]); v.add_child(l)
 	rq.size.y=0; rqT=9
 func queue_redraw(): d.queue_redraw()
-func trottola()->Texture2D:
-	if not ico.has("strummolo"): ico.strummolo=Cose.icona(g.C.scheda("strummolo").svg)
-	return ico.strummolo
-func icona(k:String)->Texture2D:
-	if not ico.has(k): ico[k]=Cose.icona(Terreno.gioco().usi[k].i)
-	return ico[k]
+# ---- la croce: tre oggetti e l'altra lama, ognuno sulla sua direzione ----
+const CROCE=[["pepe",Vector2(0,-1)],["sale",Vector2(-1,0)],["pietra",Vector2(0,1)],["cambio",Vector2(1,0)]]
+var lampo:={}; var vivo:=0.0; var ST:={}
+func tocco(k:String): lampo[k]=g.now; vivo=4
+func _casella(c:Vector2,l:float,u:float,k:String): # fondo scuro, orlo d'oro che si accende quando si usa
+	var b:=clampf(1-(g.now-lampo.get(k,-9.0))*2.2,0,1); var s:StyleBoxFlat=ST.get(k)
+	if s==null: s=StyleBoxFlat.new(); s.set_corner_radius_all(10); s.set_border_width_all(2); s.anti_aliasing=true; ST[k]=s
+	s.bg_color=Color(.07,.035,.06,.78*u).lerp(Color(.55,.36,.14,.9),b*.7); s.border_color=Color(ORO,(.35+.65*b)*u); d.draw_style_box(s,Rect2(c-Vector2.ONE*l/2,Vector2.ONE*l))
+func _tasto(c:Vector2,k:String,u:float): # il tasto, solo con la tastiera: sul controller parla la forma
+	if g.pad: return
+	var t:String=g.lab(k); var w:=F.get_string_size(t,0,-1,16).x+10; d.draw_rect(Rect2(c-Vector2(w/2,10),Vector2(w,20)),Color(.05,.02,.05,.85*u)); scritta(c+Vector2(-w/2,6),t,16,F,1,w,Color(CH,u))
+func _croce(S:Vector2):
+	var P=g.P; var o:=Vector2(108,S.y-112); var l:=56.0; var u:=lerpf(.62,1.0,clampf(vivo,0,1)); var fine:={pepe=P.pepe,sale=P.sale}
+	for q in CROCE:
+		var k:String=q[0]; var c:Vector2=o+q[1]*(l+5)*.98; var n:int=g.S.bag.get(k,0); var la:=k=="cambio"; var c_e:bool=n>0 if not la else g.S.w2!=""; _casella(c,l,u,k)
+		var t:=Icone.di("lama_"+g.S.w2 if la else k) if c_e or not la else null
+		if t: d.draw_texture_rect(t,Rect2(c-Vector2.ONE*(l/2-5),Vector2.ONE*(l-10)),false,Color(1,1,1,u) if c_e else Color(.35,.3,.34,u*.55))
+		if not la: scritta(c+Vector2(-l/2,l/2-5),str(n),19,FB,2,l-5,Color(CH if n else Color(.6,.52,.52),u))
+		var re:float=fine.get(k,0.0)-g.now # quanto dura ancora: l'orlo si consuma
+		if re>0: d.draw_arc(c,l/2+1,-PI/2,-PI/2+TAU*re/45.0,40,Color(1,.45,.25) if k=="pepe" else Color(.9,.95,1),4,true)
+		_tasto(c+q[1]*(l/2+4)+(Vector2(0,0) if q[1].x==0 else Vector2(0,-l/2-2)-Vector2(q[1].x*l/2,0)),k,u)
+	for q in CROCE: var v:Vector2=q[1]; var w:=v.orthogonal(); d.draw_colored_polygon(PackedVector2Array([o+v*17,o+v*9+w*6,o+v*9-w*6]),Color(ORO,.75*u)) # la croce al centro
+	if g.ha("strummolo"):
+		var on:bool=g.ST.pronto(); var c:=o+Vector2(l*2.35,l*.62); _casella(c,l+6,u,"lancio"); d.draw_texture_rect(Icone.di("strummolo"),Rect2(c-Vector2.ONE*l*.44,Vector2.ONE*l*.88),false,Color(1,1,1,u) if on else Color(.5,.45,.45,.6*u))
+		if P.st=="fila": d.draw_arc(c,l/2+4,-PI/2,-PI/2+TAU*minf(1,P.t/.6),36,ORO if P.t>.6 else CH,4,true)
+		var t:String=g.lab("lancio")+("" if on else ": richiama"); scritta(c+Vector2(-60,l/2+20),t,17,F,1,120,Color(CH,u))
 func _process(dt):
 	if g==null or g.P==null: return
 	var gi:bool=g.modo=="gioco"; if g.modo!="pausa": mT-=dt; bT-=dt; pagT-=dt; rqT-=dt
 	var ve:bool=gi or g.modo=="fuoco"; m.modulate.a=move_toward(m.modulate.a,1.0 if mT>0 and ve else 0.0,dt*4); b.modulate.a=move_toward(b.modulate.a,1.0 if bT>0 and ve else 0.0,dt*1.8); pag.modulate.a=move_toward(pag.modulate.a,1.0 if pagT>0 and gi else 0.0,dt*3); rq.visible=rqT>0 and gi; rq.size.y=0; fps.text="%d fotogrammi al secondo"%Engine.get_frames_per_second() if Salva.O.fps else ""
 	if g.S and gi:
+		vivo=maxf(0,vivo-dt) if g.in_pace() else maxf(vivo,1.5)
 		hpv+=(g.P.hp/g.vita()-hpv)*(1-exp(-dt*3))
 		var bb=g.boss if g.boss else g.mini
 		if bb: bv+=(bb.hp/bb.mx-bv)*(1-exp(-dt*3))
@@ -72,20 +93,15 @@ func _gioco(S:Vector2):
 	barra(Rect2(28,26,lv,16),P.hp/V,Color(.68,.13,.1),maxf(hpv,(P.hp+P.reg)/V),Color(.85,.6,.35)); barra(Rect2(28,49,lf,9),P.stm/FI,Color(.62,.62,.28))
 	for i in 3: barra(Rect2(28+i*66,66,60,7),(P.fab-i*100)/100,Color(.75,.95,1) if P.fab>=(i+1)*100 else Color(.4,.7,.82))
 	var no:int=g.S.oil
-	for i in no: # ampolle d'olio
-		var o:=Vector2(42+(i%10)*32,102+(i/10)*36); var pi:bool=i<P.oil; d.draw_circle(o,11,Color(.05,.02,.05,.8)); d.draw_circle(o,9,Color(.88,.7,.22) if pi else Color(.25,.2,.22)); d.draw_rect(Rect2(o+Vector2(-3,-17),Vector2(6,9)),Color(.9,.82,.6) if pi else Color(.35,.3,.3))
-		if pi: d.draw_circle(o+Vector2(-3,-3),2.5,Color(1,.95,.7))
-	var y:=134+((no-1)/10)*36; var k=g.S.uso
-	if k and g.S.bag.get(k,0)>0: d.draw_texture_rect(icona(k),Rect2(26,y-8,36,36),false); scritta(Vector2(70,y+17),"%s ×%d  (%s%s)"%[Terreno.gioco().usi[k].n,g.S.bag[k],g.lab("uso"),", cambia: "+g.lab("scegli") if g.C.borsa().size()>1 else ""],20,F); y+=36
-	if g.ha("strummolo"):
-		var on:bool=g.ST.pronto(); d.draw_texture_rect(trottola(),Rect2(26,y-8,36,36),false,Color(1,1,1,1.0 if on else .5)); scritta(Vector2(70,y+17),"Strummolo  (%s%s)"%[g.lab("lancio"),"" if on else ": richiama"],20,F)
-		if P.st=="fila": barra(Rect2(70,y+23,120,5),P.t/.6,ORO if P.t>.6 else CH)
-		y+=36
+	for i in no: # ampolle d'olio, e in fondo le friselle
+		var o:=Vector2(42+(i%10)*31,104+(i/10)*38); var pi:bool=i<P.oil; var t:=Icone.di("oil")
+		if t: d.draw_texture_rect(t,Rect2(o-Vector2(19,19),Vector2(38,38)),false,Color.WHITE if pi else Color(.24,.2,.24,.75))
+		else: d.draw_circle(o,10,Color(.88,.7,.22) if pi else Color(.25,.2,.22))
+	var fr:int=g.S.bag.get("frisella",0)
+	if fr>0: var o:=Vector2(42+(((no-1)%10)+1)*31+8,104+((no-1)/10)*38); d.draw_texture_rect(Icone.di("frisella"),Rect2(o-Vector2(18,18),Vector2(36,36)),false,Color.WHITE if P.oil<1 else Color(.8,.76,.74,.8)); scritta(o+Vector2(14,12),str(fr),18,FB)
+	var y:=134+((no-1)/10)*38; _croce(S)
 	var at:=[]
-	if P.pepe>g.now: at.append("Forza %d s"%ceili(P.pepe-g.now))
 	if P.unto>g.now: at.append("Olio masciaro %d s"%ceili(P.unto-g.now))
-	if P.sale>g.now: at.append("Riparo %d s"%ceili(P.sale-g.now))
-	if P.dur<=30: at.append("Lama senza filo: affila (%s)"%g.lab("grind") if P.dur<=0 else "Filo %d%%"%roundi(P.dur))
 	if g.S.npc.get("peso",0)==1: at.append("Peso sul petto: meno fiato")
 	if at: scritta(Vector2(28,y+16),"   ".join(at),20,F,0,-1,ORO)
 	scritta(Vector2(S.x-328,44),str(g.S.tears),30,FB,2,262); d.draw_circle(Vector2(S.x-44,37),7,Color(.6,.88,1)); d.draw_colored_polygon(PackedVector2Array([Vector2(S.x-51,34),Vector2(S.x-44,18),Vector2(S.x-37,34)]),Color(.6,.88,1))

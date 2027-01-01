@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var persa:Node3D; var chi=null; var modelli:={}
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var persa:Node3D; var chi=null
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
@@ -10,46 +10,7 @@ func d2(x:float,z:float)->float: return Vector2(g.P.position.x-x,g.P.position.z-
 func _mat(acc:=.35)->StandardMaterial3D:
 	var m:=StandardMaterial3D.new(); m.vertex_color_use_as_albedo=true; m.roughness=.6; m.emission_enabled=true; m.emission=Color(.25*acc,.25*acc,.25*acc); return m
 static func R(y,r,k)->Array: return [Vector3(0,y,0),Vector3(0,0,r),Vector3(r,0,0),Geo.col(k)]
-func modello(k:String)->Mesh:
-	if modelli.has(k): return modelli[k]
-	var q:=Geo.new(false,3); q.varia=.08
-	match k:
-		"oil":
-			q.tubo([R(0,.13,0xd9b23a),R(.05,.18,0xe9c94a),R(.18,.17,0xe9c94a),R(.27,.09,0xf6e6a0),R(.38,.065,0xf6e6a0),R(.4,.085,0xf6e6a0),R(.43,.085,0xf6e6a0)],9)
-			q.tubo([R(.42,.055,0x8a5a32),R(.52,.06,0x8a5a32)],7)
-		"cassa":
-			for y in 3: q.scatola(Transform3D(Basis(),Vector3(0,.09+y*.165,0)),Vector3(.98,.16,.56),Geo.col([0x6a4526,0x7a5230,0x6f4a2a][y]))
-			for x in [-.4,.4]: q.scatola(Transform3D(Basis(),Vector3(x,.25,0)),Vector3(.07,.51,.59),Geo.col(0x3a3130))
-			q.scatola(Transform3D(Basis(),Vector3(0,.42,.29)),Vector3(.13,.15,.04),Geo.col(0xc99a45)); q.scatola(Transform3D(Basis(),Vector3(0,.49,0)),Vector3(.86,.02,.44),Geo.col(0x1c1210))
-		"coperchio":
-			q.scatola(Transform3D(Basis(),Vector3(0,.05,.27)),Vector3(1.02,.1,.6),Geo.col(0x7a5230)); q.scatola(Transform3D(Basis(),Vector3(0,.12,.27)),Vector3(.98,.06,.42),Geo.col(0x6a4526))
-			for x in [-.4,.4]: q.scatola(Transform3D(Basis(),Vector3(x,.08,.27)),Vector3(.075,.17,.62),Geo.col(0x3a3130))
-		"tears": q.tubo([R(0,.05,0x8fdcff),R(.05,.12,0x8fdcff),R(.14,.14,0xa8e6ff),R(.24,.09,0xc4f0ff),R(.4,.005,0xe8fbff)],8)
-		"frisella":
-			for j in 2:
-				var L:=[]
-				for i in 13:
-					var a:=TAU*i/12; var d:=Vector3(cos(a),0,sin(a)); L.append([Vector3(cos(a)*.16,.06+j*.05,sin(a)*.16),Vector3.UP*(.055-.02*j),d*(.085-.02*j),Geo.col([0xc98f4e,0xe6bd7c][j])])
-				q.tubo(L,6,false,false,.1)
-		"pepe":
-			for e in [[0.0,.0,0xd2281c],[.12,.7,0xb81f18],[-.1,-.5,0xc8301f]]:
-				var B:=Basis.from_euler(Vector3(0,e[1],0)); var L:=[]; var o:=Vector3(0,.07,e[0])
-				for u in [[-.2,.03],[-.15,.06],[0,.055],[.14,.03],[.24,.002]]: L.append([o+B*Vector3(u[0],u[0]*u[0]*.9,0),Vector3(0,u[1],0),B*Vector3(0,0,u[1]),Geo.col(e[2])])
-				q.tubo(L,6); q.tubo([[o+B*Vector3(-.2,.04,0),Vector3(0,.012,0),B*Vector3(0,0,.012),Geo.col(0x5f7350)],[o+B*Vector3(-.3,.12,0),Vector3(0,.01,0),B*Vector3(0,0,.01),Geo.col(0x5f7350)]],4)
-		"sale":
-			q.tubo([R(0,.14,0xd9cdb8),R(.08,.19,0xe6dcc6),R(.2,.15,0xe6dcc6),R(.27,.05,0xb9a784),R(.34,.1,0xd9cdb8)],8,true,true,.08)
-			for i in 6: q.sasso(Transform3D(Basis().scaled(Vector3.ONE*(.03+.01*(i%2))),Vector3(.2+.05*sin(i*2.0),.03,.1*cos(i*1.7))),Color.WHITE,0,.2,i)
-		"pietra": # con la croce e le iniziali dell'arcangelo
-			q.sasso(Transform3D(Basis().scaled(Vector3(.2,.15,.17)),Vector3(0,.13,0)),Geo.col(0xb5b0a4),1,.2,3); q.scatola(Transform3D(Basis(Vector3.RIGHT,-.5),Vector3(0,.25,.08)),Vector3(.03,.02,.17),Geo.col(0x7a2018)); q.scatola(Transform3D(Basis(Vector3.RIGHT,-.5),Vector3(0,.26,.06)),Vector3(.12,.02,.03),Geo.col(0x7a2018))
-		"libro":
-			for s in [-1,1]:
-				var B:=Basis(Vector3.BACK,s*.3); q.scatola(Transform3D(B,Vector3(s*.16,0,0)),Vector3(.32,.03,.44),Geo.col(0x9a2a22)); q.scatola(Transform3D(B,Vector3(s*.148,.035,0)),Vector3(.28,.035,.39),Geo.col(0xf6eedb))
-				for i in 5: q.scatola(Transform3D(B,Vector3(s*.148,.056,-.13+i*.065)),Vector3(.2,.006,.014),Geo.col(0x6b5745))
-		"tesoro":
-			q.tubo([R(-.1,.1,0x9a5a38),R(.05,.2,0xa8623c),R(.2,.21,0xb26a42),R(.33,.13,0xa8623c),R(.38,.15,0xb8744a),R(.4,.12,0x3a2018)],10,true,true,.03)
-			for i in 14: var a:=i*2.4; var r:=.03+.022*i; q.cono(Transform3D(Basis.from_euler(Vector3(.3*sin(a),a,.3*cos(a))),Vector3(cos(a)*r,.4 if i<5 else .02,sin(a)*r+(0.0 if i<5 else .1))),.034,.034,.012,Geo.col(0xf0c24a),8)
-		"persa": q.sasso(Transform3D(Basis().scaled(Vector3(.18,.3,.18)),Vector3.ZERO),Color(2.4,.7,.5),0,0)
-	modelli[k]=q.mesh(_mat(1.2 if k in ["libro","persa"] else .5)); return modelli[k]
+func modello(k:String)->Mesh: return Modelli.mesh(k) # stanno in modelli.gd
 func alone(c:Color,r:float,alto:=0.0)->Node3D:
 	var n:=Node3D.new(); var m:=MeshInstance3D.new(); var p:=PlaneMesh.new(); p.size=Vector2.ONE*r*2; m.mesh=p; var t:=GradientTexture2D.new(); t.fill=1; t.fill_from=Vector2(.5,.5); t.fill_to=Vector2(1,.5); t.width=64; t.height=64; t.gradient=Gradient.new(); t.gradient.offsets=PackedFloat32Array([0,1]); t.gradient.colors=PackedColorArray([Color(c.r,c.g,c.b,.75),Color(c.r,c.g,c.b,0)])
 	var s:=StandardMaterial3D.new(); s.shading_mode=0; s.transparency=1; s.blend_mode=1; s.albedo_texture=t; s.disable_fog=true; m.material_override=s; m.cast_shadow=0; m.position.y=.06; n.add_child(m)
@@ -70,13 +31,13 @@ func prepara():
 	for i in D.items.size():
 		var q=D.items[i]
 		if Terreno.zona_di(q[1])!=g.zona or S().items.has(i): continue
-		var n:=_posa(q[0],q[1]); var m:=MeshInstance3D.new(); m.mesh=modello(q[2]); m.scale=Vector3.ONE*(1.0 if q[2]=="oil" else 1.15); m.rotation.y=i*1.7; n.add_child(m); n.add_child(alone(COLO[q[2]],.8)); ogg.append({i=i,x=q[0],z=q[1],k=q[2],n=n,m=m})
+		var n:=_posa(q[0],q[1]); var m:=MeshInstance3D.new(); m.mesh=modello(q[2]); m.scale=Vector3.ONE*1.1; m.rotation.y=i*1.7; n.add_child(m); n.add_child(alone(COLO[q[2]],.8)); ogg.append({i=i,x=q[0],z=q[1],k=q[2],n=n,m=m})
 	for p in D.pag:
 		if Terreno.zona_di(p.z)!=g.zona: continue
-		var n:=_posa(p.x,p.z); var m:=MeshInstance3D.new(); m.mesh=modello("libro"); m.material_override=_mat(1.2); m.position.y=2.45; m.cast_shadow=0; n.add_child(m); pag.append({p=p,n=n,m=m})
+		var n:=_posa(p.x,p.z); var m:=MeshInstance3D.new(); m.mesh=modello("libro"); m.material_override=_mat(1.2); m.scale=Vector3.ONE*1.1; m.position.y=2.45; m.cast_shadow=0; n.add_child(m); pag.append({p=p,n=n,m=m})
 	for r in D.rel:
 		if r.x==null or Terreno.zona_di(r.z)!=g.zona or g.ha(r.id): continue
-		var n:=_posa(r.x,r.z); var s:=Sprite3D.new(); s.texture=icona(r.svg); s.billboard=1; s.pixel_size=.0062; s.position.y=.62; s.shaded=false; s.alpha_cut=1; n.add_child(s); n.add_child(alone(Color(.4,.8,1),1.0,3.4)); rel.append({r=r,n=n,m=s})
+		var n:=_posa(r.x,r.z); var s:=MeshInstance3D.new(); s.mesh=modello(r.id); s.position.y=.72; n.add_child(s); n.add_child(alone(Color(.4,.8,1),1.0,3.4)); rel.append({r=r,n=n,m=s})
 	for q in D.lame: # piantata a terra, col manico in su
 		if Terreno.zona_di(q.z)!=g.zona or S().lame.has(q.id) or q.has("dopo") and not S().boss.get(q.dopo,false): continue
 		var n:=_posa(q.x,q.z); var o=Corpo.lama(q.id); var m:=MeshInstance3D.new(); m.mesh=o.mesh; m.rotation=Vector3(PI/2-.16,.6,0); m.position.y=o.punta-.18; n.add_child(m); n.add_child(alone(Color(1,.62,.25),1.0,3.4)); lam.append({q=q,n=n})
@@ -188,7 +149,7 @@ func disegna(dt:float):
 		q.n.visible=g.modo in ["gioco","fuoco","pausa"] and d2(q.p.x,q.p.z)<34
 		if not q.n.visible: continue
 		var nu:bool=q.p.has("id") and not S().letti.has(q.p.id); q.m.position.y=2.45+sin(T*2+q.p.x)*.07; q.m.rotation=Vector3(1.05,g.cy+PI+sin(T*.9+q.p.x)*.35,0); q.m.material_override.emission_energy_multiplier=1.0 if nu else .15; q.m.material_override.albedo_color=Color.WHITE if nu else Color(.6,.56,.54)
-	for q in rel: q.m.position.y=.66+sin(T*2.2)*.06
+	for q in rel: q.m.position.y=.74+sin(T*2.2)*.06; q.m.rotation.y=T*.7
 	if persa: persa.get_child(0).rotation.y=T*2
 	if foll: foll.disegna(dt)
 	if peso: peso.disegna(dt)
@@ -332,16 +293,12 @@ func viaggia(c):
 	if c[4]!="" and not S().scene.has(c[4]): g.scena(c[4],g.passa.bind(A[0],A[1],A[2],A[3]))
 	else: g.passa(A[0],A[1],A[2],A[3])
 # ---- zaino ----
-func dai(k:String,n:=1): S().bag[k]=S().bag.get(k,0)+n; S().uso=k
+func dai(k:String,n:=1): S().bag[k]=S().bag.get(k,0)+n
 func fiasca(): S().oil+=1; g.P.oil+=1
 func borsa()->Array: return D.usi.keys().filter(func(k): return S().bag.get(k,0)>0)
-func scegli_uso():
-	var b:=borsa()
-	if b.is_empty(): g.msg("Lo zaino è vuoto: friselle, peperoncino e sale si trovano per terra."); return
-	S().uso=b[(b.find(S().uso)+1)%b.size()]; g.sfx("step")
-func applica_uso():
-	var k=S().uso; var P=g.P
-	if not k or S().bag.get(k,0)<1: return
+func applica_uso(k:String):
+	var P=g.P
+	if S().bag.get(k,0)<1: return
 	S().bag[k]-=1
 	match k:
 		"frisella": P.hp=minf(g.vita(),P.hp+g.vita()*.34); g.sfx("heal"); g.lampi.getta(P.mid(),12,Color(2.2,1.7,.6),2,.7,-2,.03)
@@ -353,8 +310,6 @@ func applica_uso():
 				e.stordisci(48)
 				if not e.boss and e.st!="groggy": e.barcolla(); e.cd=maxf(e.cd,1.2)
 		"sale": P.sale=g.now+45; g.sfx("charge"); g.lampi.getta(P.mid(),18,Color(2.5,2.5,2.5),3,.8,3,.03)
-	if S().bag[k]<1:
-		var b:=borsa(); S().uso=b[0] if b else null
 	g.salva()
 # ---- gente ----
 func parla(q):

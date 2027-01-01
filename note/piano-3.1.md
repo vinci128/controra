@@ -8,9 +8,15 @@ Obiettivo: cambiare lama deve cambiare il modo di giocare; Calena e la Foresta U
 - [x] 2b. Mosse, portamento e passo diversi per ogni nemico, mini boss e boss (figure in `Mosse.FIG`, `stile` e `atk` in `et` di `gioco.json`); mappe senza buchi (prova `buchi`). Da giocare.
 - [x] 2c. Il sogno: sedie solo sui paesi, pelle del montone (`visione.gd`), peso sul petto (`peso.gd`), miraggio (`aria.gd`). Prova: `visioni`. Da giocare.
 - [ ] 3. Varianti dei nemici fra una zona e l'altra.
-- [ ] 4. Scelte e finali.
+- [x] 4. Finale: lo scazzamurill è l'ultimo boss (`script/sogno.gd`, zona `sogno`), due scelte in `npc.finale`. Prove: `finale`, `boss scazzamurill`. Da giocare.
+- [x] 4b. Croce direzionale (due lame, tre oggetti), filo tolto, oggetti e icone in 3D (`modelli.gd`, `icone.gd`), compenetrazioni (`ingombro()` in `costruttore.gd`). Da giocare.
 - [ ] 5. Scatti isolati fino a 47 ms: trovare la causa.
 - [ ] 6. Numero di versione, prove intere, pacchetti.
+
+## Il finale: fonti e invenzioni
+- **Vero**: lo scazzamurill è l'anima di un bambino morto senza battesimo, porta un berretto rosso e si siede sul petto di chi dorme (fonti in `idee.md`).
+- **Inventato**: che tenga ferma lui la controra, che abbia parlato con Leucasia, la piazza sospesa, il nome dato con le lacrime d'ulivo, i due finali.
+- Le scelte del campanaccio non cambiano ancora il finale.
 
 ## Equilibrio delle lame
 Danno al secondo coi soli Colpi, dalle mosse in `gioco.json` (tra parentesi, prima): normanna 45 (45), scimitarra 42 (43), spadone 49 (56), fiocina 38 (38), ceppo 47 (55), Tarantata 44 (47), coltello 44 (41), Arcangelo 47 (49). Non conta gli effetti propri di ogni lama.

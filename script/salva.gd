@@ -15,8 +15,11 @@ static func scrivi(n:String,d):
 	if n=="partita.json" and buona(n): DirAccess.copy_absolute(file(n),file(n+".bak"))
 	DirAccess.rename_absolute(file(n+".tmp"),file(n))
 static func nuova()->Dictionary:
-	return {w="normanna",lv={v=0,r=0,f=0,t=0,i=0},tears=0,fire=4,seen=range(Terreno.gioco().focare.size()).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},uso=null,scene=[],tip={},lame=["normanna","saracena","murgia"],porte=[],
+	return {w="normanna",lv={v=0,r=0,f=0,t=0,i=0},tears=0,fire=4,seen=range(Terreno.gioco().focare.size()).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},w2="",scene=[],tip={},lame=["normanna","saracena","murgia"],porte=[],
 		robe=["cappellaccio","giubba","rosso","nessuno"],eq={testa="cappellaccio",busto="giubba",manto="rosso",am=["","",""]},asp={corpo=0,pelle=2,chioma=0,cap=0,barba=1,tinta=0},temp={},ferro=0,casse=[],best={},mini=[]}
+# la lama a tracolla: quella scelta prima di questa, o la prima che si possiede
+static func seconda(s:Dictionary):
+	if s.w2==s.w or not s.lame.has(s.w2): var l:Array=s.lame.filter(func(k): return k!=s.w); s.w2=l[0] if l else ""
 static func buona(n:String)->bool: var s=leggi(n); return s is Dictionary and s.has("lv")
 # se la partita e' rovinata si usa il salvataggio prima
 static func partita(n:="partita.json"):
@@ -51,16 +54,25 @@ static func aggiusta(s:Dictionary)->Dictionary:
 	if s.boss.get("tarantata",false) and not s.robe.has("taranta"): s.robe.append("taranta") # premi nati con la 3.0
 	if s.npc.get("puparo",0)>1 and not s.robe.has("corazza"): s.robe.append("corazza")
 	if s.npc.get("rocco",0)>1 and s.boss.get("tarantata",false) and not s.robe.has("corona"): s.robe.append("corona")
+	seconda(s)
 	while s.seen.size()<Terreno.gioco().focare.size(): s.seen.append(false)
 	return s
 static func opzioni():
 	var o=leggi("opzioni.json")
-	if o is Dictionary: O.merge(o,true); O.q=int(O.q)
+	if o is Dictionary: O.merge(o,true); O.q=int(O.q); _tasti_vecchi()
+# fino alla 3.0 la croce affilava e sfogliava lo zaino: chi aveva cambiato i tasti si tiene i suoi, le azioni nuove prendono quelli liberati
+static func _tasti_vecchi():
+	for d in ["kb","pad"]:
+		var m:Dictionary=O[d]; if not m.has("uso"): continue
+		for q in [["pepe","grind"],["pietra","uso"],["sale","scegli"],["cambio","cambia"]] if d=="pad" else [["cambio","scegli"],["pepe","grind"],["pietra","uso"]]: m[q[0]]=m.get(q[1],(DKB if d=="kb" else DPAD)[q[0]])
+		if d=="pad": m.erase("cambia")
+		elif not m.has("sale"): for c in ["K2","K4","K5","K6"]: if not m.values().has(c): m.sale=c; break
+		for k in ["grind","uso","scegli"]: m.erase(k)
 static func tieni_opzioni(): scrivi("opzioni.json",O)
 # ---- comandi ----
-const AZ=[["su","Avanti"],["giu","Indietro"],["sx","Sinistra"],["dx","Destra"],["light","Colpo"],["heavy","Forte (tieni per caricare)"],["guard","Guardia"],["lancio","Strummolo (tieni per avvolgere)"],["dodge","Schiva (tieni per correre)"],["art","Arte"],["heal","Olio"],["grind","Affila"],["lock","Mira"],["cambia","Cambia bersaglio"],["uso","Usa oggetto"],["scegli","Cambia oggetto"],["act","Interagisci"],["diario","Zaino e taccuino"]]
-const DKB={su="KW",giu="KS",sx="KA",dx="KD",light="M1",heavy="M2",guard="KShift",dodge="KSpace",art="KF",heal="KR",grind="KG",lock="KQ",cambia="KTab",act="KE",diario="KT",uso="KC",scegli="KX",lancio="KV"}
-const DPAD={light="B10",heavy="A5",guard="B9",dodge="B1",art="B3",heal="B2",grind="B11",lock="B8",cambia="B14",act="B0",diario="B4",uso="B12",scegli="B13",lancio="A4"}
+const AZ=[["su","Avanti"],["giu","Indietro"],["sx","Sinistra"],["dx","Destra"],["light","Colpo"],["heavy","Forte (tieni per caricare)"],["guard","Guardia"],["lancio","Strummolo (tieni per avvolgere)"],["dodge","Schiva (tieni per correre)"],["art","Arte"],["heal","Olio, e poi friselle"],["lock","Mira"],["cambia","Cambia bersaglio"],["cambio","Cambia lama"],["pepe","Peperoncino"],["sale","Sale grosso"],["pietra","Pietra della grotta"],["act","Interagisci"],["diario","Zaino e taccuino"]]
+const DKB={su="KW",giu="KS",sx="KA",dx="KD",light="M1",heavy="M2",guard="KShift",dodge="KSpace",art="KF",heal="KR",lock="KQ",cambia="KTab",act="KE",diario="KT",cambio="KX",pepe="K1",sale="K2",pietra="K3",lancio="KV"}
+const DPAD={light="B10",heavy="A5",guard="B9",dodge="B1",art="B3",heal="B2",lock="B8",act="B0",diario="B4",cambio="B14",pepe="B11",sale="B13",pietra="B12",lancio="A4"} # cambia bersaglio: la levetta destra
 static func tasti(d:String)->Dictionary:
 	var m:Dictionary=(DKB if d=="kb" else DPAD).duplicate(); m.merge(O[d],true)
 	if O[d] and not O[d].has("lancio"): # azione nata nella 2.8: non ruba un tasto gia' scelto

@@ -8,10 +8,12 @@ func crea(c):
 	C=c; g=c.g; var q:Dictionary=C.D.folletto; punti=q.punti; var preso:=Gente.passi(C,"folletto")==2; corpo("scalzo" if preso else "folletto",Vector3(q.x,0,q.z),q.yaw)
 	if preso: st="fermo"
 func corpo(tipo:String,p:Vector3,y:float):
-	var v:=a; a=Attore.new(); add_child(a); a.crea(g,tipo,.52,"-"); a.an.alt=-.2 # testa grande, gambe e braccia corte
-	for q in [["Head",1.75],["thigh_l",.78],["thigh_r",.78],["upperarm_l",.8],["upperarm_r",.8]]: a.sk.set_bone_pose_scale(a.sk.find_bone(q[0]),Vector3.ONE*q[1])
+	var v:=a; a=Attore.new(); add_child(a); a.crea(g,tipo,.52,"-"); misure(a)
 	a.metti(p,y); a.an.fermo=&"Idle"
 	if v: v.queue_free()
+static func misure(b:Attore): # testa grande, gambe e braccia corte
+	b.an.alt=-.2
+	for q in [["Head",1.75],["thigh_l",.78],["thigh_r",.78],["upperarm_l",.8],["upperarm_r",.8]]: b.sk.set_bone_pose_scale(b.sk.find_bone(q[0]),Vector3.ONE*q[1])
 func passa(s:String): st=s; t=0
 func ride(): a.suona("v_folletto",1.15,-3.0)
 func regole(dt:float):

@@ -3,7 +3,7 @@ extends SceneTree
 # tutto si raggiunge a piedi? (griglia, senza grafica)
 func _init():
 	var D=Terreno.gioco(); var tot:=0; var no:=0
-	for z in ["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra"]:
+	for z in ["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra","sogno"]:
 		var T:=Terreno.di(z); T.chiusi=0; var L:=[]; var c=D.punti
 		for q in D.focare: L.append([q.n,q.x,q.z,2.0])
 		for q in D.items: L.append([q[2],q[0],q[1],1.4])
@@ -19,6 +19,7 @@ func _init():
 		for q in [["pes"]+c.pes,["su"]+c.su,["giu"]+c.giu,["uscita"]+c.uscita,["v",34.6,2007.0],["u",0,-77.6],["f",0,266],["o",0,915.4],["m",0,2601.2],["cripte",-9.6,2784]]: L.append(q+[2.1])
 		L=L.filter(func(q): return Terreno.zona_di(q[2])==z); var s=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var vis:=PackedByteArray(); vis.resize(W*H); var st:=PackedInt32Array(); var f0=null
 		for q in D.focare: if Terreno.zona_di(q.z)==z: f0=q; break
+		if f0==null: f0={x=0.0,z=5166.0} # il sogno non ha focare
 		for a in range(-8,9): for b in range(-8,9):
 			var x=f0.x+a*.3; var y=f0.z+b*.3
 			if T.dist(x,y)>.3: var k:=int((y-T.z0)/s)*W+int((x-T.x0)/s); vis[k]=1; st.append(k)

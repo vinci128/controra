@@ -3,7 +3,7 @@
 Soulslike 3D low poly in una Puglia oscura, dal Gargano al Salento. Fatto con Godot 4.8. La prima versione, in Three.js, è archiviata in [controra-threejs](https://github.com/vinci128/controra-threejs), con le app fino alla 1.1.2.
 
 - `./gioca.sh` avvia il gioco.
-- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, tremiti, monte, terra, salento, calena, umbra).
+- `./apri-editor.sh` apre il progetto nell'editor. I luoghi sono in `scene/zone/` (peschici, segrete, vieste, tremiti, monte, terra, salento, calena, umbra, sogno).
 - Il motore non è nel repo: `strumenti/prepara-motore.sh` lo scarica in `strumenti/motore` (Linux, 1,4 GB con i modelli di esportazione).
 
 Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`partita.json`, `opzioni.json`). `partita.json.bak` è il salvataggio prima, usato se quello buono si rovina; `partita-precedente.json` è la partita sostituita da una nuova. Con `CONTRORA_DATI=<cartella>` si usa un'altra cartella.
@@ -14,11 +14,13 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `script/giocatore.gd`, `nemico.gd`, `attore.gd`, `tiri.gd`, `zampe.gd`: combattimento. `mosse.gd`, `animatore.gd`, `pose.gd`, `corpo.gd`, `mantello.gd`: animazioni e corpi.
 - `script/aria.gd`: luci, cielo e aria di ogni luogo (voce `luci` di `gioco.json`), sedie e imposte sospese, luce che si stringe sui boss, fili dei tre pupi.
 - `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `peso.gd`, `gatta.gd`: scazzamurill (in piazza e sul petto) e gatta nera. `visione.gd`: i sogni nella pelle del montone (`visioni` di `gioco.json`). `strummolo.gd`: la trottola col filo. `segni.gd`: ceri, campanaccio, frati in fila e gregge (`segni` di `gioco.json`).
+- `script/sogno.gd`: il finale con lo scazzamurill. `modelli.gd`, `icone.gd`: oggetti da raccogliere e le loro icone, prese dai modelli.
 - `script/robe.gd`, `specchio.gd`: vesti, amuleti e tempra; figura dal vivo di zaino e bestiario. I mini boss sono in `mini` di `gioco.json`, le casse le scrive `strumenti/casse.py`.
 - `strumenti/costruisci_monte.gd` costruisce Monte Sant'Angelo (scena, griglia e risorse `monte_*`) da una pianta scritta nello script. **Sovrascrive** quella scena, le altre non le tocca.
 - `strumenti/costruisci_terra.gd` (ulivi, trulli, Cattedrale di Trani) e `costruisci_salento.gd` (Otranto, cava, Leuca) fanno lo stesso per le loro zone, con i pezzi comuni in `costruttore.gd`. **Sovrascrivono** `terra.tscn` e `salento.tscn`. Con `-- griglia` rifanno solo la griglia.
 - `strumenti/costruisci_tremiti.gd` (San Nicola, alle Tremiti) fa lo stesso per `tremiti.tscn`, e disegna anche il mosaico.
 - `strumenti/costruisci_calena.gd` e `costruisci_umbra.gd` (Foresta Umbra) fanno lo stesso per le loro zone.
+- `strumenti/costruisci_sogno.gd` fa lo stesso per `sogno.tscn`, la piazza sospesa del finale.
 - `strumenti/costruisci_vieste.gd` fa lo stesso per `vieste.tscn`, tranne la spiaggia.
 - `strumenti/costruisci_borgo.gd` (porto e vicoli di Peschici) e `costruisci_cisterna.gd` (galleria della cisterna, nelle segrete) aggiungono un pezzo a una zona che c'è già, in una scena a parte.
 - `strumenti/costruisci_mondo.gd` rigenera le altre zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
@@ -50,7 +52,8 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 |---|---|
 | `combattimento` | danni, guardia, parata, schivata, Arti, oggetti, morte e rinascita |
 | `nemici <tipo,tipo>` | ogni mossa dei nemici indicati |
-| `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno, gargano, diomede) |
+| `boss <nome>` | arena, nebbia, fasi, premio (cavaliere, tarantata, dama, leucasia, pizzomunno, gargano, diomede, scazzamurill) |
+| `finale <nome\|resta>` | dalla campana di Leuca ai due finali, morte nel sogno, partite già finite |
 | `storia` | passaggi, scene, dialoghi, salvataggio, finale |
 | `salvataggi` | premi dei boss, partita rovinata o messa da parte, opzioni |
 | `lame` | lame da trovare, indole e Arti, effetti degli oggetti chiave, suoni e avvisi |

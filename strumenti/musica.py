@@ -256,7 +256,20 @@ def leucasia():  # lo stesso mare, che si alza
 def finale():  # Santu Paulu in maggiore: il morso e' passato
     L,n,g=_paulu(False); b=Brano(.165,6,g,16,0,2.2); b.voce(organetto,L,0,0,.17,.2,.4,orna=.35); b.voce(violino,L,n,0,.2,.1,.4,orna=.35); b.voce(flauto,L,n,12,.12,-.2,.5); b.plettro('G.sG.s',.26); b.bassi((0,6),.5); b.tamb('DccDcc',.6,b.A,95,.25,1,96); b.A.metti(0,campana(62,.25,7),0,.6); b.A.metti(192*.165,campana(62,.2,7),0,.6); b.tamb('c..c..',.2); return b
 
-BRANI=dict(titolo=titolo,peschici=peschici,segrete=segrete,vieste=vieste,monte=monte,grotta=grotta,calena=calena,umbra=umbra,terra=terra,salento=salento,dama=dama,pizzomunno=pizzomunno,gargano=gargano,tremiti=tremiti,diomede=diomede,cavaliere=cavaliere,tarantata=tarantata,tarantata2=tarantata2,leucasia=leucasia,finale=finale)
+# ---------- il sogno: la tarantella del Gargano come la sente un bambino ----------
+def carillon(m,d,v=1,k=0): # lamelle di un giocattolo a molla, un poco stonate
+    n=int(S*min(2.6,d+1.6)); t=np.arange(n)/S; f=hz(m+.05*np.sin(m*7)); return v*.5*(np.sin(2*np.pi*f*t)*np.exp(-t*3.2)+.42*np.sin(2*np.pi*f*2.76*t)*np.exp(-t*7)+.2*np.sin(2*np.pi*f*5.4*t)*np.exp(-t*16))*np.minimum(1,t*900)
+def sogno():  # ninna nanna: il carillon da solo, poi uno che la fischia da lontano
+    b=Brano(.4,8,g_mont(),16,-3,4.8,2600); b.tieni((40,47,59),.08)
+    monta(b,[(MONTANARA[0],[(carillon,12,.3,.1,.9,0)]),(RITORNELLO,[(carillon,12,.26,.1,.9,0),(flauto,12,.07,-.5,1,.1)]),(STROFA_FONTE,[(carillon,12,.3,.1,.9,0),(coro,-12,.1,-.1,1,0)]),(RITORNELLO,[(flauto,12,.11,-.3,1,.1)]),('-:16',[])])
+    b.arpeggio(.13,-.3,carillon,(0,2,4,2),2,64); b.tamb('D.......d.......',.8,None,52); b.bassi((0,),.35,N=b.B); b.tamb('....k...',.25); return b
+def scazzamurill():  # la stessa, di corsa: prima per gioco, poi coi tamburi di chi e' diventato grande
+    b=Brano(.178,8,g_mont(),16,-3,2.6)
+    monta(b,[(MONTANARA[0],[(carillon,12,.34,.2,.5,0),(organetto,0,.12,-.2,.4,.3)]),(RITORNELLO,[(ciaramella,0,.17,.2,.5,.4),(carillon,12,.28,-.3,.5,0)]),(STROFA_FONTE,[(carillon,12,.34,.2,.5,0),(violino,0,.16,-.25,.4,.4)]),(RITORNELLO,[(ciaramella,0,.17,.2,.5,.4),(violino,0,.13,-.3,.4,.3)]),('-:16',[])])
+    b.plettro('G.gSg.gS',.24); b.bassi((0,3,6),.5); b.tamb('Dc.dDckc',.5,b.A); b.tieni((40,47),.07)
+    L,n=leggi(MONTANARA[0]); b.tamb('D..D..D.',.95,None,56); b.tremolo(violino,L,0,12,.11,.35); b.tremolo(violino,leggi(STROFA_FONTE)[0],112 if n<112 else n,12,.11,.35); b.tamb('k.kkk.kk',.3); b.voce(coro,[(i*16+q,m,3.6) for i in range(16) for q,m in ((0,67),(4,71),(8,64),(12,66))],0,-12,.16,0,.9,b.B,0); return b
+
+BRANI=dict(titolo=titolo,peschici=peschici,segrete=segrete,vieste=vieste,monte=monte,grotta=grotta,calena=calena,umbra=umbra,terra=terra,salento=salento,dama=dama,pizzomunno=pizzomunno,gargano=gargano,tremiti=tremiti,diomede=diomede,cavaliere=cavaliere,tarantata=tarantata,tarantata2=tarantata2,leucasia=leucasia,finale=finale,sogno=sogno,scazzamurill=scazzamurill)
 SOLI=('titolo','finale') # senza secondo strato
 def ogg(p,y,q): subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar',str(S),'-ac','2','-i','-','-c:a','libvorbis','-q:a',q,str(p)],input=(y.T.clip(-1,1)*32767).astype('<i2').tobytes(),check=True)
 def rendi(n,dove=pathlib.Path(os.environ.get('CONTRORA_MUSICHE') or Q)):

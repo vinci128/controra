@@ -4,7 +4,7 @@ extends "base.gd"
 # i Colpi, il Forte e l'attacco di corsa di ogni lama: numero, ordine, danno, chi resta fermo e chi arretra
 var b
 func pronto(d:=1.6):
-	b.set_st("move"); b.an.az=null; b.cd=99; b.sg=0; b.sgt=0; b.rdy=0; b.hp=b.mx; b.inv=0; b.metti(Vector3(0,0,2232+d),PI); var P=G.P; P.metti(Vector3(0,0,2232),0); P.libero(); P.hp=100; P.reg=0; P.stm=100; P.inv=0; P.fab=0; P.dur=100; P.ritmo=0; P.combo_t=0; P.combo=0; P.schT=-9; G.vuota(); G.I.x=0.0; G.I.y=0.0; G.now+=1; G.cy=PI/2; await aspetta(.15)
+	b.set_st("move"); b.an.az=null; b.cd=99; b.sg=0; b.sgt=0; b.rdy=0; b.hp=b.mx; b.inv=0; b.metti(Vector3(0,0,2232+d),PI); var P=G.P; P.metti(Vector3(0,0,2232),0); P.libero(); P.hp=100; P.reg=0; P.stm=100; P.inv=0; P.fab=0; P.ritmo=0; P.combo_t=0; P.combo=0; P.schT=-9; G.vuota(); G.I.x=0.0; G.I.y=0.0; G.now+=1; G.cy=PI/2; await aspetta(.15)
 func scatti(n:String): # una foto a ogni colpo della mossa in corso
 	var a=G.P.a
 	for i in a.hits.size():

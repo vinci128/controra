@@ -23,7 +23,7 @@ func _cero(q): # il candelabro di ferro, col cero grosso
 	var f:=_fiamma(); f.position.y=1.52; n.add_child(f); var al:Node3D=C.alone(Color(1,.75,.4),.9); n.add_child(al); var l:=OmniLight3D.new(); l.light_color=Color(1,.68,.34); l.omni_range=6; l.light_energy=1.6; l.position.y=1.8; n.add_child(l); var e:={q=q,n=n,f=f,l=l,al=al,y=1.52}; L.append(e); _acceso(e)
 func _acceso(e): var v:bool=Gente.passi(C,e.q.id)>0; e.f.visible=v; e.l.visible=v; e.al.visible=not v
 func _campanaccio(q):
-	var n:=_nodo(q.x,q.z); var s:=Sprite3D.new(); s.texture=C.icona(q.svg); s.billboard=1; s.pixel_size=.0062; s.position.y=.62; s.shaded=false; s.alpha_cut=1; n.add_child(s); n.add_child(C.alone(Color(1,.75,.4),1.0,3.4)); L.append({q=q,n=n})
+	var n:=_nodo(q.x,q.z); var s:=MeshInstance3D.new(); s.mesh=C.modello("campanaccio"); s.position.y=.72; n.add_child(s); n.add_child(C.alone(Color(1,.75,.4),1.0,3.4)); L.append({q=q,n=n})
 func _processione(): # sei frati che dormono in fila, e i ceri lasciati lungo la strada
 	for i in FRATI.size():
 		var a:=Attore.new(); add_child(a); a.crea(C.g,"converso",1.0+.03*(i%3),"-"); a.metti(Vector3(FRATI[i][0],0,FRATI[i][1]),PI+.12*(i%3-1)); a.an.fermo=&"Idle"; fr.append(a)
@@ -55,12 +55,12 @@ func accendi(e):
 	if n<3: C.g.msg("Il cero prende subito. %s"%("Ne mancano due." if n==1 else "Ne manca uno."),5); return
 	if not S().porte.has("torre"): S().porte.append("torre") # la porta che si apre un giorno solo
 	C.g.sfx("bell",.8,-6); C.g.salva(); C.g.quando_libero(1.6,Gente.vicenda.bind(C,"otto",Gente.dopo_otto.bind(C)))
-func prendi(e): e.n.visible=false; L.erase(e); Gente.avanza(C,e.q.id,1); C.g.sfx("bell",.62,-6); C.g.hud.reliquia({n=e.q.n,m=e.q.m,e=e.q.e,svg=e.q.svg}); C.g.salva()
+func prendi(e): e.n.visible=false; L.erase(e); Gente.avanza(C,e.q.id,1); C.g.sfx("bell",.62,-6); C.g.hud.reliquia({n=e.q.n,m=e.q.m,e=e.q.e,svg=e.q.svg,id="campanaccio"}); C.g.salva()
 func disegna(dt:float):
 	var T:float=C.g.now
 	for e in L:
 		if e.q.k=="cero": e.f.scale=Vector3(1,1+.16*sin(T*11+e.q.x)+.08*sin(T*17),1); e.l.light_energy=1.6+.25*sin(T*9+e.q.z)
-		else: e.n.get_child(0).position.y=.66+sin(T*2.2)*.06
+		else: e.n.get_child(0).position.y=.74+sin(T*2.2)*.06; e.n.get_child(0).rotation.y=T*.7
 	for a in fr:
 		a.vis.visible=C.d2(a.position.x,a.position.z)<60 or C.g.modo=="scena"
 		if a.vis.visible: a.disegna(dt,dt,1)

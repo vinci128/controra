@@ -4,7 +4,7 @@ var g; var R:Control; var scr:=""; var pagU=""; var cap=null; var capT:=0; var d
 var SQ:=[]; var si:=0; var sf=null; var DL={}; var di:=0; var rip:=0.0; var dirP:=""; var tast:=false; var conf:=false
 const CH:=Color(.97,.93,.85); const ORO:=Color(.9,.72,.4); const TEN:=Color(.85,.78,.72)
 const LV={v=["Vita","Più salute"],r=["Fiato","Più stamina"],f=["Forza","Più danno"],t=["Mestiere","Recuperi più vita in guardia, parata perfetta più ampia"],i=["Ingegno","Arti e strummolo più forti"]}
-const REGOLE=[["Parata perfetta","Premi Guardia un attimo prima del colpo: nessun danno, e il nemico si sbilancia."],["Guardia","Tenuta, trasforma parte del danno in vita chiara: la riprendi colpendo subito."],["Freccia rossa","Qualcuno che non vedi sta per colpirti da quella parte. Si toglie dalle Opzioni."],["Strummolo","Tieni premuto finché lo spago è tutto avvolto, poi lascia: gira da solo e punge chi ha vicino. Premi di nuovo per richiamarlo. Lo spago arriva a undici metri."],["Bagliore rosso","Attacco furioso. Si ferma solo con la parata perfetta, oppure esci dalla sua portata."],["Barra che lampeggia","Il nemico sta per cedere: colpiscilo con un Forte caricato o un'Arte, poi avvicinati e premi Colpo per il colpo fatale."],["Alle spalle","Colpo da dietro su chi non ti ha visto è fatale."],["Olio","Cura. Finite le ampolle, colpendo i nemici ne riempi una."],["Guardia rotta","Spallate e calci tolgono molto fiato a chi resta in guardia: schiva di lato."],["Cerchi e anelli","I cerchi a terra scoppiano quando si riempiono: spostati. Gli anelli si attraversano schivando."],["Oggetti","Friselle, peperoncino e sale si trovano per terra o si barattano. «Usa oggetto» consuma quello mostrato sotto le barre, «Cambia oggetto» passa al successivo."],["Focara","Da una focara accesa puoi viaggiare verso tutte le altre che hai già acceso."],["Affila","Il filo si consuma: tieni fermo il passo e affila la lama."]]
+const REGOLE=[["Parata perfetta","Premi Guardia un attimo prima del colpo: nessun danno, e il nemico si sbilancia."],["Guardia","Tenuta, trasforma parte del danno in vita chiara: la riprendi colpendo subito."],["Freccia rossa","Qualcuno che non vedi sta per colpirti da quella parte. Si toglie dalle Opzioni."],["Strummolo","Tieni premuto finché lo spago è tutto avvolto, poi lascia: gira da solo e punge chi ha vicino. Premi di nuovo per richiamarlo. Lo spago arriva a undici metri."],["Bagliore rosso","Attacco furioso. Si ferma solo con la parata perfetta, oppure esci dalla sua portata."],["Barra che lampeggia","Il nemico sta per cedere: colpiscilo con un Forte caricato o un'Arte, poi avvicinati e premi Colpo per il colpo fatale."],["Alle spalle","Colpo da dietro su chi non ti ha visto è fatale."],["Olio","Cura. Finite le ampolle, colpendo i nemici ne riempi una."],["Guardia rotta","Spallate e calci tolgono molto fiato a chi resta in guardia: schiva di lato."],["Cerchi e anelli","I cerchi a terra scoppiano quando si riempiono: spostati. Gli anelli si attraversano schivando."],["Oggetti","Friselle, peperoncino e sale si trovano per terra o si barattano. Ognuno ha il suo tasto: su un controller sono tre direzioni della croce. La frisella si mangia col tasto dell'olio, quando le ampolle sono finite."],["Focara","Da una focara accesa puoi viaggiare verso tutte le altre che hai già acceso."],["Due lame","Una in mano e una a tracolla: si scambiano al volo, anche a metà di uno scontro. La lama che scegli prende il posto di quella che hai in mano, che va a tracolla."]]
 func _ready():
 	layer=2; process_mode=PROCESS_MODE_ALWAYS; F=load("res://font/alegreya-sans-latin-500-normal.woff2"); FB=load("res://font/alegreya-sans-latin-700-normal.woff2"); FT=load("res://font/grenze-gotisch-latin-700-normal.woff2")
 	R=Control.new(); R.set_anchors_preset(15); R.mouse_filter=2; add_child(R)
@@ -81,7 +81,7 @@ func _titolo():
 func lame(p:Node,f:Callable,ok:=true):
 	var A=Terreno.gioco().armi; var q:=griglia(p,1)
 	var mie:Array=g.S.lame if g.S else Salva.nuova().lame
-	for k in A: if mie.has(k): carta(q,A[k].n,A[k].d,"",f.bind(k),{em=A[k].x+(" Tempra %d."%g.S.temp[k] if g.S and g.S.temp.get(k,0) else ""),sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
+	for k in A: if mie.has(k): carta(q,A[k].n,A[k].d,"" if g.S==null else "In mano" if g.S.w==k else "A tracolla" if g.S.w2==k else "",f.bind(k),{em=A[k].x+(" Tempra %d."%g.S.temp[k] if g.S and g.S.temp.get(k,0) else ""),ico=Icone.di("lama_"+k),lato=64,sel=g.S!=null and g.S.w==k,spenta=not ok and g.S.w!=k,k="lama "+k})
 func _lama():
 	var v:=pannello("Scegli la lama",false); testo(v,"Potrai cambiarla dallo zaino o a ogni focara."); var s=Salva.partita()
 	if s and s.time>5: testo(v,"La nuova partita prende il posto di quella salvata"+(", che resta da parte: la riprendi da questa schermata." if s.time>60 else "."),22,Color(1,.65,.5))
@@ -94,7 +94,7 @@ func _fuoco():
 	var b:=ProgressBar.new(); b.max_value=c; b.value=S.tears; b.show_percentage=false; b.custom_minimum_size.y=12; var s1:=StyleBoxFlat.new(); s1.bg_color=Color(.56,.82,.9); var s2:=StyleBoxFlat.new(); s2.bg_color=Color(.05,.03,.05); b.add_theme_stylebox_override("fill",s1); b.add_theme_stylebox_override("background",s2); v.add_child(b)
 	testo(v,("Bastano per %s: scegli cosa migliorare."%("un livello" if n==1 else "%d livelli"%n)) if n else "Te ne mancano %d: si raccolgono sconfiggendo i nemici."%(c-S.tears),20,TEN); var q:=griglia(v)
 	for k in LV: carta(q,"%s %d"%[LV[k][0],S.lv[k]+1],LV[k][1],"%d lacrime"%c,_livello.bind(k),{spenta=S.tears<c,rosso=true,k="lv "+k})
-	_pelle(v); tempra(v); capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
+	_pelle(v); tempra(v); capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): g.impugna(k); g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
 func _pelle(v:Node): # dormire nella pelle del montone nero
 	if not g.ha("pelle"): return
 	var A:=Visione.tutte(); var q:=Visione.qui(g.zona); var n:=A.filter(func(x): return Visione.fatta(g.S,x.id)).size(); capo(v,"La pelle del montone nero","%d di %d"%[n,A.size()])
@@ -123,7 +123,6 @@ func _pausa():
 const SCHEDE=[["addosso","Addosso"],["zaino","Zaino"],["aspetto","Aspetto"],["creature","Creature"],["luoghi","Luoghi"]]
 var scheda:="addosso"; var posto:=""; var nuove:={}; var spec:Specchio; var lato:VBoxContainer; var chi:=""
 func _taccuino():
-	if not g.C.borsa().has(g.S.uso): var b:Array=g.C.borsa(); g.S.uso=b[0] if b else null
 	if pagU.begins_with("best "): # solo finche' l'avviso e' sullo schermo
 		if g.hud.pagT>0: scheda="creature"; chi=pagU.substr(5)
 	elif pagU: scheda="luoghi"
@@ -176,14 +175,14 @@ func _somma(): # le cifre che contano, sotto la figura
 	testo(lato,"%s%s"%[Terreno.gioco().armi[S.w].n,", tempra %d"%S.temp[S.w] if S.temp.get(S.w,0) else ""],20,ORO).horizontal_alignment=1
 func W_danno()->float: return Terreno.gioco().armi[g.S.w].dmg*(1+g.S.lv.f*.11)*g.per("danno")*Robe.tempra(g.S)
 func _s_zaino(v:Node):
-	var S=g.S; var D=Terreno.gioco(); var b:Array=g.C.borsa(); var ok:bool=g.in_pace(); capo(v,"Oggetti","scegli quello da tenere in mano")
-	for k in b: carta(v,"%s ×%d"%[D.usi[k].n,S.bag[k]],D.usi[k].d,"",func(): S.uso=k; g.salva(); apri("taccuino"),{sel=S.uso==k,ico=g.hud.icona(k),k="uso "+k,em="In mano. Si usa con %s."%g.lab("uso") if S.uso==k else ""})
+	var S=g.S; var D=Terreno.gioco(); var b:Array=g.C.borsa(); var ok:bool=g.in_pace(); capo(v,"Oggetti","ognuno ha il suo tasto")
+	for k in b: carta(v,"%s ×%d"%[D.usi[k].n,S.bag[k]],D.usi[k].d,g.lab("heal" if k=="frisella" else k),null,{nota=true,ico=Icone.di(k),k="uso "+k,em="Quando le ampolle sono finite." if k=="frisella" else ""})
 	if b.is_empty(): testo(v,"Vuoto. Friselle, peperoncino e sale si trovano per terra, e a Vieste si barattano.",21,TEN)
 	capo(v,"Lama","%d di %d"%[S.lame.size(),D.armi.size()] if ok else "non si cambia con i nemici addosso"); lame(v,func(k):
-		if k!=S.w and g.in_pace(): S.w=k; g.P.lama(k); g.sfx("pick"); g.salva(); apri("taccuino")
+		if k!=S.w and g.in_pace(): g.impugna(k); g.sfx("pick"); g.salva(); apri("taccuino")
 	,ok)
 	capo(lato,"Oggetti chiave","%d di %d"%[S.rel.size(),D.rel.size()]); testo(lato,"Fanno effetto da soli, sempre.",20,TEN); var s2:=ScrollContainer.new(); s2.size_flags_vertical=3; s2.horizontal_scroll_mode=0; s2.follow_focus=true; lato.add_child(s2); var q:=VBoxContainer.new(); q.size_flags_horizontal=3; q.add_theme_constant_override("separation",8); s2.add_child(q)
-	for r in D.rel: if S.rel.has(r.id): carta(q,r.n,r.m,"",null,{stile="blu",ico=Cose.icona(r.svg),lato=56,c=Color(.75,.92,1),em=r.get("e",""),nota=true})
+	for r in D.rel: if S.rel.has(r.id): carta(q,r.n,r.m,"",null,{stile="blu",ico=Icone.di(r.id),lato=64,c=Color(.75,.92,1),em=r.get("e",""),nota=true})
 	if S.rel.is_empty(): testo(q,"Si trovano nelle colonne di luce azzurra e battendo i boss.",21,TEN)
 func _s_aspetto(v:Node):
 	var A:Dictionary=g.S.asp; spec.io(); testo(v,"Chi sei, quando ti svegli in un paese che dorme.",22,TEN)
@@ -226,7 +225,7 @@ func _s_luoghi(v:Node):
 	var S=g.S; var D=Terreno.gioco(); var nuo:Carta=null; capo(v,"Taccuino","%d pagine su %d"%[S.letti.size(),D.pag.filter(func(p): return p.has("id")).size()]); testo(v,"Le pagine si aggiungono passando vicino ai libri aperti.",21,TEN)
 	for l in D.luoghi:
 		var L:Array=D.pag.filter(func(p): return p.get("a","")==l.a); var T:=L.filter(func(p): return S.letti.has(p.id))
-		if T.is_empty() and not l.f.any(func(i): return S.seen[int(i)]): continue
+		if T.is_empty() and not l.f.any(func(i): return S.seen[int(i)]) and not (l.f.is_empty() and S.npc.get("sogno",0)>0): continue
 		var ca:Array=D.casse.filter(func(q): return q.a==l.a); var testa:=testo(v,l.a,38,CH,FT); testa.add_theme_constant_override("line_spacing",-8)
 		testo(v,l.t,22); testo(v,"Pagine %d di %d"%[T.size(),L.size()]+("     Casse %d di %d"%[ca.filter(func(q): return S.casse.has(q.id)).size(),ca.size()] if ca else ""),20,ORO,FB); var gr:=griglia(v,2)
 		for p in T:
@@ -251,7 +250,7 @@ func _comandi():
 	for a in Salva.AZ:
 		testo(t,a[1],21).size_flags_vertical=4; carta(t,Salva.nome(K[a[0]]),"","",_cambia.bind(a[0],"kb"),{s=21,k=a[0]+" kb"})
 		if P.has(a[0]): carta(t,Salva.nome(P[a[0]]),"","",_cambia.bind(a[0],"pad"),{s=21,k=a[0]+" pad"})
-		else: testo(t,"Levetta sinistra",21,TEN).size_flags_vertical=4
+		else: testo(t,"Levetta destra" if a[0]=="cambia" else "Levetta sinistra",21,TEN).size_flags_vertical=4
 	var p:=piede(); primo=tasto(p,"Indietro",torna,"rosso"); tasto(p,"Ripristina tasti",func(): Salva.O.kb={}; Salva.O.pad={}; Salva.tieni_opzioni(); Salva.applica_tasti(); apri("comandi"))
 func _cambia(a:String,d:String):
 	cap=[a,d]; capT=Time.get_ticks_msec(); var k=get_viewport().gui_get_focus_owner()
@@ -271,8 +270,8 @@ func _opzioni():
 	scegli(v,"Visuale verticale invertita",sn,O.invY,func(x): O.invY=x); scegli(v,"Vibrazione del controller",sn,O.vib,func(x): O.vib=x; g.vibra(.2,.6)); scegli(v,"Avviso dei colpi fuori vista",sn,O.avvisi,func(x): O.avvisi=x); scegli(v,"Mostra i fotogrammi al secondo",sn,O.fps,func(x): O.fps=x); scegli(v,"Schermo intero",sn,O.pieno,func(x): O.pieno=x; g.schermo_pieno(x)); tasto(piede(),"Indietro",torna,"rosso")
 func _fine():
 	velo(0,.8)
-	var v:=VBoxContainer.new(); v.anchor_top=1; v.anchor_bottom=1; v.anchor_right=1; v.grow_vertical=0; v.offset_left=90; v.offset_right=-90; v.offset_bottom=-60; v.add_theme_constant_override("separation",16); R.add_child(v); testo(v,"Sono le due",130,CH,FT)
-	testo(v,"Il batacchio torna alla campana. Due rintocchi risalgono la Puglia, da Leuca al Gargano, e dietro le imposte qualcuno si stiracchia. Ci hai messo %d minuti e sei caduto %d %s."%[int(g.S.time/60),g.S.deaths,"volta" if g.S.deaths==1 else "volte"],25,CH,null,900).size_flags_horizontal=0
+	var v:=VBoxContainer.new(); v.anchor_top=1; v.anchor_bottom=1; v.anchor_right=1; v.grow_vertical=0; v.offset_left=90; v.offset_right=-90; v.offset_bottom=-60; v.add_theme_constant_override("separation",16); R.add_child(v); var re:bool=g.S.npc.get("finale",1)==2; testo(v,"È ancora l'una" if re else "Sono le due",130,CH,FT)
+	testo(v,("Il sole è nero e fermo, le sedie sono in cielo, e nella piazza di sopra si gioca in due. Nessuno vi chiama. " if re else "%s è sceso in piazza con gli altri. Dietro le imposte qualcuno si stiracchia, e dal Gargano a Leuca comincia la sera. "%Sogno.nome(g.S))+"Ci hai messo %d minuti e sei caduto %d %s."%[int(g.S.time/60),g.S.deaths,"volta" if g.S.deaths==1 else "volte"],25,CH,null,900).size_flags_horizontal=0
 	var h:=riga(v); tasto(h,"Ricomincia, più dura",func(): chiudi(); g.piu_dura(),"rosso"); tasto(h,"Torna al titolo",func(): g.dissolvi(g.titolo)); tasto(h,"Esci dal gioco",g.esci)
 # ---- scene raccontate ----
 static func bb(t:String)->String: return t.replace("<b>","[color=#f0c878]").replace("</b>","[/color]")

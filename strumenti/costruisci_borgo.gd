@@ -159,12 +159,14 @@ func casa(T:Transform3D,w:float,h:float,d:float): # calce, volta a botte o coppi
 func finestra(_g:Geo,T:Transform3D,x:float,y:float,_z:float,_im:Color):
 	infisso(T*Transform3D(Basis(),Vector3(x,y-.55,0)),.76,1.1,[col(0xcdbf9f),col(0xc4b594)]); if rng.randf()<.22: for i in 2: vaso(T*Transform3D(Basis(),Vector3(x-.2+i*.4,y-.55,.16)),.55)
 # il paese di prima: a ogni finestra e porta la sua cornice, ai muri lo zoccolo e la gronda. sca = pezzi con la scatola, pez = triangoli
+const FOCARE:=[Vector2(64,-658),Vector2(-24,-486.5),Vector2(2.2,-432.2)]
 func rifinisci(sca:Dictionary,pez:Dictionary,V:PackedVector3Array,KC:PackedColorArray,via_:Dictionary,mura:Dictionary):
 	var nch:=0; var h_:=func(q:AABB): return q.size.y
 	var CC:=[col(0xcdbf9f),col(0xc4b594),col(0xd8ccb2)]; var nf:=0; var np:=0; var nc:=0
 	for k in sca:
 		if via_.has(k) or mura.has(k): continue
 		var a:AABB=sca[k]; var ce:=a.get_center(); var P_:Array=pez[k]; if P_.size()<8 or P_.size()>90: continue
+		if FOCARE.any(func(q): return Vector2(ce.x,ce.z).distance_to(q)<1.3): continue # i legni delle focare non sono finestre
 		var n:=Vector2.ZERO; var mx:=0.0
 		for i in P_: # la faccia piu' grande, dritta, dice da che parte guarda
 			var m:=(V[i+2]-V[i]).cross(V[i+1]-V[i]); if absf(m.normalized().y)<.1 and m.length()>mx+.001: mx=m.length(); n=Vector2(m.x,m.z).normalized()
@@ -220,7 +222,7 @@ func molo():
 func porto():
 	for i in 16: var u:=i/15.0; var z:=lerpf(-546,-475,u); var x:=17.9+.7*sin(u*2.4); if i>1: sc(P("mondo",x,z),x-1.3,x+.5,-5,1.5,z-2.4,z+2.4,caso(C))
 	for q in [[21.4,-521,.1,0],[21.6,-508,-.1,3],[21.4,-494,.05,1],[24.6,-501,.3,2],[24,-530,2.2,1]]: barca(q[0],-.45,q[1],q[2],TINTE[q[3]],1.15)
-	for q in [[14.2,-513,.35,2],[13.8,-487,-.2,0]]: barca(q[0],1.62,q[1],q[2],TINTE[q[3]],1.0,.16); occupa(q[0],q[1],1.4)
+	for q in [[14.75,-513,.1,2],[15.3,-487,-.08,0]]: barca(q[0],1.62,q[1],q[2],TINTE[q[3]],1.0,.16); occupa(q[0],q[1],1.4)
 	for z in [-530,-516,-503,-489]: tondo(P("mondo",18,z),17.6,z,1.5,2.05,.2,.17,FE,8)
 	for i in 5: var a:=Vector3(13.0,1.6,-534+i*2.0); var L:=P("legno",a.x,a.z); trave(L,a,a+Vector3.UP*2.3,.05,LEG[1]); if i<4: for e in 4: trave(L,a+Vector3.UP*(2.1-e*.5),a+Vector3(0,1.95-e*.5,2),.012,col(0x506064),3)
 func _init():

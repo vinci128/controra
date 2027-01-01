@@ -455,8 +455,18 @@ func _molti(n:String,me:String,celle:Dictionary,l:float,colori:bool,fine:=0.0,om
 		nodo(E,mi,"%s%d"%[n,E.get_child_count()])
 	print(n," ",tot)
 # ---- cose di paese ----
+var ING:=[]
+func ingombro(n:String,x:float,y:float,z:float,giro:float,hx:float,hz:float): # avvisa se una cosa taglia un muretto o un'altra cosa
+	var t:=Transform2D(-giro,Vector2(x,z)); var pu:=[]; var tocca:=0
+	for i in 5: for j in 9: pu.append(t*Vector2((i/2.0-1)*hx,(j/4.0-1)*hz))
+	for p in pu: var d:=ds(p.x,p.y); if d>-.55 and d<-.02 and absf(y-qs(p.x,p.y))<1.2: tocca+=1
+	if tocca>0 and ds(x,z)>-.4: print("TOCCA il bordo: %s (%.1f, %.1f) %d"%[n,x,z,tocca])
+	for q in ING:
+		if absf(q[1]-y)>1.5 or Vector2(x,z).distance_to(q[2])>6: continue
+		for p in pu: var l:Vector2=(q[3] as Transform2D).affine_inverse()*p; if absf(l.x)<q[4] and absf(l.y)<q[5]: print("TOCCA %s: %s (%.1f, %.1f)"%[q[0],n,x,z]); break
+	ING.append([n,y,Vector2(x,z),t,hx,hz])
 func barca(x:float,y:float,z:float,giro:float,k:Color,s:=1.0,piega:=.0): # gozzo tirato in secco
-	var g:=P("mondo",x,z); var T:=Transform3D(Basis(Vector3.UP,giro)*Basis(Vector3.BACK,piega),Vector3(x,y,z)).scaled_local(Vector3.ONE*s); var V:=[]
+	ingombro("barca",x,y,z,giro,.85*s,2.35*s); var g:=P("mondo",x,z); var T:=Transform3D(Basis(Vector3.UP,giro)*Basis(Vector3.BACK,piega),Vector3(x,y,z)).scaled_local(Vector3.ONE*s); var V:=[]
 	for i in 9: var u:=i/8.0*2-1; var w:=.85*sqrt(maxf(.02,1-pow(absf(u),2.6))); var su:=.72+.35*u*u; V.append([T*Vector3(0,.0+.12*u*u,u*2.1),T*Vector3(w*.62,.3+.1*u*u,u*2.2),T*Vector3(w,su,u*2.35),T*Vector3(-w*.62,.3+.1*u*u,u*2.2),T*Vector3(-w,su,u*2.35)])
 	for i in 8:
 		for l in [[0,1],[1,2],[0,3],[3,4]]: var kk:=k if l[1] in [2,4] else col(0xe8e0cc); var fu:bool=l[1]<3; quad(g,V[i][l[0]],V[i+1][l[0]],V[i+1][l[1]],V[i][l[1]],kk if fu else LEG[0]); quad(g,V[i][l[1]],V[i+1][l[1]],V[i+1][l[0]],V[i][l[0]],LEG[0] if fu else kk) # fuori la vernice, dentro il legno
@@ -472,13 +482,13 @@ func barca(x:float,y:float,z:float,giro:float,k:Color,s:=1.0,piega:=.0): # gozzo
 		trave(L,T*Vector3(s1*.8,.74,-.1),T*Vector3(s1*.8,.92,-.1),.022*s,FE,5); trave(L,T*Vector3(s1*.3,.64,-1.5),T*Vector3(s1*.36,.66,1.2),.026*s,LEG[2],5); st(L,T,s1*.37,.665,1.45,.13,.025,.5,LEG[2])
 	for i in 10: var a:=i*TAU/10; var b:=a+TAU/10; trave(L,T*Vector3(cos(a)*.17,.6+.004*i,-.8+sin(a)*.13),T*Vector3(cos(b)*.17,.604+.004*i,-.8+sin(b)*.13),.024*s,col(0xb8a070),4) # la cima arrotolata
 func anfora(x:float,y:float,z:float,s:float):
-	var a:=func(yy,r,k): return [Vector3(x,y+yy*s,z),Vector3(0,0,r*s),Vector3(r*s,0,0),k]
+	ingombro("anfora",x,y,z,0,.36*s,.36*s); var a:=func(yy,r,k): return [Vector3(x,y+yy*s,z),Vector3(0,0,r*s),Vector3(r*s,0,0),k]
 	P("mondo",x,z).tubo([a.call(0,.16,col(0x9a5a38)),a.call(.25,.34,col(0xa8623c)),a.call(.6,.36,col(0xb06a42)),a.call(.85,.18,col(0xa8623c)),a.call(1.0,.14,col(0xa8623c)),a.call(1.06,.19,col(0xb8744a))],14)
 	var g:=P("sfondo",x,z); for q in [[.3,.352],[.56,.372]]: g.tubo([a.call(q[0],q[1],col(0x7a4028)),a.call(q[0]+.035,q[1],col(0x7a4028))],14)
 	for f in [0.0,PI]: # anse
 		var h:float=f+x; var pz:=[Vector3(.15,.97,0),Vector3(.3,.98,0),Vector3(.36,.86,0),Vector3(.31,.72,0)]; for i in 3: trave(g,Vector3(x,y,z)+(pz[i] as Vector3).rotated(Vector3.UP,h)*s,Vector3(x,y,z)+(pz[i+1] as Vector3).rotated(Vector3.UP,h)*s,.032*s,col(0xa05c3a),5)
 func pozzo(x:float,y:float,z:float): # vera di pietra con l'arco di ferro
-	var g:=P("mondo",x,z); tondo(g,x,z,y-.5,y+.95,.95,.9,col(0xcdbf9f),10); tondo(g,x,z,y+.95,y+1.1,1.05,1.05,col(0xd8ccb0),10); tondo(g,x,z,y+1.08,y+1.12,.72,.72,SC,10); var f:=P("legno",x,z)
+	ingombro("pozzo",x,y,z,0,.9,.9); var g:=P("mondo",x,z); tondo(g,x,z,y-.5,y+.95,.95,.9,col(0xcdbf9f),10); tondo(g,x,z,y+.95,y+1.1,1.05,1.05,col(0xd8ccb0),10); tondo(g,x,z,y+1.08,y+1.12,.72,.72,SC,10); var f:=P("legno",x,z)
 	for i in 8: var a:=PI*i/8; var b:=PI*(i+1)/8; trave(f,Vector3(x+cos(a)*.95,y+1.05+sin(a)*1.35,z),Vector3(x+cos(b)*.95,y+1.05+sin(b)*1.35,z),.035,FE)
 	trave(f,Vector3(x,y+2.35,z),Vector3(x,y+1.7,z),.012,FE); occupa(x,z,1.0)
 	var o:=P("sfondo",x,z); for j in 3: for i in 9: var a:=(i+.5*(j%2))*TAU/9; o.scatola(Transform3D(Basis(Vector3.UP,PI/2-a),Vector3(x+cos(a)*.9,y+.16+j*.3,z+sin(a)*.9)),Vector3(.58,.26,.12+.03*rng.randf()),caso([col(0xcdbf9f),col(0xbfae8c),col(0xd8ccb0)])) # i conci della vera
@@ -490,7 +500,7 @@ func panni(a:Vector3,b:Vector3): # filo teso tra due muri
 		if rng.randf()<.2: continue
 		var c:=a.lerp(b,(i+.5)/n); var w:=rng.randf_range(.5,.85); var h:=rng.randf_range(.6,1.2); var g:=P("tela",a.x,a.z); var k:=caso(K); quad(g,c-d*w/2,c+d*w/2,c+d*w/2-Vector3.UP*h,c-d*w/2-Vector3.UP*h,k)
 func carretto(x:float,y:float,z:float,giro:float): # dipinto, a due ruote
-	var g:=P("mondo",x,z); var T:=Transform3D(Basis(Vector3.UP,giro)*Basis(Vector3.RIGHT,.16),Vector3(x,y,z)); st(g,T,0,.95,0,1.3,.1,2.2,LEG[0])
+	ingombro("carretto",x,y,z,giro,.9,1.4); var g:=P("mondo",x,z); var T:=Transform3D(Basis(Vector3.UP,giro)*Basis(Vector3.RIGHT,.16),Vector3(x,y,z)); st(g,T,0,.95,0,1.3,.1,2.2,LEG[0])
 	for s in [-1,1]:
 		st(g,T,s*.65,1.2,0,.06,.45,2.2,col(0xb8902e)); st(g,T,s*.69,1.2,0,.03,.22,1.9,col(0x9a2a22)); trave(g,T*Vector3(s*.45,.9,1.0),T*Vector3(s*.42,.75,2.9),.05,LEG[1])
 		for i in 14: var a:=TAU*i/14; var b:=TAU*(i+1)/14; trave(g,T*Vector3(s*.85,.62+sin(a)*.62,cos(a)*.62-.1),T*Vector3(s*.85,.62+sin(b)*.62,cos(b)*.62-.1),.05,LEG[1],4); if i%2: trave(g,T*Vector3(s*.85,.62,-.1),T*Vector3(s*.85,.62+sin(a)*.62,cos(a)*.62-.1),.035,col(0xb8902e),4)
@@ -506,7 +516,7 @@ func focare(L:Array,nebbie:Array): # [indice, x, y, z]; [nome, x, y, z, larga]
 	for i in 11: var a:=i*TAU/11; g.sasso(Transform3D(Basis.from_euler(Vector3(i,i,0)).scaled_local(Vector3.ONE*.24),Vector3(cos(a)*.95,.05,sin(a)*.95)),col(0xb8a98a),1,.2,i)
 	var fa=salva(g.mesh(),"fascina")
 	for q in L:
-		var N:=Node3D.new(); N.position=Vector3(q[1],q[2],q[3]); nodo(Fo,N,"F%d"%q[0]); if q.size()<5: var fm:=MeshInstance3D.new(); fm.mesh=fa; fm.material_override=mat_di.legno; nodo(N,fm,"Fascina")
+		ingombro("focara",q[1],q[2],q[3],0,1.2,1.2); var N:=Node3D.new(); N.position=Vector3(q[1],q[2],q[3]); nodo(Fo,N,"F%d"%q[0]); if q.size()<5: var fm:=MeshInstance3D.new(); fm.mesh=fa; fm.material_override=mat_di.legno; nodo(N,fm,"Fascina")
 		var qm:=QuadMesh.new(); qm.size=Vector2(1.7,2.3); qm.center_offset=Vector3(0,1.05,0); var fq:=MeshInstance3D.new(); fq.mesh=qm; fq.material_override=load("res://materiali/fuoco.tres"); fq.position=Vector3(0,.12,0); fq.cast_shadow=0; nodo(N,fq,"Fiamma")
 		var o:=OmniLight3D.new(); o.position=Vector3(0,1.3,0); o.light_color=Color(1,.48,.17); o.light_energy=5; o.omni_range=11; o.shadow_enabled=true; o.light_volumetric_fog_energy=.7; o.distance_fade_enabled=true; o.distance_fade_begin=60; nodo(N,o,"Luce")
 	var Ne:=Node3D.new(); nodo(R,Ne,"Nebbie")

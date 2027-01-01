@@ -1,12 +1,13 @@
 class_name Tiri extends Node3D
 # Colpi a distanza ed effetti a terra: proiettili, massi, cerchi che scoppiano, anelli, cavalcate e onde
-var g; var L:=[]; var PILE:={}; var galT:=1.2; var CAV:Mesh; var TORO:Mesh; var STO:Mesh; var ASTE:={}; var ONDA:Mesh; var palla:Mesh; var gal_detto:=false
+var g; var L:=[]; var PILE:={}; var galT:=1.2; var CAV:Mesh; var TORO:Mesh; var STO:Mesh; var ASTE:={}; var ONDA:Mesh; var palla:Mesh; var gal_detto:=false; var giro:=0
 func pulisci():
-	for s in L: s.n.queue_free()
+	for s in L: s.n.queue_free(); if s.k=="cav" and is_instance_valid(s.r): s.r.queue_free()
 	L=[]
 static func tinta(e)->Array:
 	if e==null: return ["acqua",Color(.2,.9,1.6)]
 	if e.tipo in ["pizzomunno","pietra","galeotto","cavaliere","rotari","orco","carceriere"]: return ["pietra",Color(1.5,.55,.18)]
+	if e.tipo=="scazzamurill": return ["sedia",Color(1.7,.36,.3)]
 	if e.tipo=="calcante": return ["brace",Color(1.1,.5,1.9)]
 	return ["acqua",Color(.15,.8,1.5)] if e.tipo in ["leucasia","sirena","dama","frate","serpe"] else ["acqua",Color(.75,1.5,.25)] if e.tipo in ["cavalletta","locusta"] else ["brace",Color(1.7,.24,.12)]
 func _anello(disco:bool,c:Color)->MeshInstance3D:
@@ -18,6 +19,8 @@ func suolo(x:float,z:float)->Vector3: return Vector3(x,g.T.quota(x,z),z)
 func onda(p:Vector3,r:float,c:Color): var n:=_anello(false,c); n.position=suolo(p.x,p.z); L.append({k="onda",n=n,r=r,l=.45,e=null}); g.scuoti(.4); g.sfx("boom",1,0,n.position)
 func pila(k:String)->Mesh:
 	if PILE.has(k): return PILE[k]
+	if k=="sedia": # cadono le sedie di chi dorme
+		var s:=SurfaceTool.new(); s.append_from(Aria._sedia(),0,Transform3D(Basis(Vector3.RIGHT,.35).scaled(Vector3.ONE*2.3),Vector3(0,.1,0))); var ms:=StandardMaterial3D.new(); ms.vertex_color_use_as_albedo=true; ms.roughness=.9; s.set_material(ms); PILE[k]=s.commit(); return PILE[k]
 	var q:=Geo.new(false,7); q.varia=.08; var C:Array={pietra=[0xe9e0cd,0xcdbf9f],acqua=[0x5fc4d0,0xf2fbff],brace=[0xd8562c,0x5a1a14]}[k]; var m:Material=load("res://materiali/roccia.tres")
 	if k!="pietra": m=StandardMaterial3D.new(); m.vertex_color_use_as_albedo=true; m.roughness=.25 if k=="acqua" else .9; m.emission_enabled=true; m.emission=Color(.03,.2,.26) if k=="acqua" else Color(.7,.12,.02)
 	for i in 6: var a:=i*1.26; q.cono(Transform3D(Basis.from_euler(Vector3(sin(a)*.32,a,-cos(a)*.32)),Vector3(cos(a)*.45,-.3,sin(a)*.45) if i<5 else Vector3(0,-.3,0)),.36 if i<5 else .5,.02,q.rng.randf_range(1.5,2.3) if i<5 else 2.9,Geo.col(C[i%2]),5)
@@ -35,6 +38,7 @@ func spara(e,h:Dictionary,dm:float):
 	for i in fan:
 		var n:=MeshInstance3D.new(); add_child(n); n.position=o; var r:=.55 if masso else .3
 		if masso: n.mesh=_sasso(i)
+		elif h.has("gioco"): n.mesh=Modelli.mesh("strummolo"); n.scale=Vector3.ONE*(1.5+.5*e.scala)
 		elif asta: n.mesh=_asta("freccia" if fre else "lancia" if lan else "scure")
 		else:
 			if palla==null: var m:=SphereMesh.new(); m.radius=.2; m.height=.4; m.radial_segments=8; m.rings=4; palla=m
@@ -45,6 +49,7 @@ func spara(e,h:Dictionary,dm:float):
 		if fre: L[-1].freccia=1; L[-1].torna=false; L[-1].v=v*16.0; n.look_at(o+v,Vector3.UP,true)
 		elif lan: L[-1].v=v*19.0; L[-1].r=.7; n.look_at(o+v,Vector3.UP,true)
 		elif asta: L[-1].gira=1
+		elif h.has("gioco"): L[-1].gira=2
 	g.sfx("swing",.5 if masso else 1.7,0,o)
 func _asta(k:String)->Mesh:
 	if ASTE.has(k): return ASTE[k]
@@ -134,7 +139,8 @@ func stormo()->Mesh:
 func corsia(x:float,z:float,a:float,lung:float,largo:float)->MeshInstance3D:
 	var r:=MeshInstance3D.new(); var q:=PlaneMesh.new(); q.size=Vector2(largo,lung); r.mesh=q; var m:=StandardMaterial3D.new(); m.shading_mode=0; m.transparency=1; m.blend_mode=1; m.albedo_color=Color(.2,.75,1.2,0); m.disable_fog=true; m.cull_mode=2; r.material_override=m; r.cast_shadow=0; add_child(r); r.position=suolo(x,z)+Vector3.UP*.08; r.rotation.y=a; return r
 func cavalcata(e,dm:float):
-	var on:bool=e.tipo=="leucasia"; var gar:bool=e.tipo=="gargano"; var dio:bool=e.tipo=="diomede"; var mon:bool=e.tipo=="calcante"; var C:=Vector2(g.vi.q.x,g.vi.q.zc) if g.vi else Vector2(0,1213) if on else Vector2(6,2784) if gar else Vector2(0,3349) if dio else Vector2(0,-402); var a0:=randf()*TAU
+	var on:bool=e.tipo=="leucasia"; var gar:bool=e.tipo=="gargano"; var dio:bool=e.tipo=="diomede"; var sog:bool=e.tipo=="scazzamurill"; var mon:bool=e.tipo=="calcante" or sog and giro%3==1; if sog: dio=giro%3==2; giro+=1
+	var C:=Vector2(g.vi.q.x,g.vi.q.zc) if g.vi else Sogno.C0 if sog else Vector2(0,1213) if on else Vector2(6,2784) if gar else Vector2(0,3349) if dio else Vector2(0,-402); var a0:=randf()*TAU
 	for i in 3: # tre corsie insieme; il toro invece carica tre volte, una dopo l'altra
 		var k:=0 if gar else i-1; var a:=a0+(i*2.2 if gar else 0.0); var ux:=sin(a); var uz:=cos(a); var ox:float=g.P.position.x+uz*k*4.6-C.x; var oz:float=g.P.position.z-ux*k*4.6-C.y; var lat:=ox*uz-oz*ux
 		if absf(lat)>12: continue
@@ -174,13 +180,14 @@ func passo(dt:float):
 			"zona":
 				if s.w>0:
 					if s.e.st=="dead": s.l=0
+					if s.c[0]=="sedia" and s.w<.5: s.pi.visible=true; s.pi.position.y=s.w*26
 					s.w-=dt; s.d.material_override.set_shader_parameter("u",1-s.w/s.w0)
 					if s.w<=0:
-						s.pi.visible=true; g.sfx("boom",1,-4,pos); g.polvere(pos,10,1.2); var c:Color=s.c[1]
+						s.pi.visible=true; s.pi.position.y=0; g.sfx("boom",1,-4,pos); g.polvere(pos,10,1.2); var c:Color=s.c[1]
 						if s.c[0]=="pietra": g.schegge.getta(pos+Vector3.UP*.3,12,Color(.85,.8,.68),6,.9,14,.08)
 						else: g.lampi.getta(pos+Vector3.UP*.3,18,Color(c.r*2+.3,c.g*2+.3,c.b*2+.3),6,.7,10,.04,.8,.5)
 						if Vector2(P.position.x-pos.x,P.position.z-pos.z).length()<s.rg: _via(s,s.e.position.x,s.e.position.z)
-				else: s.l-=dt; s.d.material_override.set_shader_parameter("forza",maxf(0,s.l)); var y:=clampf((.75-s.l)/.07 if s.l>.4 else s.l/.4,.02,1); s.pi.scale=Vector3(s.rg/1.5,y,s.rg/1.5)
+				else: s.l-=dt; s.d.material_override.set_shader_parameter("forza",maxf(0,s.l)); var y:=clampf((.75-s.l)/.07 if s.l>.4 else s.l/.4,.02,1); s.pi.scale=Vector3(s.rg/1.5,y,s.rg/1.5) if s.c[0]!="sedia" else Vector3.ONE*clampf(s.l/.25,.02,1)
 			"anello":
 				s.l-=dt; s.g+=s.v*dt; var u:=clampf(s.l/s.l0,0,1); s.n.scale=Vector3(s.g,.5+1.0*u,s.g); s.n.material_override.set_shader_parameter("forza",.4+u); s.n.position.y=P.position.y+s.n.scale.y*.5-.05
 				if randf()<.3: var a:=randf()*TAU; g.polvere(pos+Vector3(sin(a),0,cos(a))*s.g,1,1.2)
@@ -189,7 +196,8 @@ func passo(dt:float):
 			"palla":
 				s.l-=dt; s.n.position+=s.v*dt; pos=s.n.position
 				if s.has("freccia"): _freccia(s,pos)
-				elif s.has("gira"): s.n.rotate_x(dt*15)
+				elif s.has("gira"): if s.gira==1: s.n.rotate_x(dt*15)
+				else: s.n.rotate_y(dt*26)
 				if s.masso: s.n.rotate_x(dt*7); s.n.rotate_y(dt*3)
 				elif randf()<.3: g.lampi.getta(pos,1,Color(s.c.r*1.5,s.c.g*1.5,s.c.b*1.5),.8,.35,0,.03)
 				if s.own:

@@ -34,6 +34,9 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - **Il terreno percorribile non viene dalle mesh**: sta in `dati/griglia_*.bin` (distanza dal bordo, cancello, quota). Spostare la geometria in una scena non cambia dove si cammina.
 - **Le musiche** (`suoni/musica_*.ogg`) nascono da `strumenti/musica.py`: si cambia lì e si rende di nuovo il brano (`python3 strumenti/musica.py <nome>`, poi `--import`). I due strati di un brano devono restare lunghi uguali. Solo melodie tradizionali, con la fonte in `note/musiche.md`; garganiche sul Gargano.
 - **Le visioni** (i sogni nella pelle del montone) usano le zone che ci sono già: `visioni` e `visione_luce` in `gioco.json`, `script/visione.gd`. Il mondo è allo specchio (`shader/visione.gdshader`), quindi comandi e punti sullo schermo si girano: usare `Gioco.su_schermo()`, non `cam.unproject_position()`.
+- **Il finale** è in `script/sogno.gd`: dopo Leucasia si dorme da Mena e si va nella zona `sogno`, che nasce da `strumenti/costruisci_sogno.gd` (stessa regola: rilanciarlo riscrive la scena) e non ha focare. `npc.finale` 1 nome, 2 restare. Il boss cambia taglia con `taglie` e `portata` in `et`.
+- **Oggetti da raccogliere e icone** sono modelli di `script/modelli.gd`; `script/icone.gd` li fotografa all'avvio. Un oggetto nuovo va aggiunto lì.
+- **Barche, anfore, carretti, pozzi**: i costruttori stampano `TOCCA ...` (`ingombro()` in `costruttore.gd`) quando tagliano un muretto o si toccano: va risolto.
 - **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`, con le novità in `note/<versione>.md`: `strumenti/esporta.sh` si ferma se i numeri non coincidono.
 
 ## Codice

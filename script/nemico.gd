@@ -4,7 +4,9 @@ var modo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; v
 # Il viaggio si fa piu' duro e piu' generoso verso sud
 static func grado(z:float)->int: return 1 if z>3500 else 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
-	d=Mosse.T[tp]; id=i; capo=cp; crea(gioco,tp,d.scale*(1.16 if cp else 1.0),tp); boss=d.has("boss"); G=0 if boss else grado(p.z); var ng:float=g.S.ng if g.S else 0
+	d=Mosse.T[tp]; id=i; capo=cp; var bim:=tp=="scazzamurill"; if bim and gioco.ha("zucchetto"): figura="scalzo"
+	crea(gioco,tp,d.scale*(1.16 if cp else 1.0),"-" if bim else tp); if bim: Folletto.misure(self)
+	boss=d.has("boss"); G=0 if boss else grado(p.z); var ng:float=g.S.ng if g.S else 0
 	if tp!="pietra" and tp!="pizzomunno" and tp!="cavaliere" and boss==false: mat.set_shader_parameter("tinta",Color.WHITE)
 	d=d.duplicate()
 	if capo: d.stag=d.stag*1.4; d.heavy=1; mat.set_shader_parameter("tinta",Vector3(1.25,.66,.56))
@@ -16,6 +18,9 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	if q.has("passi"): an.passi=q.passi.map(func(k): return StringName(k))
 	if q.has("tieni"): an.tieni=Vector3(q.tieni[0],q.tieni[1],q.tieni[2])
 	if q.has("onda"): an.onda=Vector2(q.onda[0],q.onda[1])
+# lo scazzamurill cambia taglia: piccolo, enorme, e poi a meta'
+func cresci(n:int):
+	var s:float=d.taglie[n]; d.reach=d.portata[n]; d.pref=d.reach*.9; create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_method(func(v:float): scala=v; vis.scale=Vector3.ONE*v,scala,s,1.0); g.polvere(position,26,1.6); g.scuoti(.5)
 # quello che ti sogna: le tue vesti, la tua lama, i tuoi Colpi
 var man:Mantello
 func _specchiati():
@@ -27,8 +32,9 @@ func previsto()->bool:
 	if gian<(3 if k=="l" else 2): return false
 	gian=0; g.consiglio("prevede","«Questo l'ho già visto.» Se ripeti la stessa mossa si scansa: cambia."); return true
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
-const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6],doppio=["schermidore",.9],calcante=["frate",.7]}
-func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
+const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6],doppio=["schermidore",.9],scazzamurill=["folletto",1.0],calcante=["frate",.7]}
+const TRE=["leucasia","scazzamurill"] # tre fasi
+func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.25-.28*scala if tipo=="scazzamurill" else 1.0),v)
 func visto(): if g.S and not g.S.best.has(tipo): g.S.best[tipo]=0
 func sveglia(): visto(); verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=StringName(d.get("stile",{}).get("fermo","Sword_Idle")); an.stacca(.3)
 func allerta():
@@ -78,7 +84,7 @@ func muori():
 func scegli(dd:float,al:float):
 	var P=g.P; var f:=absf(ang(yaw,al)); var gg:float=g.now-g.I.gT if g.I.guard else 0.0; var c:=[]
 	for A in d.atk:
-		if dd>=A.min and dd<=A.max and (not A.has("p2") or lit) and (not A.has("p3") or f3) and (f>1.5 if A.has("dietro") else f<.7): c.append(A)
+		if dd>=A.min and dd<=A.max and (not A.has("p2") or lit) and (not A.has("p3") or f3) and not (A.has("p1") and lit or A.has("s2") and f3) and (f>1.5 if A.has("dietro") else f<.7): c.append(A)
 	if c.is_empty(): return null
 	if c.size()==1 and mem and is_same(c[0],mem[0]) and randf()<.7: cd=.3; return null
 	if gal:
@@ -142,8 +148,8 @@ func regole(dt:float):
 		if rdy<=0: rdy=0; sg=d.stag*.55
 	var al:=verso(P); var vel:=(1.1 if ph2 else 1.0)*(1.16 if f3 else 1.1 if lit else 1.0); t+=dt*(asp if st=="atk" else 1.0); var v:=0.0; var ma:=al
 	if boss and st=="move" and g.boss==self:
-		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo=="leucasia" else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano","diomede"]; g.fase2(self)
-		elif tipo=="leucasia" and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); g.fase3(self)
+		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo in TRE else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano","diomede"]; g.fase2(self)
+		elif tipo in TRE and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo=="scazzamurill"; g.fase3(self)
 	if mini and st=="move" and ai=="chase" and not lit and hp<mx*.5: # a meta' cambia passo; il morto di Almissa fa il morto
 		lit=true; set_st("phase"); inv=1.4; g.msg(d.f2,4.5); g.sfx("bell",.8,-6); bagliore(Tiri.tinta(self)[1],1.2)
 		if tipo=="locusta": g.poi(1.0,g.sciame.bind(self))

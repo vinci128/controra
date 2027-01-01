@@ -1,5 +1,5 @@
 class_name Giocatore extends Attore
-var pepe:=0.0; var unto:=0.0; var sale:=0.0; var dur:=100.0; var gi:=0; var fatto:=false; var hp:=100.0; var reg:=0.0; var stm:=100.0; var std:=0.0; var fab:=100.0; var oil:=3; var oilc:=0.0; var inv:=0.0; var combo:=0; var combo_t:=0.0
+var pepe:=0.0; var unto:=0.0; var sale:=0.0; var cosa:=""; var fresca:=-9.0; var gi:=0; var fatto:=false; var hp:=100.0; var reg:=0.0; var stm:=100.0; var std:=0.0; var fab:=100.0; var oil:=3; var oilc:=0.0; var inv:=0.0; var combo:=0; var combo_t:=0.0
 var dd:=.36; var ds:=0.0; var da:=0.0; var rot:=false; var hl:=.42; var cr:=false; var sw:=-1; var ex=null; var exd:=false; var curato:=false; var ritmo:=0; var schT:=-9.0; var luceT:=-9.0; var schOk:=false; var scampo:=false; var mantello:Mantello
 func lama(w:String): Corpo.cambia(arma,w)
 func W()->Dictionary: return Terreno.gioco().armi[g.S.w]
@@ -12,7 +12,7 @@ func vesti():
 	var S=g.S if g.S else Salva.nuova(); var k:=Corpo.chiave(S)
 	if k==vestito: return
 	vestito=k; Corpo.vesti(sk,vis.get_node("Skeleton3D/Corpo"),S); mantello.veste(S)
-func riempi(): hp=g.vita(); reg=0; stm=g.fiato(); oil=g.S.oil; oilc=0; dur=100; ritmo=0; scampo=false; fab=maxf(fab,100); lama(g.S.w); vesti()
+func riempi(): hp=g.vita(); reg=0; stm=g.fiato(); oil=g.S.oil; oilc=0; fresca=-9.0; ritmo=0; scampo=false; fab=maxf(fab,100); lama(g.S.w); vesti()
 func usa_fiato(n:float)->bool:
 	if stm<=0: return false
 	stm-=n; std=.55; return true
@@ -42,13 +42,18 @@ func prova_azione()->bool:
 		set_st("fila"); cr=false; an.azione([[0.0,&"Pistol_Reload",.35],[.6,&"Pistol_Reload",.9],[60.0,&"Pistol_Reload",.95]],.12); return true
 	if b=="heal":
 		I.buf=""
-		if oil<1: g.msg("Ampolle vuote: colpisci i nemici per riempirne una."); return false
+		if oil<1: # finito l'olio si mangia
+			if g.S.bag.get("frisella",0)>0: return _usa("frisella")
+			g.msg("Ampolle e friselle finite: colpisci i nemici per riempire un'ampolla."); return false
 		set_st("heal"); curato=false; an.azione([[0.0,&"Consume",.1],[.95,&"Consume",Pose.clip[&"Consume"].l*.85]],.15); return true
-	if b=="uso":
-		I.buf=""
-		if not g.S.uso or g.S.bag.get(g.S.uso,0)<1: g.msg("Non hai oggetti da usare."); return false
-		set_st("usa"); fatto=false; an.azione([[0.0,&"Consume",.2],[.62,&"Consume",Pose.clip[&"Consume"].l*.7]],.12); return true
-	if b=="grind": I.buf=""; set_st("grind"); gi=0; an.azione([[0.0,&"Fixing_Kneeling",.9],[6.0,&"Fixing_Kneeling",4.4]],.2); return true
+	if b in ["pepe","sale","pietra"]:
+		I.buf=""; g.hud.tocco(b)
+		if g.S.bag.get(b,0)<1: g.msg({pepe="Niente peperoncino.",sale="Niente sale grosso.",pietra="Nessuna pietra della grotta."}[b]+" Si trovano per terra, e qualcuno li baratta."); return false
+		return _usa(b)
+	if b=="cambio": # l'altra lama, al volo
+		I.buf=""; g.hud.tocco(b)
+		if g.S.w2=="" or not g.S.lame.has(g.S.w2): g.msg("Hai una lama sola."); return false
+		set_st("cambio"); fatto=false; an.azione([[0.0,&"Sword_Regular_C",.0],[.16,&"Sword_Regular_C",.1],[.36,&"Sword_Idle",.1]],.08); g.sfx("dodge",1.5,-8); return true
 	if b=="art":
 		I.buf=""
 		if fab<100: g.msg("Arte non pronta: si carica colpendo."); return false
@@ -63,6 +68,7 @@ func prova_azione()->bool:
 	elif b=="light": combo=(combo+1)%fila() if g.now<combo_t else 0; atk(mossa("l")[combo],ws); combo_t=g.now+1.2
 	else: atk(mossa("h"),ws)
 	sw=-1; return true
+func _usa(k:String)->bool: cosa=k; set_st("usa"); fatto=false; an.azione([[0.0,&"Consume",.2],[.62,&"Consume",Pose.clip[&"Consume"].l*.7]],.12); return true
 # ogni lama ha i suoi Colpi (l), il suo Forte (h) e il suo attacco di corsa (c); chi non li ha usa quelli della normanna
 func mossa(k:String): return Mosse.G.get(k+"_"+g.S.w,Mosse.G[k])
 func fila()->int: return mossa("l").size()
@@ -78,11 +84,11 @@ func colpisci(h):
 		if e.st=="dead" or e.exec or e.inv>0: continue
 		var d:float=dist(e)-e.scala*.35
 		if d>r or (absf(ang(yaw,verso(e)))>h.get("arc",1.15) and d>.6): continue
-		any=true; e.ferisci(w.dmg*g.danno()*(g.ingegno() if a.has("art") else 1.0)*h.m*ch*indole(d)*(1.0 if dur>0 else .65)*(1.35 if e.st=="groggy" else 1.0),7*h.s*w.stag*ch*g.per("stag")*(1.3 if ch>1 else 1.0),ch>1 or a.has("art"),h.s>2)
+		any=true; e.ferisci(w.dmg*g.danno()*(g.ingegno() if a.has("art") else 1.0)*h.m*ch*indole(d)*(1.35 if e.st=="groggy" else 1.0),7*h.s*w.stag*ch*g.per("stag")*(1.3 if ch>1 else 1.0),ch>1 or a.has("art"),h.s>2)
 	if any:
 		ritmo+=1; schT=-9.0; luceT=-9.0
 		g.fermo(.085 if h.s>2 else .05); g.scuoti(.25 if h.s>2 else .08); g.sfx("hit"); g.vibra(.12,.5)
-		if not a.has("art"): dur=maxf(0,dur-1.1*pow(h.s,.4)*(.5 if g.ha("ferro") else 1.0)*g.per("filo"))
+		fresca=-9.0
 	elif g.X.spezza(mid(),r+.4): pass
 	elif h.k=="over": g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*1.9,12)
 # cio' che ogni lama ha di suo, e l'ultimo Colpo della fila col tamburello
@@ -93,6 +99,7 @@ func indole(d:float)->float:
 		"falce": k=1+minf(.3,ritmo*.03)
 		"michele": if g.now<luceT: k=1.5
 		"coltello": if not a.has("art") and g.now-schT<1.3: k=1.7
+	if g.ha("ferro") and g.now-fresca<4: k*=1.3
 	if g.ha("tamburello") and combo==fila()-1 and not a.has("art") and not a.has("charge"): k*=1.25
 	return k
 func regole(dt:float):
@@ -154,12 +161,14 @@ func regole(dt:float):
 			if m>.2: tg=1.3; var d:=levetta(); spingi(sin(d)*tg*dt,cos(d)*tg*dt)
 			if t>.95: libero()
 		"usa":
-			if t>.32 and not fatto: fatto=true; g.C.applica_uso()
+			if t>.32 and not fatto: fatto=true; g.C.applica_uso(cosa)
 			if m>.12: tg=1.8; var d:=levetta(); spingi(sin(d)*tg*dt,cos(d)*tg*dt)
 			if t>.62: libero()
-		"grind":
-			if int(t*5)!=gi: gi=int(t*5); dur=minf(100,dur+9); g.sfx("grind"); g.lampi.getta(arma.nodo.global_transform*arma.base.lerp(arma.punta,.3),7,Color(3,1.9,.7),3.5,.3,8,.025)
-			if t>.35 and (m>.4 or I.guard or I.buf!="") or dur>=100 and t>.3: libero(.15)
+		"cambio":
+			if t>.15 and not fatto: fatto=true; g.impugna(g.S.w2); fresca=g.now; g.sfx("pick",.8,-4); bagliore(Color(.9,.75,.4),.35); g.lampi.getta(arma.nodo.global_transform*arma.base.lerp(arma.punta,.5),8,Color(2.4,1.9,1),1.6,.3,0,.022)
+			if m>.12: tg=2.6; var d:=levetta(); spingi(sin(d)*tg*dt,cos(d)*tg*dt); dirz=ang(yaw,d)
+			if t>.32: libero(.14)
+			elif fatto and I.buf!="" and I.buf!="cambio": libero(.1)
 		"hit":
 			if t>hl: libero(.2)
 		"exec":

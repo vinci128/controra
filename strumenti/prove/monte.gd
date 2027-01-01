@@ -17,7 +17,7 @@ func prova():
 	# il toro
 	G.X.pulisci(); e.metti(Vector3(6,0,2789),PI); P.metti(Vector3(6,0,2780),0); P.inv=0; P.hp=100; G.X.cavalcata(e,20.0); ok("il toro carica tre volte",G.X.L.size()==3,G.X.L.size()); await aspetta(1.25); await foto("toro"); await aspetta(3.2); ok("  chi sta fermo le prende",P.hp<100,P.hp); ok("  e poi se ne va",G.X.L.is_empty(),G.X.L.size())
 	# le pietre
-	solo(null); G.boss=null; P.libero(.01); P.hp=100; var a:=Nemico.new(); G.add_child(a); a.nasci(G,"longobardo",Vector3(6,0,2783),PI,false,99); G.E.append(a); a.ai="chase"; a.cd=99; await aspetta(.3); G.C.dai("pietra",1); G.S.uso="pietra"; G.premi("uso"); await aspetta(.45); await foto("pietra"); ok("la pietra fa vacillare",a.sg>30 and a.st=="hit" and G.S.bag.pietra==0,[a.sg,a.st]); solo(null)
+	solo(null); G.boss=null; P.libero(.01); P.hp=100; var a:=Nemico.new(); G.add_child(a); a.nasci(G,"longobardo",Vector3(6,0,2783),PI,false,99); G.E.append(a); a.ai="chase"; a.cd=99; await aspetta(.3); G.C.dai("pietra",1); G.premi("pietra"); await aspetta(.45); await foto("pietra"); ok("la pietra fa vacillare",a.sg>30 and a.st=="hit" and G.S.bag.pietra==0,[a.sg,a.st]); solo(null)
 	# la spada compare solo dopo
 	G.C.prepara(); ok("prima, niente spada",not G.C.lam.any(func(q): return q.q.id=="michele")); G.S.boss.gargano=true; G.C.prepara(); vai(6,2794.4); await aspetta(.3); await foto("spada_a_terra"); G.premi("act"); await aspetta(.3); ok("la spada si raccoglie",G.S.lame.has("michele")); G.S.w="michele"; P.lama("michele")
 	P.luceT=-9; var k0:float=P.indole(1); P.a={}; P.luceT=G.now+2; ok("dopo una parata brucia",is_equal_approx(P.indole(1),k0*1.5),[k0,P.indole(1)]); P.a=null

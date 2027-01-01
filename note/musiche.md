@@ -17,13 +17,15 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 | `umbra` | Foresta Umbra | Tarantella del Gargano, lenta, col ritornello | [1] [8] |
 | `tremiti` | isole Tremiti | Carpinese, al passo della risacca | [2] |
 | `diomede` | Diomede | Carpinese, in marcia di guerra | [2] |
+| `sogno` | la piazza sospesa | Tarantella del Gargano, ninna nanna da carillon, col ritornello | [1] [8] |
+| `scazzamurill` | lo scazzamurill | Tarantella del Gargano, di corsa, col ritornello | [1] [8] |
 | `terra` | ulivi e Murge | Pizzica di San Vito, rallentata | [4] |
 | `cavaliere` | il Cavaliere | *Fimmene fimmene*, versione in minore | [5] |
 | `tarantata` | la Tarantata | Pizzica di Santu Paulu, girata in minore | [6] |
 | `tarantata2` | la Tarantata si rialza | Pizzica di San Vito, di corsa | [4] |
 | `salento` | Salento | *Lu rusciu de lu mare* | [7] |
 | `leucasia` | Leucasia | *Lu rusciu de lu mare*, in tempesta | [7] |
-| `finale` | la campana suona le due | Pizzica di Santu Paulu, in maggiore | [6] |
+| `finale` | la schermata finale | Pizzica di Santu Paulu, in maggiore | [6] |
 
 1. [Tarantella del Gargano](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/Tarantella_del_Gargano.pdf), riduzione di Bruno Bizzarri. Registrata a Carpino da Carpitella e Leydi nel 1966.
 2. Francesco Stumpo, [Tra oralità e scrittura](https://www.blogfoolk.com/2023/09/tra-oralita-e-scrittura-il-mistero.html), trascrizione della Carpinese.

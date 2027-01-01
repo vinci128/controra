@@ -112,7 +112,7 @@ func castello(): # cortile, torri tonde agli angoli, lancia a punta verso il mar
 	fiaccola(Vector3(18.4,y+3,1058.85),Vector3(0,0,-1)); fiaccola(Vector3(23.7,y+3,1058.85),Vector3(0,0,-1)); fiaccola(Vector3(32.4,y+3.2,1072.5),Vector3(-1,0,0)); fiaccola(Vector3(11.55,y+3,1069),Vector3(1,0,0))
 	for i in 5: var T:=muro(14.5+i*3.7,y,1080.55,Vector2(0,-1)); ghiera(g,T,2.4,2.4,.5,.14,C[1],.05); st(g,T,0,1.5,-.02,2.0,3.0,.1,SC)
 	for x in [16.4,27.5]: var t:=P("tela",x,1080); quad(t,Vector3(x+.8,y+6.6,1080.4),Vector3(x-.8,y+6.6,1080.4),Vector3(x-.8,y+3.4,1080.4),Vector3(x+.8,y+3.4,1080.4),col(0x9a2a22)); quad(t,Vector3(x+.2,y+6.2,1080.36),Vector3(x-.2,y+6.2,1080.36),Vector3(x-.2,y+3.8,1080.36),Vector3(x+.2,y+3.8,1080.36),col(0xe0b040))
-	carretto(30.6,y,1068.6,2.3); occupa(30.6,1068.6,1.2); pozzo(17.5,y,1066)
+	carretto(30.6,y,1068.6,4.4); occupa(30.6,1068.6,1.2); pozzo(17.5,y,1066)
 	for q in [[27,1066,4],[15.5,1077,3]]: # le palle di granito del 1480
 		for i in 10: var a:=i*2.4; var li:=0 if i<6 else 1 if i<9 else 2; g.sasso(Transform3D(Basis().scaled(Vector3.ONE*.27),Vector3(q[0]+cos(a)*(.5-.22*li),y+.25+li*.42,q[1]+sin(a)*(.5-.22*li))),col(0x8d8a86),1,.02,i)
 		occupa(q[0],q[1],.8)
@@ -125,7 +125,7 @@ func cannone(x:float,y:float,z:float,giro:float):
 func otranto():
 	porta_terra(); pilastri(-9,925.9,4.6,Vector2(1,-1).normalized()); mura(); cattedrale(); san_pietro(); castello()
 	for q in [[33.6,946,-1.5],[39.4,986.5,-1.6],[39.9,992.5,-1.5],[36.0,1012,-1.5]]: cannone(q[0],qs(q[0]-1.5,q[1]),q[1],q[2]+PI)
-	barca(-4.8,.1,917.2,.9,TINTE[0],1.0,.12); for q in [[4.6,918],[5.2,918.8],[4.9,926.0],[-5.5,944],[7.6,953.5]]: anfora(q[0],qs(q[0],q[1]),q[1],.95)
+	barca(-4.6,.1,918.8,-.445,TINTE[0],1.0,.1); for q in [[4.6,918],[5.2,918.8],[3.9,925.3],[-5.5,944],[7.6,953.5]]: anfora(q[0],qs(q[0],q[1]),q[1],.95)
 	pozzo(20,1.7,1043); carretto(-5.6,.4,950.4,.5)
 	var vu:=func(x,z,y):
 		if z<936 or z>1056 or x>28 or x>30 and z<1050: return []

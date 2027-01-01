@@ -93,7 +93,7 @@ func chiostro():
 	# muri attorno, coi varchi
 	mu(-13.6,-12.7,3635.2,3660.9,5.6,0,.25); mu(12.7,13.6,3635.2,3646.6,5.6,0,.2); mu(12.7,13.6,3649.4,3660.9,5.6,0,.35); arco(P("mondo",13,3648),muro(13.15,0,3648,Vector2(-1,0)),3.0,5.0,2.2,2.2,.5,.9,K[1])
 	mu(-13.6,-1.7,3634.8,3635.7,6.4); mu(1.7,13.6,3634.8,3635.7,6.4); mu(-13.6,-2.0,3660.2,3661.1,5.6,0,.2); mu(2.0,13.6,3660.2,3661.1,5.6,0,.2)
-	for q in [[-10.4,3657.6],[10,3657],[-10.6,3639]]: anfora(q[0],0,q[1],1.0); occupa(q[0],q[1],.4)
+	for q in [[-10.4,3657.6],[11.3,3658.9],[-10.6,3639]]: anfora(q[0],0,q[1],1.0); occupa(q[0],q[1],.4)
 	fico_d_india(4.4,0,3652,.8); lanterna(Vector3(-12.6,2.8,3641),Vector3(1,0,0)); lanterna(Vector3(-2.4,2.8,3660.1),Vector3(0,0,-1))
 func chiesa_nuova(): # archi a punta, il tetto caduto dentro
 	var y:=.4; mu(15.4,16.3,3637.8,3646.6,8.4,y,.1); mu(15.4,16.3,3649.4,3663.2,8.4,y,.35); mu(26.7,27.6,3637.8,3663.2,8.4,y,.3); mu(15.4,27.6,3637.2,3638.8,9.0,y,.15); arco(P("mondo",16,3648),muro(15.85,y,3648,Vector2(-1,0)),3.0,8.0,2.2,2.2,1.0,.9,K[0])
@@ -122,7 +122,7 @@ func aia():
 	var g:=P("mondo",-19,3719); for i in 26: var a:=TAU*i/26; var p:=Vector2(-19+cos(a)*9.2,3719+sin(a)*9.2); if ds(p.x,p.y)>.6: g.scatola(Transform3D(Basis(Vector3.UP,-a),Vector3(p.x,.16,p.y)),Vector3(.7,.18,1.9),caso(C))
 	for q in [[-29.5,3724.6,1.7],[-21,3731.6,2.0],[-29.8,3713,1.4]]: # i pagliai, rosicchiati
 		var h:=Geo.new(false,int(q[2]*10)); h.varia=.12; tondo(P("sfondo",q[0],q[1]),q[0],q[1],-.3,q[2]*1.3,q[2],q[2]*1.05,col(0xc9a552),11,.1); P("sfondo",q[0],q[1]).cono(Transform3D(Basis(),Vector3(q[0],q[2]*1.3,q[1])),q[2]*1.15,.1,q[2]*1.2,col(0xb8924a),11); trave(P("legno",q[0],q[1]),Vector3(q[0],q[2]*2,q[1]),Vector3(q[0],q[2]*2.9,q[1]),.06,LEG[1]); occupa(q[0],q[1],q[2]+.3)
-	carretto(-10.4,.1,3724.6,2.2); occupa(-10.4,3724.6,1.6)
+	carretto(-12.6,.1,3722.4,2.2); occupa(-12.6,3722.4,1.6)
 func cappella(): # Sant'Elia sul colle: una stanza, una campana, la porta aperta sul mare
 	var y:=8.0; var g:=P("mondo",31.6,3754.5); var CAL:=col(0xf0ebdf); sc(g,28.7,34.5,y-2,y+4.0,3751.5,3757.5,CAL); sc(g,28.4,34.8,y+4.0,y+4.25,3751.2,3757.8,C[0]); g.sasso(Transform3D(Basis().scaled(Vector3(2.7,1.7,2.7)),Vector3(31.6,y+4.2,3754.5)),CAL,2,.0)
 	var F:=muro(34.5,y,3754.5,Vector2(1,0)); st(g,F,0,1.15,.02,1.3,2.3,.1,LEG[0]); ghiera(g,F,1.5,2.0,.5,.14,C[0],.06); st(g,F,0,5.2,-.4,2.4,2.4,.6,CAL); st(g,F,0,5.4,-.1,.9,1.3,.1,SC); P("legno",34,3754).cono(F*Transform3D(Basis(),Vector3(0,5.2,.1)),.3,.1,.5,FE,8); trave(g,F*Vector3(0,6.4,-.4),F*Vector3(0,7.5,-.4),.06,FE); trave(g,F*Vector3(-.35,7.1,-.4),F*Vector3(.35,7.1,-.4),.05,FE)

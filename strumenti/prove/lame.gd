@@ -3,7 +3,7 @@ extends "base.gd"
 # lame da trovare, indole e Arte di ognuna, effetti degli oggetti chiave, lacrime a terra, suoni e avvisi
 var b
 func pronto(d:=1.6):
-	b.set_st("move"); b.an.az=null; b.cd=99; b.sg=0; b.sgt=0; b.rdy=0; b.hp=b.mx; b.inv=0; b.metti(Vector3(0,0,2232+d),PI); G.P.metti(Vector3(0,0,2232),0); G.P.libero(); G.P.hp=100; G.P.reg=0; G.P.stm=100; G.P.inv=0; G.P.fab=100; G.P.dur=100; G.P.ritmo=0; G.P.combo_t=0; G.P.combo=0; G.P.schT=-9; G.I.buf=""; G.I.guard=false; G.now+=1; await aspetta(.15)
+	b.set_st("move"); b.an.az=null; b.cd=99; b.sg=0; b.sgt=0; b.rdy=0; b.hp=b.mx; b.inv=0; b.metti(Vector3(0,0,2232+d),PI); G.P.metti(Vector3(0,0,2232),0); G.P.libero(); G.P.hp=100; G.P.reg=0; G.P.stm=100; G.P.inv=0; G.P.fab=100; G.P.ritmo=0; G.P.combo_t=0; G.P.combo=0; G.P.schT=-9; G.I.buf=""; G.I.guard=false; G.now+=1; await aspetta(.15)
 func colpo(d:=1.6,prima:=Callable())->float:
 	await pronto(d); if prima.is_valid(): prima.call()
 	var h:float=b.hp; G.premi("light"); await aspetta(.55); return h-b.hp
@@ -30,7 +30,7 @@ func prova():
 	G.S.rel=["pinnacolo"]; await pronto(); P.scampo=false; P.subisci(b,500); ok("pinnacolo regge",P.hp==1 and P.st!="dead"); P.inv=0; G.S.rel=["tessera"]; G.S.tears=101; P.subisci(b,500); ok("tessera",P.st=="dead" and G.S.tears==50 and G.S.lost.n==51,[G.S.tears,G.S.lost]); await fino(func(): return G.modo=="gioco" and P.st=="move" and G.nero<.05,10); ok("rinascita",P.hp>50 and not P.scampo)
 	vai(0,2215); await sec(.2); G.metti(0,2229,0); await sec(.4); b=G.boss; solo(b); b.sveglia(); b.d.spd=0
 	G.S.rel=["conchiglia"]; await pronto(); P.hp=10; P.oil=3; G.premi("heal"); await aspetta(1); ok("conchiglia",absf(P.hp-62)<1,P.hp)
-	G.S.rel=["ferro"]; await colpo(); ok("ferro",absf(P.dur-99.45)<.01,P.dur); G.S.rel=[]; await colpo(); ok("  senza",absf(P.dur-98.9)<.01,P.dur)
+	G.S.rel=["ferro"]; var q1:=await colpo(1.6,func(): P.fresca=G.now); var q2:=await colpo(); ok("ferro: piu' forte dopo il cambio di lama",absf(q1/q2-1.3)<.01,[q1,q2])
 	G.S.rel=["anello"]; var pie:=await colpo(); var poca:=await colpo(1.6,func(): P.hp=20); ok("anello",absf(poca/pie-1.2)<.01,[pie,poca])
 	G.S.rel=["tamburello"]; var t3:=await colpo(1.6,func(): P.combo=1; P.combo_t=G.now+1); G.S.rel=[]; var t0:=await colpo(1.6,func(): P.combo=1; P.combo_t=G.now+1); ok("tamburello",absf(t3/t0-1.25)<.01,[t0,t3])
 	G.S.rel=["corda"]; await pronto(); var e:=Nemico.new(); G.add_child(e); e.nasci(G,"pescatore",Vector3(1.8,0,2232),0,false,98); G.E.append(e); e.ai="chase"; e.cd=99; G.premi("guard"); P.subisci(b,20); ok("corda",e.st=="hit" and P.hp==100,e.st); G.lascia("guard")

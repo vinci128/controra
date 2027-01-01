@@ -2,7 +2,7 @@ class_name Attore extends Node3D
 # Un corpo che si muove sulla griglia del terreno e disegna le pose fra due passi di regole
 var tipo:=""; var scala:=1.0; var g; var vis:Node3D; var sk:Skeleton3D; var an:Animatore; var mat:ShaderMaterial; var arma:Dictionary; var scia:Scia
 var st:="move"; var t:=0.0; var a=null; var hi:=0; var asp:=1.0; var chg:=0.0; var rel:=true; var yaw:=0.0; var yv:=0.0; var mov:=Vector3.ZERO; var lib:=false
-var sp:=0.0; var dirz:=0.0; var p0:=Vector3.ZERO; var lampo:=Vector3.ZERO; var lk:=0.0; var tv:=0.0; var im:=0; var bloccato:=false; var salta:=0; var scatti:=0.0; var acc:=0.0; var via:=false
+var sp:=0.0; var dirz:=0.0; var p0:=Vector3.ZERO; var lampo:=Vector3.ZERO; var lk:=0.0; var tv:=0.0; var im:=0; var bloccato:=false; var salta:=0; var scatti:=0.0; var acc:=0.0; var via:=false; var figura:="" # il corpo, quando non e' quello della specie
 static var modello:PackedScene # lo scheletro senza le sue animazioni (quelle stanno in Pose): si carica una volta sola
 static func scheletro()->Node3D:
 	if modello==null:
@@ -11,7 +11,7 @@ static func scheletro()->Node3D:
 func crea(gioco,tp:String,s:float,lama:=""):
 	g=gioco; tipo=tp; scala=s; lib=tp=="brigante"
 	vis=scheletro(); vis.top_level=true; vis.scale=Vector3.ONE*s; add_child(vis); sk=vis.get_node("Skeleton3D")
-	var r:=Corpo.fai(sk,tp); mat=r.mat; r.mesh.custom_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,4,4)); an=Animatore.new(sk); im=sk.find_bone("hand_r")
+	var r:=Corpo.fai(sk,figura if figura!="" else tp); mat=r.mat; r.mesh.custom_aabb=AABB(Vector3(-2,-1,-2),Vector3(4,4,4)); an=Animatore.new(sk); im=sk.find_bone("hand_r")
 	if lama!="-": arma=Corpo.arma(sk,lama if lama else tp); scia=Scia.new(); vis.add_child(scia)
 func metti(p:Vector3,y:float): position=Vector3(p.x,g.T.quota(p.x,p.z),p.z); p0=position; yaw=y; yv=y; mov=Vector3.ZERO; vis.global_position=position; vis.rotation.y=y
 func set_st(s:String): st=s; t=0; a=null

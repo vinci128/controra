@@ -1,13 +1,13 @@
 extends SceneTree
 # quante celle senza terreno sono normali (mare, dirupi, rocce delle segrete): se crescono si e' aperto un buco
-const NOTI={peschici=650,segrete=4450,terra=145,calena=54,salento=18,monte=31}
+const NOTI={peschici=650,segrete=4450,terra=145,calena=54,salento=18,monte=31,sogno=1250} # il sogno sta sospeso: attorno non c'e' niente
 # senza schermo
 # raggi verso il basso: sotto i piedi c'e' un pavimento all'altezza giusta, e di fianco alle vie il terreno non manca
 const NO_:=["Mare","Nebbie","Focare","Aria","SoleNero","Lumi","Raggio","erba","fronde","Fronde","Erba"]
 func _init(): vai()
 func vai():
 	await process_frame
-	var v:=OS.get_environment("VARIANTE"); var L:=["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra"] if v=="" else Array(v.split(","))
+	var v:=OS.get_environment("VARIANTE"); var L:=["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra","sogno"] if v=="" else Array(v.split(","))
 	for z in L: await zona(z)
 	print("FINE"); quit()
 func ok(n:String,v:bool,x=""): print("OK  " if v else "NO  ",n," ",x)
