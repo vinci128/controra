@@ -1,6 +1,6 @@
 extends "base.gd"
 # tempo 75
-# i sogni. Varianti: piazza, specchio, colle (la pelle del montone), peso (scazzamurill sul petto), monti (miraggio)
+# i sogni. Varianti: piazza, specchio, albero, colle (la pelle del montone), peso (scazzamurill sul petto), monti (miraggio)
 func risp(k:String):
 	for i in 8:
 		if G.modo!="dialogo": return
@@ -25,6 +25,12 @@ func piazza():
 	ok("  tornano i nemici e le cose",G.E.size()>3 and G.P.an.fermo==&"Sword_Idle")
 	# dal monte non risponde ancora; poi la spiaggia
 	G.S.seen[13]=true; G.viaggia_focara(13); await libero(); await sec(.2); ok("la luce torna com'era",absf(G.amb.tonemap_exposure-e0)<.01 and G.base_l.a==l0,[G.amb.tonemap_exposure,e0]); G.riposa(13); await libero(); await sec(.2); ok("Calcante vuole due sogni",not G.M.R.find_children("*","Carta",true,false).any(func(c): return c.chiave=="pelle")); await foto("menu_chiuso"); G.alzati(); await fr(3)
+func albero(): # Otranto: cinque tessere, chi le perde si sveglia
+	nuova("murgia"); G.S.rel=["pelle"]; G.S.tears=0; G.S.npc.v_piazza=1; await dorme(9,"albero"); var V=G.vi; await foto("albero"); G.P.inv=9999; ok("cinque tessere",V.tess.size()==5); G.metti(0,1004.6,0); await aspetta(.2); G.premi("act"); await sec(.5); await foto("monaco"); await risp(""); await fr(3); ok("  non e' finita",not V.vinta)
+	for i in 5:
+		var e=V.tess[0]; G.metti(e.x,e.z-.8,0); await aspetta(.15); ok("  tessera %d"%i,G.azione_ora!=null and G.azione_ora[0]=="Raccogli la tessera",G.azione_ora); G.premi("act"); await aspetta(.4); ok("    si sveglia qualcuno",G.E.size()==i+1,G.E.size()); if i==3: await foto("elefante")
+	for e in G.E: e.cd=99; e.inv=0; e.ferisci(99999,1,false,false)
+	await sec(1.5); G.metti(0,1004.6,0); await aspetta(.2); G.premi("act"); await sec(.5); await risp(""); ok("  finita",V.vinta); await sveglio(9); await aspetta(4); ok("  premio",G.S.robe.has("squadra") and G.S.npc.get("v_albero")==1,[G.S.robe,G.S.tears])
 func specchio():
 	nuova("murgia"); G.S.rel=["pelle"]; G.S.tears=700; await dorme(12,"specchio"); var n=G.E[0]; await aspetta(.3); ok("il doppio ha la tua lama",n.tipo=="doppio" and n.d.atk.size()==5 and n.d.reach==Terreno.gioco().armi.murgia.reach); await foto("specchio"); var x0:Vector2=G.su_schermo(n.mid()); G.metti(0,2236.5,0); G.P.inv=9999; await aspetta(.6); ok("  si sveglia",n.ai=="chase" and G.mini==n); await foto("doppio"); n.cd=99; n.set_st("move")
 	for i in n.d.atk.size(): n.metti(G.P.position+Vector3(0,0,2.6),PI); n.attacca(n.d.atk[i]); await aspetta(n.d.atk[i].hits[0].t+.02); await foto("doppio_%d"%i); await fino(func(): return n.st!="atk",6); ok("  mossa %d"%i,n.st=="move" or n.st=="hit",n.st); n.cd=99

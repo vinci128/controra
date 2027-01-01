@@ -32,6 +32,8 @@ func forme():
 	via(0,3327,0,3337,5.4,20.5,20.6,r); re(-2.7,2.7,3331,3333,20.55,null,0,{porta=11,suolo=ROCCIA}); di(0,3349,14.4,20.6,r); di(0,3364.4,2.6,20.6,r)
 	for q in [[-6,3289],[7,3292],[-13,3301],[-9,3311],[13,3300],[9,3313],[17,3308]]: buco(q[0]-.55,q[0]+.55,q[1]-1.05,q[1]+1.05) # le tombe a fossa
 	buco_t(-1,3304,3.0)
+	# accanto al cancello della tomba: la focara, e la scesa che riporta alle barche
+	via(1.5,3329.6,7,3329.8,3.0,20.5,20.6,r); di(8.4,3329.8,3.3,20.6,r); via(10.6,3329.8,13.6,3329.8,2.6,20.6,null,r)
 	for q in [[-9.6,3009.8,1.0],[5.4,3084.6,.9],[-2.6,3092.4,.9]]: buco_t(q[0],q[1],q[2])
 func colore_gradino()->Color: return caso(C)
 func colore_roccia(p:Vector3,n:Vector3)->Color:
@@ -256,7 +258,7 @@ func _init():
 	if OS.get_cmdline_user_args().has("griglia"): quit(); return
 	K=[col(0xd6cdb6),col(0xc8bea6),col(0xe4dcc8),col(0xbdb39c)]; C=[col(0xefe8d6),col(0xe2d9c2)]
 	mat_di.roccia=mat("terra","roccia_tremiti",{grana=load("res://risorse/grana.tres"),rilievo=load("res://risorse/rilievo.tres"),mare=-1.4,scala=.3,forza=.9})
-	marina(); salizada(); castello(); cortile(); chiesa(); chiostri(); cavaliere(); borgo(); grotta(); pianoro(); ripari(); pavimenti(); terreno(-62,46,2982,3394,1.6,mat_di.roccia,colore_roccia)
+	marina(); salizada(); castello(); cortile(); chiesa(); chiostri(); cavaliere(); borgo(); grotta(); pianoro(); uscita(13.8,3329.8,Vector2(1,0),2.6,"Alle barche",20.6,K[1],col(0xa89c80),1.6); ripari(); pavimenti(); terreno(-62,46,2982,3394,1.6,mat_di.roccia,colore_roccia); prosegui()
 	isola("cretaccio",86,3066,30,52,15,4,col(0xc9a552),col(0xb8984e),0,.35); isola("domino",210,3010,95,170,44,9,col(0xb4ae9e),col(0x3c5636),130,.7); isola("capraia",150,3420,60,130,24,8,col(0xc6c0ae),col(0x7f7f48),0,.6)
 	for i in 5: P("roccia",52,3122).sasso(Transform3D(Basis.from_euler(Vector3(i,i*2,0)).scaled_local(Vector3(3.4-i*.4,5.5-i*.3,3.0-i*.4)),Vector3(52+i*.6,-1+i*2.6,3122+i*.4)),col(0xaaa494),1,.3,i) # lo scoglio della Vecchia
 	for i in 90: # macchia bassa sul bordo della falesia
@@ -265,4 +267,4 @@ func _init():
 		if rng.randf()<.2 and z<3250: fico_d_india(x,y,z,rng.randf_range(.7,1.1))
 		else: chioma(Vector3(x,y+.3,z),rng.randf_range(.6,1.2),rng,Color8(104,116,72))
 	prato(-36,34,3060,3384,17000,func(x,z): var y:=quota(x,z); var d:=ds(x,z); return [] if y<9 or not fuori_mappa(x,z) and occ[_i(x,z)] or z<3262 and d>-.75 or z>3337 and d>-.4 else [.62 if d>-.4 else .8,_qt(x,z,1.6) if d<-.4 else qs(x,z)],.03)
-	fronde(2.6); focare([[17,3.6,.8,3006.6],[18,-3.4,14.4,3137.4],[19,7.6,19.85,3283.4]],[["N6",0,23.0,3332.0,6.4]]); mare(0,3190,460,-1.4); finisci(); print("ms ",Time.get_ticks_msec()-t0); quit()
+	fronde(2.6); focare([[17,3.6,.8,3006.6],[18,-3.4,14.4,3137.4],[19,7.6,19.85,3283.4],[23,8.2,20.6,3330.4]],[["N6",0,23.0,3332.0,6.4]]); mare(0,3190,460,-1.4); finisci(); print("ms ",Time.get_ticks_msec()-t0); quit()

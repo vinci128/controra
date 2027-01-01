@@ -17,7 +17,12 @@ static func luce(v:Dictionary)->Dictionary:
 	o.sogni=v.get("sogni"); return o
 func crea(gioco,v:Dictionary):
 	g=gioco; q=v; var c:=CanvasLayer.new(); c.layer=0; add_child(c); velo=ColorRect.new(); velo.set_anchors_preset(15); velo.mouse_filter=2; velo.material=ShaderMaterial.new(); velo.material.shader=load("res://shader/visione.gdshader"); c.add_child(velo)
+var tess:=[]; var prese:=0
 func popola():
+	for e in tess: if is_instance_valid(e.n): e.n.queue_free()
+	tess=[]; prese=0
+	for t in q.get("tessere",[]): # le tessere d'oro rimaste sul pavimento
+		var n:=Node3D.new(); add_child(n); n.position=Vector3(t[0],g.T.quota(t[0],t[1]),t[1]); var o:=Geo.new(false,2); o.scatola(Transform3D(Basis.from_euler(Vector3(.6,.4,.3)),Vector3(0,.5,0)),Vector3(.13,.13,.13),Color(2.2,1.5,.45)); var mt:=StandardMaterial3D.new(); mt.shading_mode=0; mt.albedo_color=Color(2.2,1.5,.5); var mi:=MeshInstance3D.new(); mi.mesh=o.mesh(mt); n.add_child(mi); n.add_child(g.C.alone(Color(1,.75,.35),1.0,3.0)); tess.append({n=n,x=t[0],z=t[1]})
 	for e in L: if is_instance_valid(e.n): e.n.queue_free()
 	L=[]
 	if q.has("mini"):
@@ -29,14 +34,21 @@ func vicino(x:float,z:float)->float: return Vector2(g.P.position.x-x,g.P.positio
 func azione():
 	if finita or seduto: return null
 	if vuota and vicino(vuota.x,vuota.z)<2.0: return ["Siediti",siediti]
+	for e in tess: if vicino(e.x,e.z)<1.7: return ["Raccogli la tessera",raccogli.bind(e)]
 	for e in L: if e.a and vicino(e.p.x,e.p.z)<2.2: return ["Parla con "+(e.p.n if not e.p.n.begins_with("Il ") else "il "+e.p.n.substr(3)),parla.bind(e)]
 	return null
 func parla(e):
 	g.C.chi=e.a; g.mira=null; g.P.vis.visible=false
+	if q.has("tessere"): g.M.dialogo({n=e.p.n,r=e.p.r if tess.size() else e.p.ok,f=_finito if tess.is_empty() else Callable()}); return
 	g.M.dialogo({n=e.p.n,r=e.p.r,s=func(): return [["Questa sedia non è tua.",accusa.bind(e)]],resta=1})
+func raccogli(e): # chi perde la tessera si sveglia, e la rivuole
+	tess.erase(e); prese+=1; e.n.queue_free(); g.sfx("pick"); g.sfx("v_musiva",.9,-6); g.lampi.getta(Vector3(e.x,g.P.position.y+.6,e.z),22,Color(2.4,1.7,.6),2,.9,-1,.03); var d:=Vector2(q.x-e.x,q.zc-e.z).normalized()*3.2
+	var m:=Nemico.new(); g.add_child(m); m.nasci(g,q.sveglia[(prese-1)%q.sveglia.size()],Vector3(e.x+d.x,0,e.z+d.y),atan2(-d.x,-d.y),false,2000+prese); g.E.append(m); m.allerta()
+	g.msg("Ne restano %d."%tess.size() if tess.size()>1 else "Ne resta una." if tess.size()==1 else "Sono tutte. Riportale a %s."%q.gente[0].n,4)
+func _finito(): vinta=true; g.sfx("bell",.8,-4); coda.append([1.2,func(): g.msg(q.fine,6)]); coda.append([7.0,func(): finita=true])
 func accusa(e):
 	if not e.p.has("falsa"): g.M.dialogo({n=e.p.n,r=[e.p.no]}); return
-	g.M.dialogo({n="Chi sta seduto al posto di Mena",r=["E tu che ne sai?","Mena la controra non l'ha mai dormita. Se non dorme, qui non può esserci. Ho tenuto io il posto, da quando manca. Non volevo che si vedesse la sedia vuota.","Allora siediti tu, che non dormi nemmeno tu. Ma fa' presto: chi si siede qui si sveglia."],f=svanisci.bind(e)})
+	g.M.dialogo({n="Chi sta seduto al posto di Mena",r=["E tu che ne sai?","Mena la controra non la dorme più. Se non dorme, qui non può esserci. Ho tenuto io il posto, da quando manca. Non volevo che si vedesse la sedia vuota.","Allora siediti tu, che non dormi nemmeno tu. Ma fa' presto: chi si siede qui si sveglia."],f=svanisci.bind(e)})
 func svanisci(e):
 	g.lampi.getta(e.a.mid(.8),34,Color(1.5,1.6,2.0),2.2,1.0,-1.2,.035); g.sfx("bell",.7,-6); g.C.chi=null; e.a.queue_free(); e.a=null; vuota=e.p
 func siediti():

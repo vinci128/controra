@@ -2,6 +2,7 @@ class_name Nemico extends Attore
 var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
 var modo:=""; var colpo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
 # Il viaggio si fa piu' duro e piu' generoso verso sud
+func passo()->int: return mini(6,g.S.boss.keys().filter(func(k): return k!=tipo and g.S.boss[k]).size()) if d.has("cresce") and g.S else 0 # i boss crescono lungo la strada: uno scalino per ogni boss gia' caduto
 static func grado(z:float)->int: return 1 if z>3500 else 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d=Mosse.T[tp]; id=i; capo=cp; var bim:=tp=="scazzamurill"; if bim and gioco.ha("zucchetto"): figura="scalzo"
@@ -15,8 +16,8 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 		for k in d.atk.size(): if not float(k) in to: L.append(d.atk[k])
 		d.atk=L+va.piu; if va.has("stile"): d.stile=d.get("stile",{}).merged(va.stile,true)
 	if capo: d.stag=d.stag*1.4; d.heavy=1; mat.set_shader_parameter("tinta",Vector3(1.25,.66,.56))
-	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return not A.has("g") or G>=A.g or capo or ng>0)
-	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
+	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return (not A.has("g") or G>=A.g or capo or ng>0) and (not A.has("ng") or ng>0))
+	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6)*(1+.08*passo()); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.5)*(1+.03*passo()); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	if tp=="doppio": _specchiati()
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
 	var q:Dictionary=d.get("stile",{}); modo=q.get("modo",""); scatti=q.get("scatti",0.0); acc=1.0/scatti if scatti>0 else 0.0 # la prima posa subito
@@ -37,7 +38,7 @@ func previsto()->bool:
 	if gian<(3 if k=="l" else 2): return false
 	gian=0; g.consiglio("prevede","«Questo l'ho già visto.» Se ripeti la stessa mossa si scansa: cambia."); return true
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
-const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6],doppio=["schermidore",.9],scazzamurill=["folletto",1.0],calcante=["frate",.7]}
+const VERSO={uriano=["galeotto",.8],stele=["pietra",.86],prelato=["frate",.66],pescecane=["elefante",.7],cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6],doppio=["schermidore",.9],scazzamurill=["folletto",1.0],calcante=["frate",.7]}
 const TRE=["leucasia","scazzamurill"] # tre fasi
 func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.25-.28*scala if tipo=="scazzamurill" else 1.0),v)
 func visto(): if g.S and not g.S.best.has(tipo): g.S.best[tipo]=0
@@ -83,7 +84,7 @@ func emergi():
 func muori():
 	emergi()
 	if tipo=="tarantata" and not ph2: # si rialza, e le zampe escono
-		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano="-"; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
+		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6)*(1+.08*passo()); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano="-"; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
 		g.poi(1.6,func(): if st!="dead" and g.boss==self: zampe=Zampe.new(); add_child(zampe); zampe.prepara(self); g.tarantata2(self)); return
 	verso_suo(.78,-6); hp=0; set_st("dead"); exec=false; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.lampi.getta(mid(),24,Color(1.2,1.0,.7),3,1.2,-1.5,.03); g.caduto(self)
 func scegli(dd:float,al:float):
@@ -153,7 +154,7 @@ func regole(dt:float):
 		if rdy<=0: rdy=0; sg=d.stag*.55
 	var al:=verso(P); var vel:=(1.1 if ph2 else 1.0)*(1.16 if f3 else 1.1 if lit else 1.0); t+=dt*(asp if st=="atk" else 1.0); var v:=0.0; var ma:=al
 	if boss and st=="move" and g.boss==self:
-		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo in TRE else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano","diomede"]; g.fase2(self)
+		if not lit and tipo!="tarantata" and hp<mx*(.68 if tipo in TRE else .5): lit=true; set_st("phase"); inv=1.4; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo in ["dama","leucasia","gargano","diomede","tauro"]; g.fase2(self)
 		elif tipo in TRE and lit and not f3 and hp<mx*.34: f3=true; set_st("phase"); inv=1.6; an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2); gal=tipo=="scazzamurill"; g.fase3(self)
 	if mini and st=="move" and ai=="chase" and not lit and hp<mx*.5: # a meta' cambia passo; il morto di Almissa fa il morto
 		lit=true; set_st("phase"); inv=1.4; g.msg(d.f2,4.5); g.sfx("bell",.8,-6); bagliore(Tiri.tinta(self)[1],1.2)
@@ -196,7 +197,7 @@ func regole(dt:float):
 				if h.has("olio") and P.hp<h0 and P.oil>0: P.oil-=1; hp=minf(mx,hp+mx*.06); g.sfx("heal",.7); g.lampi.getta(P.mid(.9),14,Color(2.4,1.8,.5),3,.7,2,.03); g.msg("La Serpe ti ha bevuto un'ampolla.")
 			if st!="atk": break
 		if st=="atk" and t>=A.dur:
-			emergi(); libero(.25); cd=randf_range(d.cd[0],d.cd[1])/vel*(.8 if f3 else 1.0); side=1.0 if randf()<.5 else -1.0
+			emergi(); libero(.25); cd=randf_range(d.cd[0],d.cd[1])/vel*(.8 if f3 else 1.0)/(1+.12*mini(2,g.S.ng)); side=1.0 if randf()<.5 else -1.0
 			if balzo: balzo=false; cd=randf_range(.05,.5)
 			elif A.has("poi") and randf()<A.poi and dd<6 and P.st!="hit": cd=0
 	else:

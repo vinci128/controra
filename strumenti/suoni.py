@@ -62,8 +62,20 @@ def tremiti():
     b=np.zeros(int(S*1.35)) # la berta piange come un neonato: due vagiti e un singhiozzo
     for a0,d0,f0 in ((0,.5,[520,690,640,500]),(.52,.55,[560,760,700,470]),(1.1,.22,[600,520,430])): q=voce(d0,f0,[(950,1),(1700,.8),(3100,.45)],.05,.12)*inv(d0,.05,.16); i=int(a0*S); b[i:i+len(q)]+=q
     scrivi('berta',b)
+def baborca(): # il gallo e l'asino della cisterna
+    s=np.zeros(int(S*1.75))
+    for a0,d0,f0 in ((0,.16,[620,760,700]),(.2,.2,[700,880,820]),(.44,1.2,[820,1120,1180,1120,960,560])): q=voce(d0,f0,[(1150,1),(2100,.9),(3600,.5)],.025,.15)*inv(d0,.02,d0*.35); i=int(a0*S); s[i:i+len(q)]+=q
+    scrivi('gallo',s); s=np.zeros(int(S*2.5))
+    for i in range(4):
+        for a0,d0,f0,g in ((0,.26,[420,560,520],.55),(.29,.3,[210,190,150],1)): q=voce(d0,f0,[(620,1),(1250,.8),(2600,.4)],.05,.7 if g<1 else .35)*inv(d0,.03,.1)*g*(1-.13*i); k=int((a0+.61*i)*S); s[k:k+len(q)]+=q[:len(s)-k]
+    scrivi('asino',s)
+def uria(): # il muggito del lago, e l'acqua che si chiude sopra la testa
+    d=2.4; t=T(d); x=voce(d,[62,92,104,98,70,52],[(260,1),(620,.7),(1150,.25)],.03,.25)*inv(d,.35,1.1); y=voce(d,[31,46,52,49,35,26],[(140,1),(300,.6)],.02,.1)*inv(d,.5,1.0); scrivi('tauro',u(x)+.6*u(y)+.15*u(banda(rum(d),60,260))*inv(d,.3,1.2))
+    d=1.3; t=T(d); s=u(banda(rum(d),180,1400)*np.exp(-t*5))+.5*u(banda(rum(d),1500,5000)*np.exp(-t*14))
+    for _ in range(26): a=R.uniform(.08,1.0); i=int(a*S); m=int(S*.06); q=np.arange(m)/S; f0=R.uniform(260,900); s[i:i+m]+=.35*R.uniform(.3,1)*np.sin(2*np.pi*(f0*q+f0*5*q*q))*np.exp(-q*60)
+    scrivi('acqua',s*inv(d,.005,.6))
 if __name__=='__main__':
     import sys
-    if len(sys.argv)>1: globals()[sys.argv[1]]() # un gruppo solo: versi, ambienti, leggende, tremiti
-    else: versi(); ambienti(); leggende(); tremiti()
+    if len(sys.argv)>1: globals()[sys.argv[1]]() # un gruppo solo: versi, ambienti, leggende, tremiti, baborca, uria
+    else: versi(); ambienti(); leggende(); tremiti(); baborca(); uria()
 

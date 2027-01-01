@@ -3,6 +3,7 @@ extends "base.gd"
 # cancelli che si aprono da una parte sola, lacrime perse in luoghi che non ci sono piu', luci delle zone rifatte
 func prova():
 	for q in Terreno.gioco().porte:
+		if q.has("campane"): continue # lo prova uria.gd
 		if q.has("mini") or q.has("boss"): await sbarrata(q); continue
 		var v:=Vector2(q.verso[0],q.verso[1]).normalized(); var c:=Vector2(q.x,q.z); var g:=int(q.g); nuova()
 		var a:=c+v*1.6; vai(a.x,a.y,atan2(-v.x,-v.y)); solo(null); G.S.items=range(Terreno.gioco().items.size()); G.C.prepara(); await fino(func(): return G.azione_ora!=null,5); ok(q.id+": chiuso",not G.T.dentro(q.x,q.z)); ok("  da fuori non si apre",G.azione_ora!=null and G.azione_ora[0]=="Spingi il cancello",G.azione_ora); G.premi("act"); await aspetta(.2); ok("  resta chiuso",not G.S.porte.has(q.id)); await foto(q.id+"_chiuso")

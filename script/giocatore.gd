@@ -84,7 +84,7 @@ func colpisci(h):
 		if e.st=="dead" or e.exec or e.inv>0: continue
 		var d:float=dist(e)-e.scala*.35
 		if d>r or (absf(ang(yaw,verso(e)))>h.get("arc",1.15) and d>.6): continue
-		any=true; e.ferisci(w.dmg*g.danno()*(g.ingegno() if a.has("art") else 1.0)*h.m*ch*indole(d)*(1.35 if e.st=="groggy" else 1.0),7*h.s*w.stag*ch*g.per("stag")*(1.3 if ch>1 else 1.0),ch>1 or a.has("art"),h.s>2)
+		any=true; e.ferisci(w.dmg*g.danno()*(g.ingegno() if a.has("art") else 1.0)*h.m*ch*indole(d,e)*(1.35 if e.st=="groggy" else 1.0),7*h.s*w.stag*ch*g.per("stag")*(1.3 if ch>1 else 1.0),ch>1 or a.has("art"),h.s>2)
 	if any:
 		ritmo+=1; schT=-9.0; luceT=-9.0
 		g.fermo(.085 if h.s>2 else .05); g.scuoti(.25 if h.s>2 else .08); g.sfx("hit"); g.vibra(.12,.5)
@@ -92,12 +92,13 @@ func colpisci(h):
 	elif g.X.spezza(mid(),r+.4): pass
 	elif h.k=="over": g.polvere(position+Vector3(sin(yaw),0,cos(yaw))*1.9,12)
 # cio' che ogni lama ha di suo, e l'ultimo Colpo della fila col tamburello
-func indole(d:float)->float:
+func indole(d:float,contro=null)->float:
 	var k:=1.0
 	match g.S.w:
 		"fiocina": if d>1.8: k=1.3
 		"falce": k=1+minf(.3,ritmo*.03)
 		"michele": if g.now<luceT: k=1.5
+		"lancia": if contro and (contro.boss or contro.capo or contro.mini!=null): k=1.2
 		"coltello": if not a.has("art") and g.now-schT<1.3: k=1.7
 	if g.ha("ferro") and g.now-fresca<4: k*=1.3
 	if g.ha("tamburello") and combo==fila()-1 and not a.has("art") and not a.has("charge"): k*=1.25

@@ -16,7 +16,7 @@ static func scrivi(n:String,d):
 	DirAccess.rename_absolute(file(n+".tmp"),file(n))
 static func nuova()->Dictionary:
 	return {w="normanna",lv={v=0,r=0,f=0,t=0,i=0},tears=0,fire=4,seen=range(Terreno.gioco().focare.size()).map(func(i): return i==4),boss={},items=[],oil=3,deaths=0,time=0.0,ng=0,lost=null,letti=[],rel=[],npc={},bag={},w2="",scene=[],tip={},lame=["normanna","saracena","murgia"],porte=[],
-		robe=["cappellaccio","giubba","rosso","nessuno"],eq={testa="cappellaccio",busto="giubba",manto="rosso",am=["","",""]},asp={corpo=0,pelle=2,chioma=0,cap=0,barba=1,tinta=0},temp={},ferro=0,casse=[],best={},mini=[]}
+		robe=["cappellaccio","giubba","rosso","nessuno"],eq={testa="cappellaccio",busto="giubba",manto="rosso",am=["","",""]},asp={corpo=0,pelle=2,chioma=0,cap=0,barba=1,tinta=0},temp={},bagni={},ferro=0,casse=[],best={},mini=[],diario={}}
 # la lama a tracolla: quella scelta prima di questa, o la prima che si possiede
 static func seconda(s:Dictionary):
 	if s.w2==s.w or not s.lame.has(s.w2): var l:Array=s.lame.filter(func(k): return k!=s.w); s.w2=l[0] if l else ""
@@ -51,9 +51,10 @@ static func aggiusta(s:Dictionary)->Dictionary:
 	for b in Gioco.REL_BOSS: # fino alla 2.0.0 uscendo subito dopo un boss il premio andava perso
 		if s.boss.get(b,false) and not s.rel.has(Gioco.REL_BOSS[b]): s.rel.append(Gioco.REL_BOSS[b])
 	if s.boss.get("tarantata",false) and not s.lame.has("falce"): s.lame.append("falce")
+	if s.boss.get("diomede",false) and not s.lame.has("lancia"): s.lame.append("lancia"); s.ferro+=3 # premi nati con la 3.2
 	if s.boss.get("tarantata",false) and not s.robe.has("taranta"): s.robe.append("taranta") # premi nati con la 3.0
 	if s.npc.get("puparo",0)>1 and not s.robe.has("corazza"): s.robe.append("corazza")
-	if s.npc.get("rocco",0)>1 and s.boss.get("tarantata",false) and not s.robe.has("corona"): s.robe.append("corona")
+	if s.npc.get("rocco",0)>2 and s.boss.get("tarantata",false) and not s.robe.has("corona"): s.robe.append("corona")
 	seconda(s)
 	while s.seen.size()<Terreno.gioco().focare.size(): s.seen.append(false)
 	return s

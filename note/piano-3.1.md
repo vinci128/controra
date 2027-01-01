@@ -27,4 +27,5 @@ Danno al secondo coi soli Colpi, dalle mosse in `gioco.json` (tra parentesi, pri
 - **Conseguenze**: dopo l'otto settembre a Calena non ci sono più frati nemici e la porta grande è aperta (`Gente.via()`, `Gente.otto()`). Col campanaccio a Nunziata spariscono i masnadieri, col pastore tornano le pecore. Le scelte restano in `npc.campanaccio` (2 pastore, 3 Nunziata), pronte per i finali.
 
 ## Dopo la 3.1
-- Accorciare le prove (chiesto il 2027-01-01): 61 prove, circa 20 minuti due alla volta, quasi tutte in tempo reale. Portare `Engine.time_scale` a 2 o più dove la precisione non conta (boss e nemici lo fanno già), e accorpare quelle brevi, perché ogni prova riapre il gioco.
+- Prove accorciate (2027-01-01). Il tempo se ne andava soprattutto in attese a vuoto: a prova finita il motore ogni tanto resta appeso alla chiusura (circa una volta su cinque, anche con l'audio vero) e si aspettava il limite. Ora `prova.sh` lo chiude un secondo dopo `FINE`. In più girano a fotogrammi fissi.
+- Il blocco alla chiusura è del motore: il programma aspetta un suo thread interno. Può capitare anche uscendo dal gioco, a partita già salvata. Da rivedere con la prossima versione di Godot.

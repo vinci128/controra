@@ -1,9 +1,10 @@
 extends "base.gd"
 # tempo 100
+# al naturale
 # millisecondi per fotogramma a ogni focara (variante: zone separate da virgola). Va lanciata da sola
 func prova():
 	root.size=Vector2i(1600,900); await sec(.3); print("gpu a ",root.get_texture().get_size()); DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED); Engine.max_fps=0; nuova(); var rid=root.get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(rid,true)
-	var zs:=(variante if variante else "terra,segrete,peschici,vieste,monte,tremiti,salento,calena,umbra").split(",")
+	var zs:=(variante if variante else "terra,segrete,peschici,vieste,monte,tremiti,salento,calena,umbra,uria").split(",")
 	for z in zs:
 		var L:=[]
 		for f in Terreno.gioco().focare: if Terreno.zona_di(f.z)==z: L.append([f.x,f.z+1.5,f.yaw])

@@ -3,7 +3,7 @@ extends SceneTree
 # tutto si raggiunge a piedi? (griglia, senza grafica)
 func _init():
 	var D=Terreno.gioco(); var tot:=0; var no:=0
-	for z in ["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra","sogno"]:
+	for z in ["terra","peschici","segrete","salento","vieste","monte","tremiti","calena","umbra","sogno","uria"]:
 		var T:=Terreno.di(z); T.chiusi=0; var L:=[]; var c=D.punti
 		for q in D.focare: L.append([q.n,q.x,q.z,2.0])
 		for q in D.items: L.append([q[2],q[0],q[1],1.4])

@@ -19,11 +19,13 @@ func forme():
 	# il colle di Sant'Elia, su da una parte e giu' dall'altra; il sentiero dei pastori col cancello
 	strada([[19,3708,.1],[30,3717,2.2],[39,3731,5.0],[36,3746,7.6]],4,t); di(33,3753,8.4,8); buco(28.6,34.6,3751.4,3757.6)
 	strada([[27,3759,8],[17,3764,5],[9,3764,2.4],[1,3766,.7]],3.8,t); strada([[40,3756,8],[46,3765,8.8],[47,3780,9.6]],3.4,t); via(44.2,3762.2,45.6,3764.4,4.2,8.6,null,{suolo=TERRA,porta=13})
+	# le uscite: dritte, fino al cancelletto
+	via(-3.9,3789,-4,3792,4.8,1.1,null,t); via(47,3779,47,3781.6,3.4,9.6,null,t); di(0,3610.3,3.2,1.2)
 	for q in [[-6,3682],[7,3683],[-12,3689],[-21,3692],[-4,3695],[9,3694],[20,3696],[-14,3703],[4,3704],[14,3706],[-3,3714],[-24,3701],[21,3703.6]]: UL.append([q[0],q[1],1.0+.35*fposmod(q[0]*.37+q[1]*.13,1.0)]); buco_t(q[0],q[1],.8)
 func portico()->Array:
 	var L:=[]
-	for i in 7: for s in [-1,1]: L.append(Vector2(-6.6+i*2.2,3648+s*6.6)); if i>0 and i<6: L.append(Vector2(s*6.6,3641.4+i*2.2))
-	return L.filter(func(p): return absf(p.x)>.5 and absf(p.y-3648)>.5) # le aperture in mezzo ai lati
+	for i in 6: for s in [-1,1]: L.append(Vector2(-6.6+i*2.64,3648+s*6.6)); if i>0 and i<5: L.append(Vector2(s*6.6,3641.4+i*2.64))
+	return L # cinque archi per lato: quello di mezzo sta davanti alla porta
 func colore_gradino()->Color: return caso(C)
 func colore_suolo(p:Vector3,n:Vector3)->Color:
 	if n.y<.72: return col(0xcfc6b2).lerp(col(0xa49a84),clampf(no.get_noise_2d(p.x*4,p.y*6+p.z*4)+.5,0,1))
@@ -35,7 +37,7 @@ func quota(x:float,z:float)->float:
 func dentro_mura(x:float,z:float)->bool: return x>-30.5 and x<29 and z>3603 and z<3664.4
 func scoperto(x:float,z:float)->bool: return x>-28.2 and x<27 and z>3637 and z<3661 and (absf(x)<13 or x>16.5 or x<-17)
 func riparo(x:float,z:float,y:float)->Dictionary:
-	if dentro_mura(x,z) or absf(x)<3 and z<3675 or x>19 and x<26 and z<3667.5: return {}
+	if dentro_mura(x,z) and not (x<-28.9 and z>3640 and z<3648) or absf(x)<3.4 and z<3669.4 or x>19 and x<26 and z<3664: return {}
 	if y>3.5: return {tipo="sassi",h=.75,k=[col(0xcfc6b2),col(0xb4aa94),col(0xbdb39c)],dove="roccia"}
 	return {tipo="secco",h=.8,k=K}
 # ---- pezzi ----
@@ -85,10 +87,10 @@ func chiostro():
 	var Z:=3648.0; pozzo(0,0,Z)
 	for p in portico(): var g:=P("mondo",p.x,p.y); tondo(g,p.x,p.y,-.1,.55,.36,.32,C[1],8); tondo(g,p.x,p.y,.55,2.5,.17,.15,C[0],8); tondo(g,p.x,p.y,2.5,2.85,.16,.33,C[1],8)
 	for s in [-1,1]: # due lati in piedi, due crollati a meta'
-		for i in 6:
-			var x:=-5.5+i*2.2
-			if s<0 or i<2: arco(P("mondo",x,Z),muro(x,2.85,Z+s*6.6,Vector2(0,s)),2.2,1.7,1.8,.05,.55,.5,caso(K)); sc(P("mondo",x,Z),x-1.1,x+1.1,4.5,4.75,Z+s*6.6-(.4 if s<0 else 5.6),Z+s*6.6+(5.6 if s>0 else .4),caso(C)) if s>0 and i<2 else null
-			if s>0 or i>3: arco(P("mondo",s*6.6,Z),muro(s*6.6,2.85,Z-5.5+i*2.2,Vector2(s,0)),2.2,1.7,1.8,.05,.55,.5,caso(K))
+		for i in 5:
+			var x:=-5.28+i*2.64
+			if s<0 or i<2: arco(P("mondo",x,Z),muro(x,2.85,Z+s*6.6,Vector2(0,s)),2.64,1.7,2.24,.05,.55,.5,caso(K),0,0); sc(P("mondo",x,Z),x-1.32,x+1.32,4.5,4.75,Z+s*6.6-(.4 if s<0 else 5.6),Z+s*6.6+(5.6 if s>0 else .4),caso(C)) if s>0 and i<2 else null
+			if s>0 or i>2: arco(P("mondo",s*6.6,Z),muro(s*6.6,2.85,Z-5.28+i*2.64,Vector2(s,0)),2.64,1.7,2.24,.05,.55,.5,caso(K),0,0)
 	for i in 6: var x:=-5.5+i*2.2; sc(P("mondo",x,Z),x-1.1,x+1.1,4.5,4.72,3636.6,3641.8,caso(C)) # la volta del lato a mezzogiorno
 	# muri attorno, coi varchi
 	mu(-13.6,-12.7,3635.2,3660.9,5.6,0,.25); mu(12.7,13.6,3635.2,3646.6,5.6,0,.2); mu(12.7,13.6,3649.4,3660.9,5.6,0,.35); arco(P("mondo",13,3648),muro(13.15,0,3648,Vector2(-1,0)),3.0,5.0,2.2,2.2,.5,.9,K[1])
@@ -138,12 +140,15 @@ func _init():
 	mat_di.roccia=mat("terra","roccia_calena",{grana=load("res://risorse/grana.tres"),rilievo=load("res://risorse/rilievo.tres"),mare=-3.4,scala=.3,forza=.9})
 	chiesa_vecchia(); chiostro(); chiesa_nuova(); dormitorio(); porta_grande(); aia(); cappella()
 	for q in UL: ulivo(q[0],qs(q[0],q[1]),q[1],q[2],.55)
-	ripari(); pavimenti(); terreno(-124,112,3560,3856,1.8,mat_di.roccia,colore_suolo); paese()
+	for s in [-1,1]: mu(s*2.05-.35,s*2.05+.35,3633.0,3635.0,2.6,0,.2) # le spallette della scala fra le due chiese
+	mu(13.4,15.6,3645.7,3646.6,4.6,0,.2); mu(13.4,15.6,3649.4,3650.3,4.6,0,.2) # il passaggio fra chiostro e chiesa nuova
+	var ka:=col(0xc4b99e); uscita(-4,3792.2,Vector2(0,1),4.8,"Vieste",1.1,ka,col(0x6e3a26),1.8); uscita(47,3781.8,Vector2(0,1),3.4,"Foresta Umbra",9.6,ka,col(0x6e3a26),1.8)
+	ripari(); pavimenti(); terreno(-124,112,3560,3856,1.8,mat_di.roccia,colore_suolo); prosegui(); paese()
 	for i in 210: # gli uliveti attorno
 		var x:=rng.randf_range(-92,106); var z:=rng.randf_range(3566,3850); var d:float=fuori(x,z)[0]
-		if d<3.4 or dentro_mura(x,z) or absf(x)<34 and z<3664 and z>3600: continue
+		if d<3.4 or su_uscita(x,z,2.4) or dentro_mura(x,z) or absf(x)<34 and z<3664 and z>3600: continue
 		var y:=_qt(x,z,1.6); if y<-2.6: continue
 		if i%6==0: fico_d_india(x,y,z,rng.randf_range(.8,1.3))
 		else: ulivo(x,y,z,rng.randf_range(1.0,1.6),.5,i)
-	prato(-90,100,3570,3846,30000,func(x,z): var d:=ds(x,z); return [] if not fuori_mappa(x,z) and (occ[_i(x,z)] or d>-.5 and TI[_i(x,z)]!=TERRA) or scoperto(x,z) or absf(x)<5.6 and z>3603 and z<3636 or d>.0 and rng.randf()<.5 else [.85,qs(x,z)+.02 if d>-.3 else _qt(x,z,1.6)],.14)
+	prato(-90,100,3570,3846,30000,func(x,z): var d:=ds(x,z); return [] if su_uscita(x,z,.1) or not fuori_mappa(x,z) and (occ[_i(x,z)] or d>-.5 and TI[_i(x,z)]!=TERRA) or scoperto(x,z) or absf(x)<5.6 and z>3603 and z<3636 or d>.0 and rng.randf()<.5 else [.85,qs(x,z)+.02 if d>-.3 else _qt(x,z,1.6)],.14)
 	fronde(2.6); focare([[20,8.6,0,3656.2]],[]); mare(-60,3710,420,-3.4); finisci(); print("ms ",Time.get_ticks_msec()-t0); quit()

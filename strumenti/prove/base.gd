@@ -4,7 +4,7 @@ var G; var out:=OS.get_environment("USCITA"); var variante:=OS.get_environment("
 func _init(): go()
 func go():
 	await process_frame
-	root.size=Vector2i(1280,720); G=load("res://scene/gioco.tscn").instantiate(); root.add_child(G); await process_frame; await prova(); print("FINE"); quit()
+	root.size=Vector2i(1280,720); G=load("res://scene/gioco.tscn").instantiate(); root.add_child(G); await process_frame; await prova(); print("FINE"); await G.esci()
 func prova(): pass
 func ok(n:String,v:bool,x=""): print("OK  " if v else "NO  ",n," ",x)
 func fr(n:=1):

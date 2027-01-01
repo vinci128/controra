@@ -3,8 +3,8 @@ extends SceneTree
 # cammina davvero (Terreno.muovi, passo di gioco) dalla focara d'inizio a ogni focara e passaggio della zona
 func _init():
 	var D=Terreno.gioco(); var c=D.punti; var tot:=0; var no:=0
-	for z in {"terra":0,"peschici":4,"segrete":-1,"salento":9,"vieste":11,"monte":13,"tremiti":17,"calena":20,"umbra":21}:
-		var T:=Terreno.di(z); T.chiusi=0; var F=D.focare[{"terra":0,"peschici":4,"segrete":6,"salento":9,"vieste":11,"monte":13,"tremiti":17,"calena":20,"umbra":21}[z]]; var s:=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var pre:=PackedInt32Array(); pre.resize(W*H); pre.fill(-1); var st:=PackedInt32Array(); var p0:=Vector3.ZERO
+	for z in {"terra":0,"peschici":4,"segrete":-1,"salento":9,"vieste":11,"monte":13,"tremiti":17,"calena":20,"umbra":21,"uria":24}:
+		var T:=Terreno.di(z); T.chiusi=0; var F=D.focare[{"terra":0,"peschici":4,"segrete":6,"salento":9,"vieste":11,"monte":13,"tremiti":17,"calena":20,"umbra":21,"uria":24}[z]]; var s:=.3; var W:=int(T.w*T.p/s); var H:=int(T.h*T.p/s); var pre:=PackedInt32Array(); pre.resize(W*H); pre.fill(-1); var st:=PackedInt32Array(); var p0:=Vector3.ZERO
 		for a in range(-8,9): for b in range(-8,9):
 			var x=F.x+a*.3; var y=F.z+b*.3
 			if T.dist(x,y)>.4 and st.is_empty(): var k:=int((y-T.z0)/s)*W+int((x-T.x0)/s); pre[k]=k; st.append(k); p0=Vector3(x,0,y)

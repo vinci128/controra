@@ -101,7 +101,7 @@ func _pelle(v:Node): # dormire nella pelle del montone nero
 	if q and Visione.fatta(g.S,q.id): testo(v,"Qui hai già sognato.",21,TEN); q={}
 	elif q and not Visione.pronta(g.S,q): testo(v,q.d,21,TEN); q={}
 	if q: carta(v,"Dormi nella pelle",q.d,"",func(): chiudi(); g.sogna(q.id),{rosso=true,k="pelle"})
-	elif n<A.size(): testo(v,"Mancano: %s."%", ".join(A.filter(func(x): return not Visione.fatta(g.S,x.id)).map(func(x): return {peschici="Peschici",vieste="Vieste",monte="Monte Sant'Angelo"}[x.z])),21,TEN)
+	elif n<A.size(): testo(v,"Mancano: %s."%", ".join(A.filter(func(x): return not Visione.fatta(g.S,x.id)).map(func(x): return {peschici="Peschici",vieste="Vieste",monte="Monte Sant'Angelo",salento="Otranto"}[x.z])),21,TEN)
 func _livello(k:String):
 	var c:int=g.costo(g.livelli())
 	if g.S.tears<c: return
@@ -222,7 +222,7 @@ func _mostra_chi(id:String,forza:=false):
 	elif u==2: testo(lato,"Ancora %d per sapere come si batte."%(g.STUDIO-g.S.best[id]),20,TEN)
 	if u>1:
 		var V:Dictionary=Terreno.gioco().varianti; var L:=[]
-		for k in V: if k.get_slice("@",0)==id: L.append("%s, %s: %s."%[V[k].n,{segrete="nelle segrete",peschici="a Peschici",vieste="a Vieste",tremiti="alle Tremiti",salento="nel Salento",calena="a Calena",umbra="nella foresta"}[k.get_slice("@",1)],V[k].t])
+		for k in V: if k.get_slice("@",0)==id: L.append("%s, %s: %s."%[V[k].n,{segrete="nelle segrete",peschici="a Peschici",vieste="a Vieste",tremiti="alle Tremiti",salento="nel Salento",calena="a Calena",umbra="nella foresta",uria="a Uria"}[k.get_slice("@",1)],V[k].t])
 		if L: testo(lato,"Altrove\n"+"\n".join(L),19,TEN)
 	if u==3: testo(lato,"Ancora %d per conoscerla bene."%(g.NOTO-g.S.best[id]),20,TEN)
 func _s_luoghi(v:Node):
@@ -241,8 +241,15 @@ func tempra(v:Node): # la lama che hai in mano, al fuoco
 	var S=g.S; var n:int=S.temp.get(S.w,0); var A=Terreno.gioco().armi[S.w]
 	if S.ferro==0 and n==0: return
 	capo(v,"Tempra","ferro battuto: %d"%S.ferro)
+	if n>=Robe.BAGNO: bagni(v,A)
 	if n>=Robe.TEMPRA.size(): testo(v,"%s non può diventare migliore di così."%A.n,21,TEN); return
 	var c:Array=Robe.TEMPRA[n]; carta(v,"%s, tempra %d"%[A.n,n+1],"8% di danno in più, solo per questa lama.","%d ferro, %d lacrime"%c,_tempra,{spenta=S.ferro<c[0] or S.tears<c[1],rosso=true,k="tempra"})
+func bagni(v:Node,A): # il ferro che avanza: la lama rovente si spegne in qualcosa, e prende il suo carattere
+	var S=g.S; testo(v,"Il bagno di %s: uno per lama, si può cambiare."%A.n,21,TEN); var q:=griglia(v,2)
+	for b in Terreno.gioco().bagni: var su:bool=S.bagni.get(S.w,"")==b.id; carta(q,b.n,b.d,"già fatto" if su else "%d ferro, %d lacrime"%Robe.COSTO_B,_bagno.bind(b.id),{em=", ".join(Robe.voci_di(b.eff).map(func(x): return x[0]))+".",sel=su,spenta=su or S.ferro<Robe.COSTO_B[0] or S.tears<Robe.COSTO_B[1],k="bagno "+b.id})
+func _bagno(id:String):
+	var S=g.S; if S.bagni.get(S.w,"")==id or S.temp.get(S.w,0)<Robe.BAGNO or S.ferro<Robe.COSTO_B[0] or S.tears<Robe.COSTO_B[1]: return
+	S.ferro-=Robe.COSTO_B[0]; S.tears-=Robe.COSTO_B[1]; S.bagni[S.w]=id; g.salva(); g.sfx("grind",.8); g.sfx("heal",.7); apri("fuoco")
 func _tempra():
 	var S=g.S; var n:int=S.temp.get(S.w,0); if n>=Robe.TEMPRA.size() or S.ferro<Robe.TEMPRA[n][0] or S.tears<Robe.TEMPRA[n][1]: return
 	S.ferro-=Robe.TEMPRA[n][0]; S.tears-=Robe.TEMPRA[n][1]; S.temp[S.w]=n+1; g.salva(); g.sfx("grind"); g.sfx("perfect"); apri("fuoco")
@@ -289,7 +296,8 @@ func _quadro():
 	if scr!="scena": return
 	var q=SQ[si]; g.entra(Terreno.zona_di(q.p[1])); g.P.position=Vector3(q.p[0],g.T.quota(q.p[0],q.p[1]),q.p[1]); g.P.vis.visible=false; g.inq={c=Vector3(q.c[0],q.c[1],q.c[2]),g=Vector3(q.g[0],q.g[1],q.g[2])}; g.inqT=0
 	if q.has("b"): g.sfx("bell")
-	if q.has("sedie"): g.aria.scendono(q.sedie); g.giornoT=1
+	if q.has("sedie"): g.aria.scendono(q.sedie,q.has("giu")); g.giornoT=1; if q.has("giu"): g.giorno=.99
+	g.so.raduna(q)
 	pulisci(); velo(.35,.92)
 	var v:=VBoxContainer.new(); v.anchor_top=1; v.anchor_bottom=1; v.anchor_right=1; v.grow_vertical=0; v.offset_left=90; v.offset_right=-90; v.offset_bottom=-54; v.add_theme_constant_override("separation",12); R.add_child(v); testo(v,"%d di %d"%[si+1,SQ.size()],20,TEN); var r:=RichTextLabel.new(); r.bbcode_enabled=true; r.fit_content=true; r.scroll_active=false; r.custom_minimum_size.x=900; r.size_flags_horizontal=0; r.mouse_filter=2; r.add_theme_font_override("normal_font",F); r.add_theme_font_size_override("normal_font_size",30); r.add_theme_color_override("default_color",CH); r.text=bb(q.t); v.add_child(r)
 	var h:=riga(v); tasto(h,"In cammino" if si==SQ.size()-1 else "Avanti",_avanti,"rosso"); if SQ.size()>1: tasto(h,"Salta",_fine_scena)
@@ -305,7 +313,7 @@ func _riga():
 	if S.is_empty() or DL.has("resta"): tasto(v,"Basta così" if S else "Avanti" if not ult else "Addio",_via_dialogo if S else _prossima,"rosso")
 	primo.grab_focus.call_deferred()
 func _premio():
-	if DL.has("f"): var f:Callable=DL.f; DL.erase("f"); f.call()
+	if DL.has("f"): var f:Callable=DL.f; DL.erase("f"); if f.is_valid(): f.call()
 func _scelta(f:Callable): _premio(); f.call()
 func _prossima():
 	if di<DL.r.size()-1: di+=1; _riga(); return

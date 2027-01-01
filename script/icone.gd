@@ -14,7 +14,7 @@ static func di(k:String)->Texture2D:
 func _ready():
 	process_mode=PROCESS_MODE_ALWAYS
 	if DisplayServer.get_name()=="headless": set_process(false); return
-	var D:=Terreno.gioco(); coda=["oil"]+D.usi.keys()+D.armi.keys().map(func(k): return "lama_"+k)+D.rel.map(func(r): return r.id)+["campanaccio"]; coda=coda.filter(func(k): return not T.has(k))
+	var D:=Terreno.gioco(); coda=["oil"]+D.usi.keys()+D.armi.keys().map(func(k): return "lama_"+k)+D.rel.map(func(r): return r.id)+["campanaccio","serraglia"]; coda=coda.filter(func(k): return not T.has(k))
 	v=SubViewport.new(); v.size=Vector2i(144,144); v.own_world_3d=true; v.transparent_bg=true; v.msaa_3d=Viewport.MSAA_4X; v.render_target_update_mode=SubViewport.UPDATE_DISABLED; add_child(v)
 	var e:=WorldEnvironment.new(); e.environment=Environment.new(); e.environment.background_mode=Environment.BG_COLOR; e.environment.background_color=Color(0,0,0,0); e.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color=Color(.62,.6,.72); e.environment.ambient_light_energy=.9; e.environment.tonemap_mode=Environment.TONE_MAPPER_ACES; v.add_child(e)
 	for q in [[Vector3(-.8,.6,0),Color(1,.88,.7),1.9],[Vector3(-.2,-2.4,0),Color(.55,.65,1),.9]]: var l:=DirectionalLight3D.new(); l.rotation=q[0]; l.light_color=q[1]; l.light_energy=q[2]; v.add_child(l)

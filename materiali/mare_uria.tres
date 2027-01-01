@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/pelo.gdshader" id="1_pelo"]
+[ext_resource type="Texture2D" path="res://risorse/grana.tres" id="2_grana"]
+[ext_resource type="Texture2D" path="res://risorse/onde.tres" id="3_onde"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pelo")
+shader_parameter/onde = ExtResource("3_onde")
+shader_parameter/grana = ExtResource("2_grana")
+shader_parameter/giorno = 0.0

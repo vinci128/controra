@@ -88,7 +88,7 @@ func parla():
 	dice(["No, lo zucchetto no! È mio. È l'unica cosa che mi hanno messo.","Le lacrime tienile, eccole. Volevo solo giocare. L'acqua in testa non me l'hanno fatta in tempo, e chi non ha l'acqua non ha il nome. E chi non ha il nome nessuno lo chiama a giocare.","La notte mi siedo sul petto di chi dorme, per stare al caldo. E chi dorme parla: io so dove stanno i tesori. Se mi ridai lo zucchetto, te ne dico uno."],{s=func(): return [["Ridagli lo zucchetto.",rendi],["Tieniti lo zucchetto.",tieni]]})
 func rendi():
 	Gente.avanza(C,"folletto",3); corpo("folletto",a.position,a.yaw); C.chi=a; ride(); C.posa_tesoro(); passa("via")
-	dice(["Me l'hai ridato! Di solito i grandi se lo tengono.","Sotto il trabucco, dove hai acceso il primo fuoco. Pochi passi più in là, dalla parte degli scogli. Ci hai camminato sopra e non te ne sei accorto!"])
+	dice(["Me l'hai ridato! Di solito i grandi lasciano le cose e scendono le scale.","Sotto il trabucco, dove hai acceso il primo fuoco. Pochi passi più in là, dalla parte degli scogli. Ci hai camminato sopra e non te ne sei accorto!"])
 func tieni():
 	Gente.avanza(C,"folletto",4); passa("via")
 	dice(["Allora ho freddo in testa. Quando torna la notte vengo da te, e mi siedo sul petto tuo."],{f=C.trova.bind("zucchetto")})

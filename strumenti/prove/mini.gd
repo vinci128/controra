@@ -5,7 +5,8 @@ func prova():
 	Engine.time_scale=2
 	for q in Terreno.gioco().mini:
 		if not q.t in variante.split(","): continue
-		nuova(); G.S.boss={pizzomunno=true}; vai(q.x,q.z-q.r-1.5) if Terreno.di(Terreno.zona_di(q.z)).dentro(q.x,q.z-q.r-1.5) else vai(q.x,q.z-3); var e=null
+		nuova(); G.S.boss={pizzomunno=true}; if q.has("se"): G.S.npc[q.se]=2; G.popola()
+		vai(q.x,q.z-q.r-1.5) if Terreno.di(Terreno.zona_di(q.z)).dentro(q.x,q.z-q.r-1.5) else vai(q.x,q.z-3); var e=null
 		for x in G.E: if x.mini and x.tipo==q.t: e=x
 		ok("%s c'e'"%q.t,e!=null and e.d.has("raro")); solo(e); G.P.inv=9999; G.metti(q.x,q.z-2.5,0); await aspetta(.6); ok("si sveglia",e.ai=="chase",e.ai); ok("barra col nome",G.mini==e); ok("visto nel bestiario",G.grado_di(q.t)==1); await foto(q.t)
 		e.cd=99; e.set_st("move"); e.hp=e.mx*.45; await aspetta(.5); ok("a meta' cambia",e.lit and e.st=="phase",e.st); await aspetta(3.4); ok("riprende",e.st!="phase",e.st)

@@ -1,5 +1,6 @@
 extends "base.gd"
 # tempo 100
+# al naturale
 # comandi veri: tastiera, controller e gemelli mandati da Steam
 func tasto(k:Key,g:=true): var e:=InputEventKey.new(); e.physical_keycode=k; e.keycode=k; e.pressed=g; Input.parse_input_event(e)
 func bot(b:int,g:=true): var e:=InputEventJoypadButton.new(); e.button_index=b; e.pressed=g; e.pressure=1.0 if g else 0.0; Input.parse_input_event(e)

@@ -45,6 +45,7 @@ func _i(x:float,z:float)->int: return clampi(int((z-Z0)/PA+.5),0,H-1)*W+clampi(i
 func fuori_mappa(x:float,z:float)->bool: return x<X0 or z<Z0 or x>=X0+W*PA or z>=Z0+H*PA
 func ds(x:float,z:float)->float: return -9.0 if fuori_mappa(x,z) else S[_i(x,z)]
 func qs(x:float,z:float)->float: return Q[_i(x,z)]
+func dislivello(_x:float,_z:float)->float: return 0.0 # quanto si alza la griglia di prima (borgo)
 func griglia():
 	var N:=W*H; var m:=PackedByteArray(); m.resize(N); Q.resize(N); TI.resize(N); CA.resize(N); occ.resize(N); TI.fill(9)
 	for f in FO:
@@ -60,8 +61,8 @@ func griglia():
 			for i in range(int((v[2]-g.x0)/PA),int((v[3]-g.x0)/PA)+1):
 				if i<0 or j<0 or i>=g.w or j>=g.h: continue
 				var o:int=(j*int(g.w)+i)*4
-				if B.decode_s8(o)<=0: continue
-				var k:=_i(g.x0+i*PA,g.z0+j*PA+v[6]); m[k]=1; Q[k]=B.decode_s16(o+2)*.01; CA[k]=B[o+1]; TI[k]=NIENTE
+				if B.decode_s8(o)<=0 or v.size()>7 and not v[7].call(g.x0+i*PA,g.z0+j*PA): continue
+				var k:=_i(g.x0+i*PA,g.z0+j*PA+v[6]); m[k]=1; Q[k]=B.decode_s16(o+2)*.01+dislivello(g.x0+i*PA,g.z0+j*PA+v[6]); CA[k]=B[o+1]; TI[k]=NIENTE
 	for b in BU:
 		for j in range(maxi(0,int((b[2]-Z0)/PA)),mini(H,int((b[3]-Z0)/PA)+2)):
 			for i in range(maxi(0,int((b[0]-X0)/PA)),mini(W,int((b[1]-X0)/PA)+2)):
@@ -147,10 +148,10 @@ func occupa_r(x0:float,x1:float,z0:float,z1:float):
 		for i in range(maxi(0,int((x0-X0)/PA)),mini(W,int((x1-X0)/PA)+1)): occ[j*W+i]=1
 func arc(x:float,w:float,k:float)->float: var r:=k*w; return sqrt(maxf(0,r*r-pow(absf(x)+r-w/2,2)))
 # parete con apertura ad arco. T: base al centro, x lungo il muro
-func arco(g:Geo,T:Transform3D,L:float,A:float,w:float,hs:float,k:float,sp:float,c:Color,dx:=0.0):
+func arco(g:Geo,T:Transform3D,L:float,A:float,w:float,hs:float,k:float,sp:float,c:Color,dx:=0.0,piede:=2.0): # piede: di quanto scende sotto la base; 0 se poggia su colonne
 	for s in [-1,1]:
 		var a:=dx-w/2 if s<0 else L/2; var b:=-L/2 if s<0 else dx+w/2
-		if absf(a-b)>.02: st(g,T,(a+b)/2,A/2-1,0,absf(a-b),A+2,sp,c)
+		if absf(a-b)>.02: st(g,T,(a+b)/2,(A-piede)/2,0,absf(a-b),A+piede,sp,c)
 	var n:=10; var h:=sp/2
 	for i in n:
 		var u:=-w/2+w*i/n; var v:=-w/2+w*(i+1)/n; var y0:=hs+arc(u,w,k); var y1:=hs+arc(v,w,k); var p:=func(x,y,z): return T*Vector3(dx+x,y,z)
@@ -214,9 +215,38 @@ func bordo(d:float,passo:float)->Array:
 	return L
 # che cosa chiude la via in quel punto: {} niente, h altezza, k colori, tipo muro/sassi/merli
 func riparo(_x:float,_z:float,_y:float)->Dictionary: return {h=.95,k=[col(0xcdbf9f)]}
+# dove si cambia zona: cancelletto di legno fra due pilastri, cartello col nome, e il sentiero che si vede andare avanti. d = verso fuori, l = larghezza della via. Va chiamata prima di ripari()
+var USCITE:=[]
+func uscita(x:float,z:float,d:Vector2,l:float,testo:String,y:float,k:Color,terra_:Color,passo:float):
+	d=d.normalized(); USCITE.append([Vector2(x,z),d,l]); var T:=muro(x,y,z,-d); var g:=P("mondo",x,z); var L:=P("legno",x,z); var b:=l/2+.45
+	for s in [-1,1]:
+		for i in 5: g.scatola(T*Transform3D(Basis(Vector3.UP,(i%2-.5)*.12),Vector3(s*b,.05+i*.48,0)),Vector3(.78-i*.03,.5,.78-i*.03),k.darkened(.07*(i%3)),{},.9)
+		st(g,T,s*b,2.36,0,.95,.16,.95,k.lightened(.12)); g.sasso(T*Transform3D(Basis().scaled(Vector3.ONE*.27),Vector3(s*b,2.62,0)),k,1,.1)
+		occupa(T.origin.x+T.basis.x.x*s*b,T.origin.z+T.basis.x.z*s*b,.5)
+		st(L,T,s*(b-.48),.66,0,.1,1.3,.1,LEG[0]); st(L,T,s*.06,.66,0,.1,1.25,.09,LEG[0])
+		for h in [.3,.66,1.02]: st(L,T,s*(b-.45)/2,h,0,b-.5,.11,.05,LEG[1])
+		trave(L,T*Vector3(s*.1,.3,.04),T*Vector3(s*(b-.5),1.02,.04),.035,LEG[2])
+	st(P("legno",x,z),T,.0,1.0,.07,.2,.06,.05,FE)
+	# il cartello, a destra di chi arriva
+	var C0:=T*Transform3D(Basis(Vector3.UP,.16),Vector3(b-.1,1.92,.62)); var w:=.3+testo.length()*.125; st(L,C0,-w/2+.3,0,0,w,.4,.07,LEG[1]); trave(L,C0*Vector3(.1,-1.95,-.08),C0*Vector3(.1,.45,-.08),.055,LEG[0])
+	var t:=Label3D.new(); t.text=testo; t.font=load("res://font/grenze-gotisch-latin-700-normal.woff2"); t.font_size=64; t.pixel_size=.0042; t.outline_size=0; t.modulate=Color(.95,.88,.72); t.shaded=false; t.double_sided=false; t.transform=C0*Transform3D(Basis(),Vector3(-w/2+.3,0,.045)); nodo(R,t,"Cartello%d"%USCITE.size())
+	lanterna(T*Vector3(-b,2.0,.42),T.basis.z); lume(T*Vector3(0,2.4,-3.0),8,1.1)
+	sentieri.append([Vector2(x,z),d,l,y,terra_,passo])
+var sentieri:=[]
+func su_uscita(x:float,z:float,m:=1.2)->bool: # davanti a un'uscita non si piantano alberi
+	for u in USCITE: var v:Vector2=Vector2(x,z)-u[0]; var a:float=v.dot(u[1]); if a>-3 and a<24 and absf(v.cross(u[1]))<u[2]/2+m: return true
+	return false
+func prosegui(): # il sentiero oltre il cancelletto, posato sul terreno: si guarda soltanto
+	for q in sentieri:
+		var n:Vector2=q[1].orthogonal(); var g:=P("sfondo",q[0].x,q[0].y); var r:=[]
+		for i in 45:
+			var a:=i*.5; var s:=sin(a*.16)*1.3*smoothstep(4,14,a); var m:float=q[2]*.5*(1-a/60.0); var f:=[]
+			for u in [-1.0,-.5,0.0,.5,1.0]: var p:Vector2=q[0]+q[1]*a+n*(s+u*m*(1+.08*sin(a*3.1+u*5))); f.append(Vector3(p.x,maxf(_qt(p.x,p.y,q[5]),quota(p.x,p.y))+.07 if a>1.0 else q[3]+.02,p.y))
+			r.append(f)
+		for i in 44: for u in 4: quad(g,r[i][u],r[i][u+1],r[i+1][u+1],r[i+1][u],q[4].darkened(.06*((i+u)%3))); quad(g,r[i][u+1],r[i][u],r[i+1][u],r[i+1][u+1],q[4].darkened(.06*((i+u)%3)))
 func ripari():
 	for q in bordo(.62,.92):
-		if occ[_i(q[0],q[1])]: continue
+		if occ[_i(q[0],q[1])] or USCITE.any(func(u): var v:Vector2=Vector2(q[0],q[1])-u[0]; return v.dot(u[1])>-.5 and v.dot(u[1])<2 and absf(v.cross(u[1]))<u[2]/2+.3): continue
 		var y:=qs(q[0],q[1]); var o:=riparo(q[0],q[1],y)
 		if o.is_empty(): continue
 		var h:float=o.h*rng.randf_range(.9,1.08); var g:=P(o.get("dove","mondo"),q[0],q[1]); var T:=muro(q[0],y,q[1],q[2])

@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var persa:Node3D; var chi=null
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var bab:Baborca; var fio:Fiordaliso; var uri:Uria; var persa:Node3D; var chi=null
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
@@ -26,7 +26,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; peso=null; tes=null; seg=null; persa=null
+	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; peso=null; tes=null; seg=null; bab=null; fio=null; uri=null; persa=null
 	if g.S==null or g.vi: return # in sogno ci sono solo le cose del sogno
 	for i in D.items.size():
 		var q=D.items[i]
@@ -55,6 +55,9 @@ func prepara():
 	if g.zona=="monte": _quarantana()
 	if g.zona=="tremiti": _berte()
 	if g.zona=="vieste" and S().boss.get("pizzomunno",false): _gozzo()
+	if g.zona=="segrete": bab=Baborca.new(); add_child(bab); bab.crea(self)
+	uri=Uria.new(); add_child(uri); uri.crea(self)
+	fio=Fiordaliso.new(); add_child(fio); fio.crea(self)
 	seg=Segni.new(); add_child(seg); seg.crea(self); posa_tesoro(); aggiorna()
 # cancelli di ferro che si aprono da una parte sola. verso: da dove si aprono verso l'altra parte
 func porta(q):
@@ -114,7 +117,7 @@ func _berte():
 	for i in 3: var m:=MeshInstance3D.new(); m.mesh=g.X.stormo(); m.cast_shadow=0; berte.add_child(m); m.position=[Vector3(-5,20.5,3357),Vector3(5.6,20.5,3356),Vector3(.6,20.5,3352)][i] if giu else Vector3(0,38+i*4,3330-i*90); m.scale=Vector3(.9,.12,.9) if giu else Vector3.ONE*1.6; m.rotation.y=i*2.1; m.set_meta("o",m.position)
 func gatta(q): var n:=Gatta.new(); add_child(n); n.crea(self,q); gatte.append(n)
 func persona(q)->Dictionary:
-		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t in ["cristalda","biancal"] else .92 if q.t in ["mena","masciara"] else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
+		var a:=Attore.new(); add_child(a); a.crea(g,q.t,.98 if q.t in ["cristalda","biancal"] else .92 if q.t in ["mena","masciara"] else 1.1 if q.t.begins_with("baborca") else 1.0,"-"); a.metti(Vector3(q.x,0,q.z),q.yaw); a.an.fermo=&"Idle_FoldArms" if q.t=="mena" else &"Idle"
 		if q.t=="rocco": _tamburello(a)
 		gen.append({q=q,a=a}); return gen[-1]
 # quello di cui parla lo scazzamurill, quando gli si rende lo zucchetto
@@ -154,6 +157,9 @@ func disegna(dt:float):
 	if foll: foll.disegna(dt)
 	if peso: peso.disegna(dt)
 	if seg: seg.disegna(dt)
+	if bab: bab.disegna(dt)
+	if fio: fio.disegna(dt)
+	if uri: uri.disegna(dt)
 	for n in gatte: n.disegna(dt)
 	if is_instance_valid(berte) and not S().boss.get("diomede",false):
 		for i in berte.get_child_count(): var m=berte.get_child(i); var a:=T*(.22+.03*i)+i*2.0; m.position=m.get_meta("o")+Vector3(cos(a)*(16+i*3),sin(T*.7+i)*1.5,sin(a)*(16+i*3)); m.rotation=Vector3(0,-a,.25)
@@ -164,6 +170,7 @@ func disegna(dt:float):
 func regole(dt:float):
 	if foll: foll.regole(dt)
 	if peso: peso.regole(dt)
+	if fio: fio.regole(dt)
 	for n in gatte.duplicate(): n.regole(dt)
 	for q in gen:
 		var d:=d2(q.q.x,q.q.z)
@@ -183,9 +190,11 @@ func azione():
 		for c in cunicoli():
 			if d2(c[0],c[1])<2.4 and (c[2]=="" or s.boss.get(c[2],false)): a=[c[3],viaggia.bind(c)]
 		if a==null and not g.ha("remo") and not s.boss.get("pizzomunno",false) and d2(33.6,-618.6)<2.4: a=["Guarda la barca",guarda_barca]
+		if a==null and not s.boss.get("pizzomunno",false) and d2(54.6,-642.0)<2.2: a=["Guarda il sandalo",g.msg.bind("Una barca di lago, a fondo piatto. Viene da Varano, e chi la spingeva dorme. Finché il gigante di Vieste tira le catene, da questa riva non si stacca niente.",8.0)]
 		for q in por:
 			if aperta(q.q,S()) or d2(q.q.x,q.q.z)>2.6: continue
 			if q.q.has("boss"): a=["Spingi il cancello",g.msg.bind("È chiuso. Lo tiene il Cavaliere, finché sta in piedi.",3.5)]; continue
+			if q.q.has("campane"): a=["Spingi il cancello",g.msg.bind("Non si muove. Sul ferro ci sono tre campane incise: %s."%["sono tutte mute","una è consumata, come se qualcuno l'avesse toccata adesso","ne resta una"][mini(uri.suonate(),2)],5.0)]; continue
 			if q.q.has("mini"): a=["Spingi il cancello",g.msg.bind("È sbarrato. La chiave la tiene Dragut.",3.5)]; continue
 			a=["Apri il cancello",apri.bind(q)] if (g.P.position.x-q.q.x)*q.q.verso[0]+(g.P.position.z-q.q.z)*q.q.verso[1]<0 else ["Spingi il cancello",g.msg.bind("È chiuso dall'altra parte.",3.0)]
 		if not g.E.any(func(e): return e.ai=="chase" and e.st!="dead" and g.P.dist(e)<9):
@@ -196,6 +205,9 @@ func azione():
 	if foll and foll.azione(): a=foll.azione()
 	if peso and peso.azione(): a=peso.azione()
 	if seg and seg.azione(): a=seg.azione()
+	if bab and bab.azione(): a=bab.azione()
+	if fio and fio.azione(): a=fio.azione()
+	if uri and uri.azione(): a=uri.azione()
 	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=["Scava",scava]
 	for q in rel:
 		if d2(q.r.x,q.r.z)<1.9: a=["Raccogli l'oggetto",prendi_rel.bind(q)]
@@ -275,7 +287,11 @@ func cunicoli()->Array:
 		[0.0,4201.4,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [37.6,2007.0,PI/2,"Vieste"]],
 		[0.0,4409.0,"","Prendi la strada del monte","monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
 		[-54.0,4301.8,"","Prendi il tratturo per Calena","",[46.8,3777.4,PI,"Colle di Sant'Elia"]],
-		[47.0,3779.6,"","Prendi il tratturo per la foresta","",[-53.8,4304.4,0.0,"Foresta Umbra"]]]
+		[47.0,3779.6,"","Prendi il tratturo per la foresta","",[-53.8,4304.4,0.0,"Foresta Umbra"]],
+		[12.4,3329.8,"diomede","Scendi alle barche","tremiti",[0.0,3004.6,PI,"Marina di San Nicola"]],
+		[54.6,-642.0,"pizzomunno","Sali sul sandalo per il lago di Varano","uria",[0.0,5405.4,0.0,"Riva di Varano"]],
+		[0.0,5403.4,"","Torna alla baia di Peschici","",[52.4,-641.0,-1.2,"Baia di Peschici"]],
+		[0.0,5580.0,"tauro","Riavvolgi il filo","",[2.6,5411.0,1.2,"Casa di Nunzia"]]]
 func guarda_barca(): # il remo ce l'ha Pizzomunno
 	g.sfx("v_berta",.9,-14); g.msg("La barca c'è, il remo no: se l'è preso il gigante che aspetta a Vieste. Dal largo, dove stanno le Tremiti, piange un neonato. Poi un altro.",9)
 # il gozzo sulla spiaggia del Pizzomunno, dalla parte del mare

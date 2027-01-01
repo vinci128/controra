@@ -16,7 +16,7 @@ func forme():
 	# tratturo e via della specchia
 	strada([[-5,-10,0],[-7,2,.5],[-3,14,0]],5,t); strada([[-30,-12,0],[-36,0,1.8],[-31,13,1.0],[-14,20,0]],4.2,t)
 	# Largo Martellotta, tre vicoli in salita, traverse, Sant'Antonio
-	re(-17,17,12,27,0)
+	re(-17,17,12,27,0); buco_t(-12.8,14.6,2.2) # qui sta il trullo di Cataldo (script/segni.gd)
 	for v in [[[-14,26],[-22,40],[-18,54],[-13,67]],[[1,26],[-3,40],[3,54],[0,67]],[[13,26],[21,40],[17,54],[12,67]]]: strada(v.map(func(q): return [q[0],q[1],(q[1]-26)*SAL]),4.2)
 	via(-21,40,-3,40,3.0,2.1); via(-3,42,20,42,3.0,2.4); via(-18,54,3,54,3.0,4.2); via(3,56,17,56,3.0,4.5)
 	re(-17,17,66,80,6)
@@ -26,7 +26,7 @@ func forme():
 	for s in [-1,1]: via(s*12.1,153.6,s*12.1,163.7,4.6,0); via(s*12.1,157.0,s*12.1,158.4,4.6,0,null,{porta=2}); via(s*11.0,162.2,s*4.4,162.2,3.0,0,HN,{passi=20})
 	re(-4.5,4.5,160.7,163.7,HN); via(0,163.6,0,167.2,3.0,HN); re(-8.4,8.4,167,184.4,HN); via(0,181,0,186.6,3.4,HN,0,{passi=20})
 	for s in [-1,1]: buco(minf(s*1.7,s*2.3),maxf(s*1.7,s*2.3),181.6,184.9); buco_t(s*2.4,189.1,.4)
-	re(-8,8,186.4,191.8,0); via(0,191.6,0,197.4,3,0)
+	re(-8,8,186.4,191.8,0); via(0,191.6,0,197.4,3,0); for s in [-1,1]: buco(minf(s*1.5,s*2.2),maxf(s*1.5,s*2.2),195.5,196.8)
 	for q in [[25.5,-12],[32.5,-12],[25.5,-4],[32.5,-4]]: buco_t(q[0],q[1],.7)
 	buco_t(29,-8,1.7); buco_t(35,-33,1.1); buco_t(9,19.5,1.1); buco_t(5,-66,.6)
 	alberi()
@@ -148,7 +148,8 @@ func masseria():
 func frantoio(): # sala scavata: macina, torchi, pile per l'olio
 	var y:=-5.0; var g:=P("mondo",29,-8); sc(g,19.6,38.4,-.75,-.04,-17.8,1.7,col(0x7d6038)); sc(g,20.6,37.4,-1.0,-.7,-16.9,.9,col(0xbda678))
 	for q in [[25.5,-12],[32.5,-12],[25.5,-4],[32.5,-4]]: tondo(g,q[0],q[1],y-.3,y+3.2,.62,.56,K[1],10,.03); tondo(g,q[0],q[1],y+3.1,y+4.4,.6,1.5,K[0],10); occupa(q[0],q[1],1.0)
-	for x in [25.5,32.5]: arco(g,Transform3D(Basis(Vector3.UP,PI/2),Vector3(x,y,-8)),16.8,4.25,6.6,1.9,.5,.7,K[2])
+	for x in [25.5,32.5]: # l'arco va da pilastro a pilastro; verso i muri solo una trave, che sotto ci sono le porte
+		arco(g,Transform3D(Basis(Vector3.UP,PI/2),Vector3(x,y,-8)),8.6,4.25,6.9,.75,.5,.7,K[2],0,-3.0); for s in [-1,1]: st(g,Transform3D(Basis(Vector3.UP,PI/2),Vector3(x,y,-8)),s*6.3,3.95,0,4.4,.6,.7,K[2])
 	tondo(g,29,-8,y-.3,y+.7,1.55,1.5,CO[0],18); tondo(g,29,-8,y+.7,y+.78,1.3,1.3,col(0x3a3a20),18); g.cono(Transform3D(Basis(Vector3.BACK,PI/2),Vector3(29.95,y+1.5,-8)),.85,.85,.5,CO[1],18); trave(P("legno",29,-8),Vector3(29,y+.7,-8),Vector3(29,y+4.2,-8),.13,LEG[0],8); trave(P("legno",29,-8),Vector3(29,y+1.5,-8),Vector3(32.2,y+1.5,-8),.08,LEG[1],6); occupa(29,-8,1.6) # la macina
 	var l:=P("legno",36,-10)
 	for z in [-13.5,-9.5,-2.6]: # torchi al muro, coi fiscoli

@@ -10,7 +10,7 @@ static func tinta(e)->Array:
 	if e.tipo in ["pizzomunno","pietra","galeotto","cavaliere","rotari","orco","carceriere"]: return ["pietra",Color(1.5,.55,.18)]
 	if e.tipo=="scazzamurill": return ["sedia",Color(1.7,.36,.3)]
 	if e.tipo=="calcante": return ["brace",Color(1.1,.5,1.9)]
-	return ["acqua",Color(.15,.8,1.5)] if e.tipo in ["leucasia","sirena","dama","frate","serpe"] else ["acqua",Color(.75,1.5,.25)] if e.tipo in ["cavalletta","locusta"] else ["brace",Color(1.7,.24,.12)]
+	return ["acqua",Color(.15,.8,1.5)] if e.tipo in ["leucasia","sirena","dama","frate","serpe","pescecane","tauro","prelato","uriano"] else ["acqua",Color(.75,1.5,.25)] if e.tipo in ["cavalletta","locusta"] else ["brace",Color(1.7,.24,.12)]
 func _anello(disco:bool,c:Color)->MeshInstance3D:
 	var m:=MeshInstance3D.new(); var s:=ShaderMaterial.new(); s.shader=load("res://shader/anello.gdshader"); s.set_shader_parameter("colore",Vector3(c.r,c.g,c.b)); s.set_shader_parameter("disco",1.0 if disco else 0.0)
 	if disco: var q:=PlaneMesh.new(); q.size=Vector2(2,2); m.mesh=q
@@ -140,8 +140,8 @@ func stormo()->Mesh:
 func corsia(x:float,z:float,a:float,lung:float,largo:float)->MeshInstance3D:
 	var r:=MeshInstance3D.new(); var q:=PlaneMesh.new(); q.size=Vector2(largo,lung); r.mesh=q; var m:=StandardMaterial3D.new(); m.shading_mode=0; m.transparency=1; m.blend_mode=1; m.albedo_color=Color(.2,.75,1.2,0); m.disable_fog=true; m.cull_mode=2; r.material_override=m; r.cast_shadow=0; add_child(r); r.position=suolo(x,z)+Vector3.UP*.08; r.rotation.y=a; return r
 func cavalcata(e,dm:float):
-	var on:bool=e.tipo=="leucasia"; var gar:bool=e.tipo=="gargano"; var dio:bool=e.tipo=="diomede"; var sog:bool=e.tipo=="scazzamurill"; var mon:bool=e.tipo=="calcante" or sog and giro%3==1; if sog: dio=giro%3==2; giro+=1
-	var C:=Vector2(g.vi.q.x,g.vi.q.zc) if g.vi else Sogno.C0 if sog else Vector2(0,1213) if on else Vector2(6,2784) if gar else Vector2(0,3349) if dio else Vector2(0,-402); var a0:=randf()*TAU
+	var on:bool=e.tipo in ["leucasia","tauro"]; var gar:bool=e.tipo=="gargano"; var dio:bool=e.tipo=="diomede"; var sog:bool=e.tipo=="scazzamurill"; var mon:bool=e.tipo=="calcante" or sog and giro%3==1; if sog: dio=giro%3==2; giro+=1
+	var C:=Vector2(g.vi.q.x,g.vi.q.zc) if g.vi else Sogno.C0 if sog else Vector2(0,5564) if e.tipo=="tauro" else Vector2(0,1213) if on else Vector2(6,2784) if gar else Vector2(0,3349) if dio else Vector2(0,-402); var a0:=randf()*TAU
 	for i in 3: # tre corsie insieme; il toro invece carica tre volte, una dopo l'altra
 		var k:=0 if gar else i-1; var a:=a0+(i*2.2 if gar else 0.0); var ux:=sin(a); var uz:=cos(a); var ox:float=g.P.position.x+uz*k*4.6-C.x; var oz:float=g.P.position.z-ux*k*4.6-C.y; var lat:=ox*uz-oz*ux
 		if absf(lat)>12: continue

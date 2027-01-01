@@ -19,6 +19,8 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 | `diomede` | Diomede | Carpinese, in marcia di guerra | [2] |
 | `sogno` | la piazza sospesa | Tarantella del Gargano, ninna nanna da carillon, col ritornello | [1] [8] |
 | `scazzamurill` | lo scazzamurill | Tarantella del Gargano, di corsa, col ritornello | [1] [8] |
+| `uria` | Uria, sotto il lago di Varano | Carpinese, rallentata, col primo verso della *Salve Regina* | [2] [9] |
+| `tauro` | re Tauro | Carpinese, pesante, col primo verso della *Salve Regina* | [2] [9] |
 | `terra` | ulivi e Murge | Pizzica di San Vito, rallentata | [4] |
 | `cavaliere` | il Cavaliere | *Fimmene fimmene*, versione in minore | [5] |
 | `tarantata` | la Tarantata | Pizzica di Santu Paulu, girata in minore | [6] |
@@ -35,6 +37,7 @@ Le melodie sono tradizionali. Arrangiamento e suoni sono fatti per Controra da `
 6. [Pizzica di Santu Paulu](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/Pizzica-di-Santu_Paulu.pdf).
 7. [Lu rusciu te lu mare](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/lu_rusciu_te_lu_mare.pdf).
 8. [Tarantella del Gargano, spartito «Carpino»](https://pizzicaspartiti.altervista.org/wp-content/uploads/2021/10/tarantellagargano_CARPINO.pdf): il ritornello strumentale e due strofe, quella delle rose e quella della fontana. Il ritornello è quasi uguale in una [partitura del 2026](https://pizzicaspartiti.altervista.org/wp-content/uploads/2026/01/tarantella_del_Gargano.pdf). Presa solo la melodia; il giro di accordi resta quello di [1].
+9. [*Salve Regina*, tono semplice](https://gregobase.selapa.net/chant.php?id=2435), dal *Liber usualis*, 1961, p. 279. Usato soltanto il primo verso. È un canto di chiesa: sta qui perché i pescatori di Varano, dice la leggenda, la cantano quando dal lago sale il muggito. Carpino è il paese sopra il lago, per questo la melodia è la Carpinese.
 
 **Rodianella e viestesana** sono modi di accompagnare la tarantella di Carpino, non canzoni: la prima in maggiore, la seconda tra maggiore e minore. Le registrazioni di Piccininno e Sacco sono nell'[Archivio Sonoro](http://www.archiviosonoro.org/archivio-sonoro/archivio-sonoro-puglia/fondo-castigliego/carpino.html), da chiedere all'archivio; le analizza Salvatore Villani, *I cantori e musici di Carpino* (Nota, con 2 CD).
 

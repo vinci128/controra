@@ -19,7 +19,9 @@ func prova():
 	var e=G.boss; var f0:float=G.fiato(); G.P.inv=99; e.inv=0; e.ferisci(e.mx*.35,1,false,false); await sec(2.6); ok("due: grande e pesante",e.scala>2.4 and G.fiato()<f0,[e.scala,f0,G.fiato()]); e.inv=0; G.P.inv=99; e.ferisci(e.mx*.34,1,false,false); await sec(2.6); ok("tre: il fiato torna",e.scala<1.6 and G.fiato()==f0,[e.scala,G.fiato()])
 	e.inv=0; e.ferisci(99999,1,false,false); await fr(3); ok("vinto e salvato",Salva.partita().boss.has("scazzamurill"))
 	G.titolo(); await sec(.3); G.continua(Salva.partita()); G.M.chiudi() # uscendo subito, la scelta aspetta
-	ok("la scelta",await fino(func(): return G.modo=="dialogo",12),G.modo); await avanti(); await foto("scelta")
+	ok("la scelta",await fino(func(): return G.modo=="dialogo",12),G.modo); await avanti(); ok("  il ricordo",await fino(func(): return G.modo=="scena",6) and G.M.SQ.size()==3)
+	for i in 3: await libero(); await sec(1.6); ok("    quadro %d"%i,G.zona=="peschici" and G.so.folla.size()==1 and is_instance_valid(G.so.fagotto)); await foto("ricordo_%d"%i); G.M._avanti(); await fr(3)
+	ok("  e poi chiede",await fino(func(): return G.modo=="dialogo",12) and G.zona=="sogno" and G.giorno==0,[G.modo,G.zona,G.giorno]); await avanti(); await foto("scelta")
 	if resta: opzione("Resto"); await fr(3)
 	else: opzione("Ti do"); await fr(3); await avanti(); await foto("nomi"); opzione("Michele"); await fr(3)
 	await avanti(); ok("ultima scena",await fino(func(): return G.modo=="scena",6)); await sec(1.2); await foto("ultima_0"); G.M._prossima_scena() if G.M.has_method("_prossima_scena") else null; await sec(1); G.M._fine_scena(); ok("fine",await fino(func(): return G.modo=="fine",8),G.modo); await sec(3); await foto("fine")

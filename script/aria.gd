@@ -56,11 +56,13 @@ func _sogni(n:String):
 func _a_terra(nodo:Node3D,q:Array)->MeshInstance3D:
 	var mi:=MeshInstance3D.new(); mi.mesh=_sedia(); var ma:=StandardMaterial3D.new(); ma.vertex_color_use_as_albedo=true; ma.roughness=.95; mi.material_override=ma; nodo.add_child(mi); mi.position=Vector3(q[0],g.T.quota(q[0],q[1]),q[1]); mi.rotation.y=q[2]; return mi
 # nel finale scendono, ognuna davanti alla sua porta
-func scendono(L_:Array):
+func scendono(L_:Array,giu_:=false): # giu_: sono gia' a terra
 	if sogni: sogni.queue_free()
 	sogni=Node3D.new(); add_child(sogni); var rn:=RandomNumberGenerator.new(); rn.seed=2
 	for q in L_:
-		var mi:=_a_terra(sogni,q); var giu:=mi.position; var t:=rn.randf_range(4.5,7.5); mi.position=giu+Vector3(rn.randf_range(-1.5,1.5),rn.randf_range(5,9),rn.randf_range(-1.5,1.5)); mi.rotation=Vector3(rn.randf_range(-.6,.6),q[2]+rn.randf_range(-2,2),rn.randf_range(-.6,.6))
+		var mi:=_a_terra(sogni,q)
+		if giu_: continue
+		var giu:=mi.position; var t:=rn.randf_range(4.5,7.5); mi.position=giu+Vector3(rn.randf_range(-1.5,1.5),rn.randf_range(5,9),rn.randf_range(-1.5,1.5)); mi.rotation=Vector3(rn.randf_range(-.6,.6),q[2]+rn.randf_range(-2,2),rn.randf_range(-.6,.6))
 		var w:=mi.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); w.tween_property(mi,"position",giu,t); w.tween_property(mi,"rotation",Vector3(0,q[2],0),t*.92)
 static func _sc(q:Geo,x,y,z,a,b,c,k): q.scatola(Transform3D(Basis(),Vector3(x,y,z)),Vector3(a,b,c),Geo.col(k))
 static func _sedia()->Mesh: # la sedia impagliata che si porta davanti alla porta

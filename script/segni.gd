@@ -10,6 +10,7 @@ func crea(cose):
 		if Terreno.zona_di(q.z)!=C.g.zona: continue
 		if q.k=="cero": _cero(q)
 		elif Gente.passi(C,q.id)==0: _campanaccio(q)
+	if C.g.zona=="terra": _trullo(Gente.passi(C,"serraglia"))
 	if C.g.zona=="calena" and Gente.otto(S()): _processione()
 	if C.g.zona=="umbra" and Gente.campanaccio(C)==2: _gregge()
 func _nodo(x:float,z:float,yaw:=0.0)->Node3D: var n:=Node3D.new(); add_child(n); n.position=Vector3(x,C.g.T.quota(x,z),z); n.rotation.y=yaw; return n
@@ -23,7 +24,7 @@ func _cero(q): # il candelabro di ferro, col cero grosso
 	var f:=_fiamma(); f.position.y=1.52; n.add_child(f); var al:Node3D=C.alone(Color(1,.75,.4),.9); n.add_child(al); var l:=OmniLight3D.new(); l.light_color=Color(1,.68,.34); l.omni_range=6; l.light_energy=1.6; l.position.y=1.8; n.add_child(l); var e:={q=q,n=n,f=f,l=l,al=al,y=1.52}; L.append(e); _acceso(e)
 func _acceso(e): var v:bool=Gente.passi(C,e.q.id)>0; e.f.visible=v; e.l.visible=v; e.al.visible=not v
 func _campanaccio(q):
-	var n:=_nodo(q.x,q.z); var s:=MeshInstance3D.new(); s.mesh=C.modello("campanaccio"); s.position.y=.72; n.add_child(s); n.add_child(C.alone(Color(1,.75,.4),1.0,3.4)); L.append({q=q,n=n})
+	var n:=_nodo(q.x,q.z); var s:=MeshInstance3D.new(); s.mesh=C.modello(q.id); s.position.y=.72; n.add_child(s); n.add_child(C.alone(Color(1,.75,.4),1.0,3.4)); L.append({q=q,n=n})
 func _processione(): # sei frati che dormono in fila, e i ceri lasciati lungo la strada
 	for i in FRATI.size():
 		var a:=Attore.new(); add_child(a); a.crea(C.g,"converso",1.0+.03*(i%3),"-"); a.metti(Vector3(FRATI[i][0],0,FRATI[i][1]),PI+.12*(i%3-1)); a.an.fermo=&"Idle"; fr.append(a)
@@ -45,17 +46,36 @@ func _pecora(k:int)->Node3D:
 func _gregge():
 	for i in PECORE.size():
 		var q=PECORE[i]; var n:=_pecora(i); add_child(n); n.position=Vector3(q[0],C.g.T.quota(q[0],q[1]),q[1]); n.rotation.y=q[2]; n.scale=Vector3.ONE*(1.0+.08*(i%3)); pe.append(n)
+# il trullo di mastro Cataldo a Largo Martellotta: senza la serraglia si ferma a meta'; 2 finito, 3 un mucchio di pietre
+const TRULLO=Vector2(-12.8,14.6)
+func _trullo(k:int):
+	var n:=_nodo(TRULLO.x,TRULLO.y,.9); var o:=Geo.new(false,12); o.varia=.07; var W:=Geo.col(0xe9e2d2); var P_:=Geo.col(0x8f887a); var N:=Geo.col(0x1a1412); var G_:=[Geo.col(0x5f584b),Geo.col(0x504a3f),Geo.col(0x6d6557)]; var r:=RandomNumberGenerator.new(); r.seed=8
+	var giro:=func(y0:float,y1:float,ra:float,rb:float,c:Color,apre:=.0): # un filare di conci, aperto sulla porta (verso +z)
+		for i in 22:
+			var a:=(i+.5)*TAU/22; if absf(wrapf(a,-PI,PI))<apre: continue
+			var m:=(ra+rb)/2; o.scatola(Transform3D(Basis(Vector3.UP,a),Vector3(sin(a)*(m-.2),(y0+y1)/2,cos(a)*(m-.2))),Vector3(TAU*m/22*1.06,y1-y0,.42),c if c==W else G_[(i+int(y0*9))%3])
+	if k<3: for i in 5: giro.call(i*.34-.1,i*.34+.25,2.0,2.0,W,.34)
+	if k==2: # finito: cono di chiancarelle, pinnacolo bianco, il segno di calce, il lume acceso
+		giro.call(1.6,1.94,2.0,2.0,W); for i in 14: var y:=1.94+i*.17; var ra:=2.16*(1-i/15.0)+.1; o.tubo([[Vector3(0,y,0),Vector3(0,0,ra),Vector3(ra,0,0),G_[i%3]],[Vector3(0,y+.18,0),Vector3(0,0,ra-.1),Vector3(ra-.1,0,0),G_[i%3]]],18,true,true,.03)
+		o.tubo([[Vector3(0,4.3,0),Vector3(0,0,.3),Vector3(.3,0,0),W],[Vector3(0,4.55,0),Vector3(0,0,.16),Vector3(.16,0,0),W]],10); o.sasso(Transform3D(Basis().scaled(Vector3.ONE*.24),Vector3(0,4.75,0)),W,2,0)
+		var F:=Transform3D(Basis(Vector3.RIGHT,-.72),Vector3(0,2.95,1.42)); for i in 14: var a:=i*TAU/14; o.scatola(F*Transform3D(Basis(Vector3.BACK,a),Vector3(cos(a),sin(a),0)*.36),Vector3(.05,.17,.02),W)
+		o.scatola(F,Vector3(.05,.72,.02),W); o.scatola(F,Vector3(.72,.05,.02),W); o.scatola(Transform3D(Basis(),Vector3(0,.8,1.72)),Vector3(1.0,1.75,.1),Geo.col(0x5a3a26)); var l:=OmniLight3D.new(); l.light_color=Color(1,.68,.34); l.omni_range=6; l.light_energy=1.5; l.position=Vector3(.9,1.8,2.4); n.add_child(l)
+	else: # le pietre aspettano in cerchio, o stanno per terra dove sono cadute
+		for i in (46 if k<3 else 150): var a:=r.randf()*TAU; var q:=r.randf_range(2.1,2.5) if k<3 else sqrt(r.randf())*2.3; var s:=r.randf_range(.16,.34); var y:=.06 if k<3 else maxf(.05,(1.1-q*.48)*r.randf_range(.5,1.0)); if k<3 and absf(wrapf(a,-PI,PI))<.5: continue
+		else: o.scatola(Transform3D(Basis.from_euler(Vector3(r.randf_range(-.4,.4),a,r.randf_range(-.4,.4))),Vector3(sin(a)*q,y,cos(a)*q)),Vector3(s*1.6,s*.6,s),G_[i%3] if k<3 or i%4 else W)
+		if k<3: o.scatola(Transform3D(Basis(),Vector3(0,.02,0)),Vector3(2.6,.06,2.6),P_); o.sasso(Transform3D(Basis().scaled(Vector3.ONE*.24),Vector3(.9,.2,.3)),W,2,0)
+	_pezzo(n,o,.06)
 func azione():
 	for e in L:
 		if C.d2(e.q.x,e.q.z)>2.0 or Gente.passi(C,e.q.id)>0: continue
-		return ["Accendi il cero",accendi.bind(e)] if e.q.k=="cero" else ["Raccogli il campanaccio",prendi.bind(e)]
+		return ["Accendi il cero",accendi.bind(e)] if e.q.k=="cero" else ["Raccogli "+e.q.act,prendi.bind(e)]
 	return null
 func accendi(e):
 	Gente.avanza(C,e.q.id,1); _acceso(e); C.g.sfx("pick",.8); C.g.lampi.getta(e.n.position+Vector3(0,1.7,0),18,Color(3,1.7,.6),1.4,.8,-1.5,.03); C.g.salva(); var n:=Gente.ceri(C)
 	if n<3: C.g.msg("Il cero prende subito. %s"%("Ne mancano due." if n==1 else "Ne manca uno."),5); return
 	if not S().porte.has("torre"): S().porte.append("torre") # la porta che si apre un giorno solo
 	C.g.sfx("bell",.8,-6); C.g.salva(); C.g.quando_libero(1.6,Gente.vicenda.bind(C,"otto",Gente.dopo_otto.bind(C)))
-func prendi(e): e.n.visible=false; L.erase(e); Gente.avanza(C,e.q.id,1); C.g.sfx("bell",.62,-6); C.g.hud.reliquia({n=e.q.n,m=e.q.m,e=e.q.e,svg=e.q.svg,id="campanaccio"}); C.g.salva()
+func prendi(e): e.n.visible=false; L.erase(e); Gente.avanza(C,e.q.id,1); C.g.sfx("bell" if e.q.id=="campanaccio" else "grind",.62,-6); C.g.hud.reliquia({n=e.q.n,m=e.q.m,e=e.q.e,svg=e.q.svg,id=e.q.id}); C.g.salva()
 func disegna(dt:float):
 	var T:float=C.g.now
 	for e in L:

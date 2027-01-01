@@ -15,8 +15,9 @@ C=[
 ('frati','Calena',-26.4,3640.6,dict(veste='conchi')),('altare','Calena',25.2,3641.0,dict(ferro=1,uso='sale',n=2)),('elia','Calena',28.0,3748.6,dict(veste='rocco')),
 ('pontile','Foresta Umbra',6.4,4284,dict(veste='nodo')),('covo','Foresta Umbra',43.6,4260.0,dict(ferro=2,lacrime=300)),('jazzo','Foresta Umbra',-44.6,4340.0,dict(veste='pelle')),('belvedere','Foresta Umbra',37.6,4350.6,dict(ferro=1,uso='pepe',n=2)),
 ('falesia','Isole Tremiti',-32.4,3134.8,dict(veste='penne')),('scoglietto','Isole Tremiti',-31.6,3101.8,dict(veste='seppia')),('riva','Isole Tremiti',-27.6,3180.2,dict(ferro=2)),
+('terme','Uria',-43.6,5491.0,dict(ferro=2,lacrime=300)),('canna','Uria',43.4,5498.4,dict(ferro=1,uso='pietra',n=2)),('foro','Uria',7.6,5533.4,dict(ferro=1,lacrime=420)),
 ]
-ZO=[(-800,'segrete'),(-200,'peschici'),(400,'terra'),(1600,'salento'),(2500,'vieste'),(2950,'monte'),(3500,'tremiti'),(4100,'calena'),(1e9,'umbra')]
+ZO=[(-800,'segrete'),(-200,'peschici'),(400,'terra'),(1600,'salento'),(2500,'vieste'),(2950,'monte'),(3500,'tremiti'),(4100,'calena'),(5000,'umbra'),(5300,'sogno'),(1e9,'uria')]
 G={}
 def griglia(z):
     if z not in G: g=d['griglie'][z]; G[z]=np.frombuffer(gzip.open(f'dati/griglia_{z}.bin').read(),dtype=np.dtype([('d','i1'),('c','u1'),('h','<i2')])).reshape(g['h'],g['w'])['d']*.0625

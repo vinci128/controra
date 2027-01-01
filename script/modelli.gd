@@ -204,6 +204,9 @@ static func _fai(k:String,o:Geo,m:Geo,v:Geo,l:Geo):
 				var L:=[]; for i in 19: var u:=i/18.0; var a:=.6+u*5.4; var R:=.045+.085*(1-u*.72); L.append([Vector3(s*(.075+.05*u+R*.55*maxf(0,sin(a*.5))),.15+sin(a)*R,.06-cos(a)*R),.034*(1-u*.88),.034*(1-u*.88),C(0xcdb98e if i%2 else 0xa8946a)])
 				filo(o,L,C(0xc9b68c),8); filo(o,[[Vector3(s*.05,.12,.1),.02],[Vector3(s*.13,.09,.12),.012,.026],[Vector3(s*.17,.06,.13),.003]],C(0x26232b),6)
 				filo(o,[[Vector3(s*.16,-.15,.1),.035],[Vector3(s*.24,-.22,.14),.026],[Vector3(s*.27,-.28,.15),.022]],C(0x1c1a20),6); palla(o,Vector3(s*.275,-.3,.155),Vector3(.022,.02,.03),C(0x4a3c32),0,0,0)
+		"serraglia": # la pietra che chiude il cono: tonda sotto, piatta sopra, una croce di calce
+			for i in 3: o.tubo([[Vector3(0,-.12+i*.09,0),Vector3(0,0,.15+.035*i),Vector3(.15+.035*i,0,0),C(0x9a9284)],[Vector3(0,-.03+i*.09,0),Vector3(0,0,.17+.035*i),Vector3(.17+.035*i,0,0),C(0xaaa292)]],9)
+			o.scatola(Transform3D(Basis(),Vector3(0,.155,0)),Vector3(.26,.012,.045),C(0xf2ede2)); o.scatola(Transform3D(Basis(),Vector3(0,.155,0)),Vector3(.045,.012,.26),C(0xf2ede2))
 		"campanaccio": # di lamiera piegata, col collare di cuoio
 			m.tubo([[-.24,.16,.115,0x8a5f30],[-.22,.155,.11,0xa8783e],[.0,.125,.085,0xb8864a],[.09,.1,.06,0xa8783e],[.11,.06,.03,0x8a5f30]].map(func(e): return [Vector3(0,e[0],0),Vector3(0,0,e[2]),Vector3(e[1],0,0),C(e[3])]),12,false,true,0,.55); o.tubo([[-.238,.15,.105,0x2a1c12],[-.05,.11,.075,0x1c120c]].map(func(e): return [Vector3(0,e[0],0),Vector3(0,0,e[2]),Vector3(e[1],0,0),C(e[3])]),12,true,false,0,.55)
 			for s in [-1,1]: for y in [-.14,-.04,.05]: palla(m,Vector3(s*(.135-.13*(y+.14)),y,0),Vector3(.016,.016,.016),C(0xd8b070),0,0,0)
