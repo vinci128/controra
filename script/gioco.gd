@@ -49,10 +49,11 @@ func entra(n:String):
 	var piu:String={segrete="cisterna",peschici="borgo"}.get(n,"") # la galleria della cisterna e i vicoli nuovi di Peschici stanno in una scena a parte
 	if piu!="" and not cache[n].has_node(piu.capitalize()): var q:Node=load("res://scene/zone/%s.tscn"%piu).instantiate(); q.name=piu.capitalize(); cache[n].add_child(q)
 	Z=cache[n]; add_child(Z); move_child(Z,0); zona=n; T=Terreno.di(n); amb=(Z.get_node("Aria") as WorldEnvironment).environment; soleN=Z.get_node("SoleNero"); aria.applica(n,Z)
-	if not Z.has_meta("base"): Z.set_meta("base",{e=amb.tonemap_exposure,s=soleN.light_energy,c=soleN.light_color,f=amb.fog_light_color,v=amb.volumetric_fog_albedo,a=amb.ambient_light_energy,n=amb.fog_density})
+	if not Z.has_meta("base"): Z.set_meta("base",_base())
 	base_l=Z.get_meta("base"); fuochi=[]
 	for f in Z.get_node("Focare").get_children(): fuochi.append([f,int(String(f.name).substr(1))]); if not f.has_node("Braci"): _braci(f)
 	aggiorna_fuochi(); qualita(); luce_giorno(giorno); festa(false)
+func _base()->Dictionary: return {e=amb.tonemap_exposure,s=soleN.light_energy,c=soleN.light_color,f=amb.fog_light_color,v=amb.volumetric_fog_albedo,a=amb.ambient_light_energy,n=amb.fog_density}
 func _carica(n:String)->PackedScene:
 	var f:="res://scene/zone/%s.tscn"%n; return ResourceLoader.load_threaded_get(f) if chieste.has(n) else load(f)
 # le altre zone si leggono in sottofondo, una alla volta, mentre si gioca
@@ -74,6 +75,8 @@ func svuota():
 var mini=null; var visti_m:={}
 func popola():
 	svuota(); festa(false); var L:Array=Terreno.gioco().spawn
+	if vi: mini=null; visti_m={}; for b in VARCO: T.cancello(VARCO[b][0],false)
+	if vi: vi.popola(); C.prepara(); aggiorna_fuochi(); return
 	for i in L.size():
 		var q=L[i]
 		if Terreno.zona_di(q[2])!=zona or morti.has(i) or S.boss.get(q[0],false) or S.npc.has("pupo_%d"%i) or Gente.via(S,q[0],q[2]): continue
@@ -103,7 +106,7 @@ func dissolvi(f:Callable):
 # ---- numeri di chi gioca ----
 func ha(id:String)->bool: return S!=null and S.rel.has(id)
 func vita()->float: return 100.0+S.lv.v*14+Robe.eff(S,"vita") if S else 100.0
-func fiato()->float: return 100.0+S.lv.r*9+Robe.eff(S,"fiato") if S else 100.0
+func fiato()->float: return (100.0+S.lv.r*9+Robe.eff(S,"fiato"))*(.75 if S.npc.get("peso",0)==1 else 1.0) if S else 100.0
 func per(k:String)->float: return 1+Robe.eff(S,k)*.01 # effetto percentuale di quello che hai addosso
 func ingegno()->float: return 1+S.lv.i*.08 # Arti e strummolo
 func danno()->float: return (1+S.lv.f*.11)*per("danno")*Robe.tempra(S)*(1.25 if P.pepe>now else 1.0)*(1.2 if ha("anello") and P.hp<vita()*.25 else 1.0)*(1.2 if P.unto>now else 1.0)
@@ -111,8 +114,25 @@ func recupero()->float: return .38+S.lv.t*.05
 func finestra()->float: return (.2+minf(.06,S.lv.t*.01)+(.02 if ha("rosone") else 0.0))*per("parata")
 func livelli()->int: return S.lv.v+S.lv.r+S.lv.f+S.lv.t+S.lv.i
 static func costo(n:int)->int: return roundi(70+14*n+1.3*n*n)
+# ---- la pelle del montone: un sogno dentro il sogno ----
+var vi:Visione=null
+func sogna(id:String):
+	for v in Visione.tutte(): if v.id==id: dissolvi(_sogna.bind(v))
+func _sogna(v:Dictionary):
+	_chiudi_visione(); vi=Visione.new(); add_child(vi); vi.crea(self,v); _luce_visione(); popola(); metti(v.da[0],v.da[1],v.da[2]); P.riempi(); torna(); P.set_st("move"); hud.banner(v.n,3.4); sfx("bell",.62,-4); poi(2.2,msg.bind(v.detto,7.0))
+func _luce_visione():
+	aria.applica(zona,Z,Visione.luce(vi.q) if vi else {}); base_l=_base() if vi else Z.get_meta("base"); luce_giorno(giorno); var n=Z.get_node_or_null("Nebbie")
+	if n: n.visible=vi==null
+func _chiudi_visione():
+	if vi==null: return
+	vi.queue_free(); vi=null; mira=null; P.an.fermo=&"Sword_Idle"; _luce_visione()
+func desta(): # ci si risveglia alla focara dove ci si era addormentati
+	var f:bool=vi.vinta; if f: poi(3.0,_premio_visione.bind(vi.q))
+	dissolvi(func(): _rinasci(); torna(); sfx("bell",1,-6); msg("Ti svegli accanto al fuoco. La pelle è ancora calda." if f else "Ti sei svegliato prima della fine. La pelle ti aspetta.",5); salva())
+func _premio_visione(v:Dictionary): S.npc["v_"+v.id]=1; C.ricevi(v.mini.d if v.has("mini") else v.premio)
+func su_schermo(p:Vector3)->Vector2: var o:=cam.unproject_position(p); return Vector2(get_viewport().get_visible_rect().size.x-o.x,o.y) if vi else o
 # ---- partita ----
-func titolo(): modo="titolo"; S=null; giornoT=0; giorno=0; luce_giorno(0); entra("terra"); svuota(); C.prepara(); metti(-3.6,131,.15); P.vis.visible=true; nero=1; neroT=0; aggiorna_fuochi(); M.apri("titolo"); topo(false); brano=""
+func titolo(): _chiudi_visione(); modo="titolo"; S=null; giornoT=0; giorno=0; luce_giorno(0); entra("terra"); svuota(); C.prepara(); metti(-3.6,131,.15); P.vis.visible=true; nero=1; neroT=0; aggiorna_fuochi(); M.apri("titolo"); topo(false); brano=""
 func comincia(w:String): Salva.metti_da_parte(); S=Salva.nuova(); S.w=w; tipI=0; morti={}; attese=[]; M.scena(Terreno.gioco().intro,func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
 func continua(s:Dictionary):
 	S=s; morti={}; attese=[]; tipI=0 if S.fire==4 else 9; giorno=0; giornoT=0
@@ -134,16 +154,22 @@ func salva(): if S: Salva.scrivi("partita.json",S)
 func vuota(): I.guard=false; I.heavy=false; I.lancio=false; I.run=false; I.buf=""; spT=-1
 func rinasci(): dissolvi(_rinasci)
 func _rinasci():
-	var f:=F(S.fire); morti={}; P.pepe=0; P.sale=0; P.unto=0; entra(Terreno.zona_di(f.z)); var c:=Vector2(f.x,f.z-1.8)
+	_chiudi_visione(); var f:=F(S.fire); morti={}; P.pepe=0; P.sale=0; P.unto=0; entra(Terreno.zona_di(f.z)); var c:=Vector2(f.x,f.z-1.8)
 	for q in [[0,-1.8],[1.4,-1.2],[-1.4,-1.2],[1.8,0],[-1.8,0],[1.3,1.3],[-1.3,1.3],[0,1.8]]:
 		if T.dist(f.x+q[0],f.z+q[1])>.3: c=Vector2(f.x+q[0],f.z+q[1]); break
 	popola(); metti(c.x,c.y,f.yaw); P.riempi(); P.vis.visible=true; P.set_st("move")
 func passa(x:float,z:float,y:float,n:String): dissolvi(func(): entra(Terreno.zona_di(z)); popola(); metti(x,z,y); hud.banner(n); sfx("bell"); salva())
-func morte(): sfx("bell"); hud.banner("La controra ti ha preso",3.2); brano="-"; S.deaths+=1; var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; S.lost={x=P.position.x,z=P.position.z,n=persi} if persi else null; S.tears=tieni; C.aggiorna(); salva()
+func morte():
+	sfx("bell"); brano="-"
+	if vi: hud.banner("Ti svegli di colpo",2.6); return # in sogno non si muore
+	hud.banner("La controra ti ha preso",3.2); brano="-"; S.deaths+=1; var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; S.lost={x=P.position.x,z=P.position.z,n=persi} if persi else null; S.tears=tieni; C.aggiorna(); salva()
 func riposa(i:int):
+	if morti.size()>0: S.npc.riposi=S.npc.get("riposi",0)+1 # contano solo i riposi dopo aver combattuto
 	S.seen[i]=true; S.fire=i; P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.0,&"Fixing_Kneeling",.7],[90.0,&"Fixing_Kneeling",.75]],.3); mira=null; sfx("heal"); modo="fuoco"; aggiorna_fuochi()
 	dissolvi(func(): morti={}; P.riempi(); popola(); salva(); topo(false); M.apri("fuoco"))
-func alzati(): torna(); P.libero(.5)
+func alzati():
+	if Peso.viene(self): M.chiudi(); dissolvi(func(): torna(); C.sveglia_peso())
+	else: torna(); P.libero(.5); Peso.regalo(self)
 func viaggia_focara(i:int): S.fire=i; dissolvi(func(): _rinasci(); torna(); hud.banner(F(i).n); sfx("bell"); salva())
 func scena(id:String,f:Callable):
 	if S.scene.has(id): f.call(); return
@@ -202,12 +228,12 @@ func tarantata2(e): festa(true); brano="tarantata2"; hud.nome_boss="La Tarantata
 func caduto(e):
 	aria.taglia(e); consiglio("sogno","Non è morto: qualcuno, dietro un'imposta, ha smesso di sognarlo.")
 	if e.tipo=="paladino": C.pupo(e.id)
-	conosci(e)
+	conosci(e); if vi: vi.caduto(e)
 	morti[e.id]=1; S.tears+=roundi(e.d.tears*e.tk*(1+S.ng*.8)*(1.1 if ha("vitello") else 1.0)*per("lacrime")); P.hp=minf(vita(),P.hp+Robe.eff(S,"sangue")) if P.hp>0 else P.hp
 	if mira==e: mira=vicino(12,func(x,_d): return x.ai!="idle")
 	if e.mini:
 		S.mini.append(e.tipo); salva(); lento=.8; scuoti(.5); if mini==e: mini=null
-		poi(1.2,func(): hud.banner("Qualcuno ha smesso di sognarlo",3.2); sfx("bell",1,-4)); poi(3.4,C.ricevi.bind(e.mini.d)); poi(5.2,C.apri_mini.bind(e.tipo))
+		poi(1.2,func(): hud.banner("Qualcuno ha smesso di sognarlo",3.2); sfx("bell",1,-4)); poi(5.2,C.apri_mini.bind(e.tipo)); if vi==null: poi(3.4,C.ricevi.bind(e.mini.d))
 	if e.capo and e.tipo=="galeotto": C.prendi_lama("ceppo")
 	if not e.boss: return
 	# il premio e' suo da subito: si salva adesso, si mostra piu' tardi
@@ -250,7 +276,7 @@ func mondo():
 	for e in E: if e.mini and e.st!="dead" and e.ai=="chase":
 		mini=e
 		if not visti_m.has(e.tipo): visti_m[e.tipo]=1; sfx("bell",.9,-3); hud.banner(e.d.n,2.4); if mira==null: mira=e
-	if boss!=null: return
+	if boss!=null or vi: return
 	if zona=="terra":
 		if not S.boss.get("cavaliere") and z>127.4 and z<160 and absf(x)<19.0: inizia_boss("cavaliere")
 		elif not S.boss.get("tarantata") and z>235.6: inizia_boss("tarantata")
@@ -291,7 +317,7 @@ func cambia(s:int):
 	if mira==null: aggancia(); return
 	var t:=Time.get_ticks_msec()/1000.0
 	if t-cambT<.16: return
-	var a0:=P.verso(mira); var b=null; var bk:=99.0
+	var a0:=P.verso(mira); var b=null; var bk:=99.0; if vi: s=-s # allo specchio
 	for e in E:
 		if e==mira or e.st=="dead" or P.dist(e)>18: continue
 		var r:=Attore.ang(a0,P.verso(e)); if s and r*s>0: continue
@@ -336,7 +362,7 @@ func _input(e):
 	if modo!="gioco": get_viewport().set_input_as_handled(); return
 	if e.is_action_pressed("dodge"): premi("dodge"); spT=T0
 	if e.is_action_released("dodge"): spT=-1; I.run=false
-func guarda(dx:float,dy:float): cy-=dx*Salva.O.sens; if mira==null: cp=clampf(cp+dy*Salva.O.sens*(-1 if Salva.O.invY else 1),-.45,1.15)
+func guarda(dx:float,dy:float): cy-=dx*Salva.O.sens*(-1 if vi else 1); if mira==null: cp=clampf(cp+dy*Salva.O.sens*(-1 if Salva.O.invY else 1),-.45,1.15)
 func pausa(s:String):
 	if modo!="gioco" or passo_f!=null or P.st=="dead": return
 	modo="pausa"; vuota(); topo(false); salva(); M.apri(s)
@@ -356,7 +382,7 @@ func leggi(dt:float):
 	if prova(): return
 	var v:=Vector2(Input.get_axis("sx","dx"),Input.get_axis("giu","su")); var j:=Vector2(Input.get_joy_axis(0,JOY_AXIS_LEFT_X),-Input.get_joy_axis(0,JOY_AXIS_LEFT_Y))
 	if j.length()>.16: v=j.normalized()*minf(1,(j.length()-.16)/.8)
-	I.x=v.x; I.y=v.y; I.run=spT>0 and Time.get_ticks_msec()/1000.0-spT>.22
+	I.x=-v.x if vi else v.x; I.y=v.y; I.run=spT>0 and Time.get_ticks_msec()/1000.0-spT>.22
 	var r:=Vector2(Input.get_joy_axis(0,JOY_AXIS_RIGHT_X),Input.get_joy_axis(0,JOY_AXIS_RIGHT_Y)); if absf(r.x)<.16: r.x=0
 	if absf(r.y)<.16: r.y=0
 	if mira:
@@ -373,6 +399,7 @@ func _physics_process(dt:float):
 	now+=k; ddt+=k; P.regole(k)
 	for e in E: e.regole(k)
 	X.passo(k); ST.passo(k); C.regole(k); mondo()
+	if vi: vi.regole(k)
 	var pr:=[]; var re:=[]
 	for q in attese: q[0]-=dt; (pr if q[0]<=0 else re).append(q)
 	attese=re
@@ -392,6 +419,7 @@ func _process(dt:float):
 	P.disegna(dt,gd,f); P.mantello.passo(gd,Vector3(-1.6,.4,-2.2)*(1+.5*sin(now*.7))*(.15 if zona=="segrete" else 1.0))
 	for e in E: e.disegna(dt,gd,f)
 	ST.disegna(f)
+	if vi: vi.disegna(dt)
 	C.disegna(dt); schegge.passo(gd); lampi.passo(gd); luceP.light_energy*=exp(-dt*14)
 	for q in fuochi:
 		if q[0].get_node("Fiamma").visible:
@@ -409,6 +437,7 @@ func musica(dt:float):
 	elif modo=="fine": q="finale"
 	elif brano=="-" or P.st=="dead": q=""
 	elif brano!="": q=brano
+	elif vi: q=vi.q.mus
 	else: q="grotta" if sotto() else zona
 	var pa:=modo=="pausa"; var lotta:=false # con chi ti insegue entra il tamburo, coi boss quando si accendono
 	for e in E:
@@ -416,6 +445,7 @@ func musica(dt:float):
 	forza=move_toward(forza,1.0 if lotta and q!="" else 0.0,dt*(.9 if lotta else .16))
 	for n in mus:
 		var v:AudioStreamPlayer=mus[n]; if v.stream==null: continue
+		if n==q: v.pitch_scale=.8 if vi else 1.0 # in sogno la stessa melodia, piu' lenta e piu' bassa
 		if n==q and not v.playing: v.play(); v.volume_db=-40.0 if brano=="" else -17.0
 		if v.playing and v.stream is AudioStreamSynchronized: v.stream.set_sync_stream_volume(1,linear_to_db(maxf(.001,forza)))
 		v.volume_db=move_toward(v.volume_db,((-23.0 if pa else -12.0) if brano!="" or modo in ["titolo","fine"] else -26.0 if pa else -15.5) if n==q else -60.0,dt*(40 if n==q else 24))

@@ -10,8 +10,14 @@ func _init():
 	var q:=QuadMesh.new(); q.size=Vector2(2,1); q.center_offset=Vector3(0,.5,0); var mm:=MultiMesh.new(); mm.transform_format=1; mm.use_custom_data=true; mm.mesh=q; mm.instance_count=MAXF; mm.visible_instance_count=0
 	fili=MultiMeshInstance3D.new(); fili.multimesh=mm; fili.cast_shadow=0; fili.custom_aabb=AABB(Vector3.ONE*-5000,Vector3.ONE*10000); var m:=ShaderMaterial.new(); m.shader=load("res://shader/filo.gdshader"); fili.material_override=m; add_child(fili)
 # ---- luce del luogo ----
-func applica(n:String,Z:Node3D):
-	L=Terreno.gioco().luci[n]; var a:Environment=(Z.get_node("Aria") as WorldEnvironment).environment; var so:DirectionalLight3D=Z.get_node("SoleNero"); var ri:DirectionalLight3D=Z.get_node("Riempimento")
+func applica(n:String,Z:Node3D,sopra:={}): # sopra: valori che coprono quelli del luogo, per le visioni
+	L=Terreno.gioco().luci[n]
+	if sopra:
+		L=L.duplicate(true)
+		for k in sopra:
+			if sopra[k] is Dictionary and L.get(k) is Dictionary and k!="sogni": L[k].merge(sopra[k],true)
+			else: L[k]=sopra[k]
+	var a:Environment=(Z.get_node("Aria") as WorldEnvironment).environment; var so:DirectionalLight3D=Z.get_node("SoleNero"); var ri:DirectionalLight3D=Z.get_node("Riempimento")
 	if L.has("cielo"):
 		var c:Dictionary=L.cielo; var m:ShaderMaterial=a.sky.sky_material
 		for k in ["basso","medio","alto","orlo_nubi","sole"]: m.set_shader_parameter(k,ve(c[k]))
@@ -30,22 +36,32 @@ func applica(n:String,Z:Node3D):
 		(load("res://materiali/%s.tres"%k) as ShaderMaterial).set_shader_parameter("tinta",ve(L.suoli.get(p,[1,1,1])))
 	f="res://materiali/mare_%s.tres"%n
 	if L.has("mare") and ResourceLoader.exists(f): load(f).set_shader_parameter("fondo_a",ve(L.mare[0])); load(f).set_shader_parameter("fondo_b",ve(L.mare[1]))
-	riempi=ri; ri0=ri.light_energy; _sogni(n); _pulviscolo()
-# sedie e imposte di chi dorme, sospese sopra le strade. Sotto terra e in cattedrale no
+	riempi=ri; ri0=ri.light_energy; _sogni(n); _pulviscolo(); _miraggio(n if not sopra else "")
+# sedie e imposte di chi dorme, sospese solo sopra i paesi: `sogni` in `luci` di gioco.json, {n, r=[[x0,x1,z0,z1]..], ferme=[[x,z,giro]..]}. Le ferme sono a terra: chi ci si siede e' sveglio
 func _sogni(n:String):
 	if sogni: sogni.queue_free(); sogni=null
-	if n=="segrete": return
+	if L.get("sogni")==null: return
+	var D:Dictionary=L.sogni; sogni=Node3D.new(); add_child(sogni); for q in D.get("ferme",[]): _a_terra(sogni,q)
 	var T:=Terreno.di(n); var rn:=RandomNumberGenerator.new(); rn.seed=hash(n); var P:=[]; var giri:=0
-	while P.size()<int(L.get("sospese",80)) and giri<20000:
-		giri+=1; var x:=T.x0+rn.randf()*T.w*T.p; var z:=T.z0+rn.randf()*T.h*T.p
-		if T.dist(x,z)<.5 or n=="monte" and z>2704 or n=="terra" and z>118 and z<198: continue
+	while P.size()<int(D.n) and giri<20000:
+		giri+=1; var R_:Array=D.r[P.size()%D.r.size()]; var x:=rn.randf_range(R_[0],R_[1]); var z:=rn.randf_range(R_[2],R_[3])
+		if T.dist(x,z)<.5: continue
 		var a:=rn.randf()*TAU; var d:=rn.randf_range(4,24); P.append(Vector3(x+cos(a)*d,maxf(0,T.quota(x,z))+rn.randf_range(8,17),z+sin(a)*d))
-	sogni=Node3D.new(); add_child(sogni); var ma:=ShaderMaterial.new(); ma.shader=load("res://shader/sogno.gdshader")
+	var ma:=ShaderMaterial.new(); ma.shader=load("res://shader/sogno.gdshader")
 	for k in 2:
 		var Q:=P.filter(func(p): return P.find(p)%2==k)
 		var mm:=MultiMesh.new(); mm.transform_format=1; mm.use_custom_data=true; mm.mesh=_sedia() if k==0 else _imposta(); mm.instance_count=Q.size()
 		for i in Q.size(): mm.set_instance_transform(i,Transform3D(Basis.from_euler(Vector3(rn.randf_range(-.5,.5),rn.randf()*TAU,rn.randf_range(-.6,.6))).scaled(Vector3.ONE*rn.randf_range(1.5,2.4)),Q[i])); mm.set_instance_custom_data(i,Color(rn.randf(),rn.randf(),0,0))
 		var mi:=MultiMeshInstance3D.new(); mi.multimesh=mm; mi.material_override=ma; mi.cast_shadow=0; sogni.add_child(mi)
+func _a_terra(nodo:Node3D,q:Array)->MeshInstance3D:
+	var mi:=MeshInstance3D.new(); mi.mesh=_sedia(); var ma:=StandardMaterial3D.new(); ma.vertex_color_use_as_albedo=true; ma.roughness=.95; mi.material_override=ma; nodo.add_child(mi); mi.position=Vector3(q[0],g.T.quota(q[0],q[1]),q[1]); mi.rotation.y=q[2]; return mi
+# nel finale scendono, ognuna davanti alla sua porta
+func scendono(L_:Array):
+	if sogni: sogni.queue_free()
+	sogni=Node3D.new(); add_child(sogni); var rn:=RandomNumberGenerator.new(); rn.seed=2
+	for q in L_:
+		var mi:=_a_terra(sogni,q); var giu:=mi.position; var t:=rn.randf_range(4.5,7.5); mi.position=giu+Vector3(rn.randf_range(-1.5,1.5),rn.randf_range(5,9),rn.randf_range(-1.5,1.5)); mi.rotation=Vector3(rn.randf_range(-.6,.6),q[2]+rn.randf_range(-2,2),rn.randf_range(-.6,.6))
+		var w:=mi.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT); w.tween_property(mi,"position",giu,t); w.tween_property(mi,"rotation",Vector3(0,q[2],0),t*.92)
 static func _sc(q:Geo,x,y,z,a,b,c,k): q.scatola(Transform3D(Basis(),Vector3(x,y,z)),Vector3(a,b,c),Geo.col(k))
 static func _sedia()->Mesh: # la sedia impagliata che si porta davanti alla porta
 	var q:=Geo.new(false,4); q.varia=.08; var l:=0x6b4a2e
@@ -71,8 +87,23 @@ func _pulviscolo():
 	var qm:=QuadMesh.new(); qm.size=Vector2(q.r*q.get("lunga",1.0),q.r); qm.material=m; pul.draw_pass_1=qm; add_child(pul)
 static func _tondo()->GradientTexture2D:
 	var t:=GradientTexture2D.new(); t.fill=1; t.fill_from=Vector2(.5,.5); t.fill_to=Vector2(1,.5); t.width=64; t.height=64; t.gradient=Gradient.new(); t.gradient.offsets=PackedFloat32Array([0,.35,1]); t.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.55),Color(1,1,1,0)]); return t
+# le montagne d'Albania sul mare: appese all'orizzonte, coi monti sopra e i monti sotto. Chi le fissa le perde
+var mir:MeshInstance3D; var fisso:=0.0; var mv:=0.0
+func _miraggio(n:String):
+	if mir: mir.queue_free(); mir=null
+	var D:Dictionary=Terreno.gioco().miraggio; if n!=D.z: return
+	mir=MeshInstance3D.new(); var q:=QuadMesh.new(); q.size=Vector2(D.largo,D.alto); mir.mesh=q; mir.rotation.y=-PI/2; mir.cast_shadow=0; var m:=ShaderMaterial.new(); m.shader=load("res://shader/miraggio.gdshader"); mir.material_override=m; add_child(mir); fisso=0; mv=0
+func _guarda_miraggio(dt:float):
+	var D:Dictionary=Terreno.gioco().miraggio; var c:Vector3=g.cam.global_position; mir.visible=g.modo in ["gioco","fuoco","dialogo","pausa"]; mir.global_position=Vector3(c.x+D.x,D.su+D.alto/2,c.z)
+	if g.modo!="gioco": return
+	var v:Vector3=-g.cam.global_basis.z; var su:=v.x>.86 and v.y>-.3
+	if su and mv>.05: # i muri lo nascondono: non vale come guardarlo
+		var r:=PhysicsRayQueryParameters3D.create(c,c+Vector3(v.x,.06,v.z).normalized()*70,1); su=g.get_world_3d().direct_space_state.intersect_ray(r).is_empty()
+	fisso=clampf(fisso+(dt if su else -dt*.35),0,9); mv=1-smoothstep(3.0,6.5,fisso); mir.material_override.set_shader_parameter("vista",mv)
+	if mv<.02 and su: g.consiglio("miraggio","Le montagne non ci sono più. Le hai guardate troppo.")
 # ---- ogni fotogramma ----
 func disegna(dt:float):
+	if mir: _guarda_miraggio(dt)
 	if pul: pul.global_position=g.P.position+Vector3(0,3,0); pul.visible=not g.sotto() and Salva.O.q>0 and g.modo!="scena"
 	# il respiro di chi dorme: la luce di riempimento sale e scende piano
 	if riempi and is_instance_valid(riempi): riempi.light_energy=ri0*(1+.16*respiro())

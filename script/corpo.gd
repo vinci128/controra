@@ -44,6 +44,11 @@ const B:={ # cam camicia, gil busto, fas fascia, cal calzoni, sti scarpe, pel pe
  locusta={cam=0x7f8f3a,gil=0x9aa648,fas=0xd0a840,cal=0x5f6d2e,sti=0x4a5626,pel=0xa8b456,cin=0xd0a840,K=1.06,magro=1,occhi=Color(1.3,.36,.08)},
  masnadiero={cam=0x5a5a48,gil=0x2f3f30,fas=0x7a2a1e,cal=0x4a3e30,sti=0x1f1814,pel=0xa87c5c,cin=0x2f3f30,K=1.02,gonf=1.15,occhi=Color(1.8,1.1,.35)},
  carbonaio={cam=0x2e2826,gil=0x1f1b1b,fas=0x5a3a22,cal=0x2a2422,sti=0x161212,pel=0x3a302c,cin=0x2a2220,K=1.3,pancia=1,occhi=Color(3.2,1.1,.25)},
+ doppio={cam=0xe6dfd0,gil=0x30201f,fas=0x9c1f1a,cal=0x2a2631,sti=0x19120f,pel=0xb27a58,cin=0x5a3a22,gonf=1.22,occhi=Color(1.8,2.0,2.6)},
+ calcante={cam=0xd6cdb8,gil=0xc4b99f,fas=0x5a2f5e,cal=0xa89c84,sti=0x6a5640,pel=0xa88a72,cin=0xc99a45,K=1.08,magro=1,gonf=1.3,occhi=Color(1.4,.8,2.4)},
+ carmela={cam=0xd8c3a0,gil=0x7a4a3a,fas=0xe4d8bc,cal=0x4a3a44,sti=0x241a18,pel=0xc89a7a,cin=0xc89a7a,K=.92,donna=1},
+ nicola={cam=0xd9cfb8,gil=0x4a5648,fas=0x5a4030,cal=0x4a4238,sti=0x241c16,pel=0xb98864,cin=0xb98864,K=1.0},
+ piccolo={cam=0xe4dcc4,gil=0xe4dcc4,fas=0x4a6a7a,cal=0x4a5a6a,sti=0x7a5638,pel=0xd2a07c,cin=0xe4dcc4,K=1.12,bimbo=1},
  converso={cam=0x5d4b39,gil=0x5d4b39,fas=0xcdb98c,cal=0x4d3e30,sti=0x3a2c20,pel=0xb98864,cin=0xb98864,K=.97},
  nunziata={cam=0xe4dccb,gil=0x3a2a24,fas=0xa3221c,cal=0x4a3a2c,sti=0x1f1814,pel=0xb8845e,cin=0xb8845e,K=.92,donna=1,gonf=1.15},
  pastore={cam=0xd8ccb0,gil=0x5a4a38,fas=0x7a5a34,cal=0x4a4034,sti=0x2f241c,pel=0xb08460,cin=0xb08460,K=1.0},
@@ -106,7 +111,7 @@ func capelli(k:Color,fine:float,largo:=.085,fr:=true):
 		for s in [-1,1]: g.tubo([R(Vector3(s*.03,1.8,.075),.034,.02,k),R(Vector3(s*.074,1.72,.066),.02,.026,k),R(Vector3(s*.082,1.6,.045),.014,.02,k),R(Vector3(s*.08,1.5,.045),.005,.008,k)],5)
 func crea()->ArrayMesh:
 	corpo()
-	if not t in ["elefante","serpe","cavalletta","locusta","folletto","scalzo"]: sartoria()
+	if not t in ["elefante","serpe","cavalletta","locusta","folletto","scalzo","piccolo"]: sartoria()
 	if has_method("v_"+t): call("v_"+t)
 	return g.mesh()
 func corpo():
@@ -631,6 +636,27 @@ func v_carbonaio(): # nero di fuliggine, il cappuccio di sacco e la gerla di bra
 	for s in [-1,1]: var L:="l" if s>0 else "r"; g.sasso(T(s*.24,1.49,-.05).scaled_local(Vector3(.12,.09,.12)),N,1,.12,s+4,w({("upperarm_"+L):.8,"spine_03":.2}))
 func v_converso(): # il laico che serve i frati: saio corto, tonsura mai fatta
 	_b_saio(C(0)); barba(C(0x8a7c6a),1.7); capelli(C(0x8a7c6a),1.62,.08,false)
+func v_doppio(): S_=Salva.nuova(); v_brigante() # nel bestiario; nel sogno mette le vesti di chi gioca (Nemico._specchiati)
+func corna_montone(k:Color,r0:=.115): # due giri attorno alle orecchie
+	for s in [-1,1]:
+		var L:=[]
+		for i in 11: var a:=.9-i*.62; var r:=r0*(1-.055*i); var d:=.036*(1-.075*i); L.append([Vector3(s*(.085+.0125*i),1.735+sin(a)*r,-.045-cos(a+.35)*r*.9+.03),Vector3(d,0,0),Vector3(0,cos(a),sin(a))*d,k if i%2 else k.darkened(.18),H])
+		g.tubo(L,7)
+func _t_montone(_ti:Color):
+	var N:=C(0x231d2a); g.tubo([R(Vector3(0,1.735,-.004),.1,.118,C(0x4a3a30)),R(Vector3(0,1.765,-.004),.1,.118,C(0x4a3a30))],12); for i in 16: var a:=i*2.4; var u:=(i+.5)/16; g.sasso(T(sin(a)*.09*sqrt(1-u*u*.8),1.78+u*.075,cos(a)*.105*sqrt(1-u*u*.8)-.008).scaled_local(Vector3.ONE*.036),[N,C(0x2f2838)][i%2],0,.2,i,H)
+	corna_montone(C(0xc9b48a))
+func v_calcante(): # l'indovino: veste chiara fino ai piedi, barba lunga, la pelle del montone nero sulle spalle e le corna in testa
+	gonna(c.cam,C(0x5a2f5e),1.05,.1,Vector2(.155,.13),Vector2(.27,.25),{n=16,f=8,pieghe=.06}); capelli(C(0xe4ddd0),1.3,.09); barba(C(0xe4ddd0),3.4); _t_montone(C(0))
+	for r in 6:
+		for i in 15: var a:=TAU*(i+.5*(r%2))/15; if absf(wrapf(a,-PI,PI))<.45: continue
+		else: g.sasso(T(sin(a)*(.225-.004*r)*K,1.47-r*.075,cos(a)*.16*K-.03,i,a).scaled_local(Vector3(.056,.06,.042)),C([0x1c1822,0x2a2430,0x231d2a][(i+r)%3]),0,.3,i+r*20,w({("spine_03" if r<3 else "spine_02" if r<5 else "spine_01"):1}))
+	for s in [-1,1]: g.sasso(T(s*.25,1.47,-.05).scaled_local(Vector3(.1,.065,.1)),C(0x231d2a),1,.2,s+3,w({("upperarm_"+("l" if s>0 else "r")):.7,"spine_03":.3}))
+	for s in [-1,1]: g.tubo([[Vector3(s*.14,1.2,.15),Vector3(.045,0,0),Vector3(0,0,.03),C(0x231d2a),w({spine_02=1})],[Vector3(s*.13,.9,.19),Vector3(.03,0,0),Vector3(0,0,.022),C(0x231d2a),w({pelvis=1})],[Vector3(s*.13,.8,.2),Vector3(.028,0,0),Vector3(0,0,.02),C(0x8d7c60),w({pelvis=1})]],6)
+func v_carmela(): # vestito da casa, grembiule, scialle leggero, la crocchia
+	gonna(c.cal,C(0x5a4652),1.05,.3,Vector2(.15,.122),Vector2(.27,.26),{n=16,f=7,pieghe=.06}); gonna(C(0xe4d8bc),C(0xcfc0a0),1.04,.5,Vector2(.155,.13),Vector2(.2,.25),{n=14,f=4}); capelli(C(0x3a2a24),1.6,.085,false); g.sasso(T(0,1.72,-.15).scaled_local(Vector3(.055,.055,.05)),C(0x3a2a24),1,.12,1,H); fazzoletto(0,C(0x9c3a30))
+func v_nicola(): _t_coppola(C(0)); barba(C(0xb8b0a6),.8); bretelle(C(0x2a2220))
+func v_piccolo(): # il bambino che ha lanciato lo strummolo
+	var N:=C(0x2a1c18); g.tubo([R(Vector3(0,1.72,-.02),.093,.108,N),R(Vector3(0,1.79,-.018),.083,.1,N),R(Vector3(0,1.842,-.018),.035,.045,N)],10); g.scatola(T(.02,1.785,.085,.5,0,.3),Vector3(.09,.04,.03),N,H,.4); bretelle(C(0x4a5a6a))
 func v_nunziata(): # brigantessa: cappellaccio, treccia, gonna pesante, bandoliera
 	_t_cappellaccio(C(0xa3221c)); capelli(C(0x1c1512),1.3,.088,false); gonna(C(0x3a2a24),C(0x5a2a20),1.04,.34,Vector2(.15,.122),Vector2(.26,.25),{n=16,f=6,pieghe=.06}); fazzoletto(0,C(0xa3221c))
 	for i in 9: var u:=i/8.0; g.scatola(T(lerpf(.17,-.15,u)*K,lerpf(1.44,1.1,u),.14-.02*absf(u-.5),0,0,.85),Vector3(.05,.026,.022),C(0xb08a48) if i%2 else C(0x5a3a22),w({spine_03=1-u,spine_01=u+.001}))
@@ -726,6 +752,8 @@ static func lama(t:String)->Dictionary:
 		"orco": # un ulivo giovane, con le radici in cima
 			pun=1.8; base=.7; g.varia=.1; g.tubo([Z.call(-.3,.035,.035,C(0x5a4632)),Z.call(.4,.05,.05,C(0x6a5640)),Z.call(1.1,.09,.085,C(0x5a4632)),Z.call(1.55,.15,.14,C(0x6a5640)),Z.call(1.75,.1,.1,C(0x4a3826))],8,true,true,.12)
 			for i in 9: var a:=i*2.4; var d:=Vector3(cos(a),sin(a),.35*(i%3)-.1).normalized(); var o:=Vector3(0,.085,1.42+.04*(i%4)); g.tubo([[o,d.cross(Vector3.BACK)*.045,Vector3.BACK*.045,C(0x5a4632)],[o+d*.3,d.cross(Vector3.BACK)*.006,Vector3.BACK*.006,C(0x3a2a1e)]],5)
+		"calcante": # il bastone ricurvo degli indovini
+			pun=1.62; base=.7; ax.call(-.7,1.35,.021,C(0x6a4a2c)); var L_:=[]; for i in 10: var a:=i*.62; var r:=.15-.011*i; L_.append([Vector3(0,.085+.15-cos(a)*r,1.35+sin(a)*r),Vector3(.022-.0012*i,0,0),Vector3(0,cos(a+PI/2),-sin(a+PI/2))*(.022-.0012*i),C(0xc99a45) if i%3==0 else C(0x6a4a2c)]); g.tubo(L_,6)
 		"serpe": # l'asta della lanterna, col vetro ancora unto
 			pun=1.6; base=.8; ax.call(-.6,1.1,.02,C(0x3a3130)); filo.call([Z.call(1.08,.02,.03,O),Z.call(1.2,.014,.06,O),Z.call(1.6,.001,.002,O)]); anello.call(P.call(0,-.1,1.05,0,PI/2),.05,.008,8,O)
 			g.tubo([[Vector3(0,-.07,1.05),Vector3(.03,0,0),Vector3(0,0,.03),O],[Vector3(0,-.11,1.05),Vector3(.075,0,0),Vector3(0,0,.075),O],[Vector3(0,-.12,1.05),Vector3(.06,0,0),Vector3(0,0,.06),Color(3.4,2.2,.6)],[Vector3(0,-.28,1.05),Vector3(.06,0,0),Vector3(0,0,.06),Color(3.4,2.2,.6)],[Vector3(0,-.3,1.05),Vector3(.075,0,0),Vector3(0,0,.075),O]],6)

@@ -33,6 +33,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - **Le luci** di ogni zona stanno in `luci` di `gioco.json` e le applica `script/aria.gd`: i valori nelle scene non contano.
 - **Il terreno percorribile non viene dalle mesh**: sta in `dati/griglia_*.bin` (distanza dal bordo, cancello, quota). Spostare la geometria in una scena non cambia dove si cammina.
 - **Le musiche** (`suoni/musica_*.ogg`) nascono da `strumenti/musica.py`: si cambia lì e si rende di nuovo il brano (`python3 strumenti/musica.py <nome>`, poi `--import`). I due strati di un brano devono restare lunghi uguali. Solo melodie tradizionali, con la fonte in `note/musiche.md`; garganiche sul Gargano.
+- **Le visioni** (i sogni nella pelle del montone) usano le zone che ci sono già: `visioni` e `visione_luce` in `gioco.json`, `script/visione.gd`. Il mondo è allo specchio (`shader/visione.gdshader`), quindi comandi e punti sullo schermo si girano: usare `Gioco.su_schermo()`, non `cam.unproject_position()`.
 - **La versione** si cambia in `project.godot`, `export_presets.cfg` e `strumenti/leggimi-*.txt`, con le novità in `note/<versione>.md`: `strumenti/esporta.sh` si ferma se i numeri non coincidono.
 
 ## Codice

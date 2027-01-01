@@ -7,6 +7,7 @@ func pulisci():
 static func tinta(e)->Array:
 	if e==null: return ["acqua",Color(.2,.9,1.6)]
 	if e.tipo in ["pizzomunno","pietra","galeotto","cavaliere","rotari","orco","carceriere"]: return ["pietra",Color(1.5,.55,.18)]
+	if e.tipo=="calcante": return ["brace",Color(1.1,.5,1.9)]
 	return ["acqua",Color(.15,.8,1.5)] if e.tipo in ["leucasia","sirena","dama","frate","serpe"] else ["acqua",Color(.75,1.5,.25)] if e.tipo in ["cavalletta","locusta"] else ["brace",Color(1.7,.24,.12)]
 func _anello(disco:bool,c:Color)->MeshInstance3D:
 	var m:=MeshInstance3D.new(); var s:=ShaderMaterial.new(); s.shader=load("res://shader/anello.gdshader"); s.set_shader_parameter("colore",Vector3(c.r,c.g,c.b)); s.set_shader_parameter("disco",1.0 if disco else 0.0)
@@ -81,6 +82,21 @@ func cavallo()->Mesh:
 	q.tubo([[Vector3(.42,2.05,-.7),Vector3(.022,0,0),Vector3(0,.022,0),Geo.col(0x6b5745)],[Vector3(.42,1.95,1.9),Vector3(.022,0,0),Vector3(0,.022,0),Geo.col(0x6b5745)],[Vector3(.42,1.94,2.0),Vector3(.09,0,0),Vector3(0,.09,0),F],[Vector3(.42,1.9,2.55),Vector3(.002,0,0),Vector3(0,.002,0),F]],5); q.tubo([[Vector3(.24,2.45,-.02),Vector3(0,.08,0),Vector3(0,0,.08),M],[Vector3(.42,2.08,.3),Vector3(0,.05,0),Vector3(0,0,.05),M]].map(func(e): return [e[0],e[2],e[1],e[3]]),6)
 	var m:=StandardMaterial3D.new(); m.vertex_color_use_as_albedo=true; m.roughness=.7; m.emission_enabled=true; m.emission=Color(.02,.05,.08); m.rim_enabled=true; m.rim=.9; CAV=q.mesh(m); return CAV
 # il toro di Gargano: basso, largo, con le corna in avanti
+var MON:Mesh
+func montoni()->Mesh: # il gregge nero: cinque montoni in corsa, uno davanti
+	if MON: return MON
+	var q:=Geo.new(false,8); q.varia=.08; var N:=[Geo.col(0x1c1822),Geo.col(0x2a2430),Geo.col(0x231d2a)]; var O:=Geo.col(0xc9b48a)
+	for j in 5:
+		var c:Vector3=[Vector3(0,0,1.3),Vector3(-.62,0,.35),Vector3(.62,0,.2),Vector3(-.4,0,-.95),Vector3(.45,0,-1.15)][j]; var su:=.1*(j%3)
+		q.sasso(Transform3D(Basis().scaled(Vector3(.33,.32,.55)),c+Vector3(0,.72+su,0)),N[j%3],1,.14,j)
+		for i in 12: var a:=i*2.4; var u:=-.9+1.8*(i+.5)/12; q.sasso(Transform3D(Basis().scaled(Vector3.ONE*.15),c+Vector3(cos(a)*.27*sqrt(1-u*u*.7),.74+su+sin(a)*.24*sqrt(1-u*u*.7),u*.5)),N[(i+j)%3],0,.2,i)
+		for s in [-1,1]:
+			for z in [-.3,.32]: var a:=c+Vector3(s*.16,.55+su,z); var b:=a+Vector3(0,-.5,(.25 if (z>0)==(j%2==0) else -.25)); q.tubo([[a,Vector3(.06,0,0),Vector3(0,0,.06),N[0]],[b,Vector3(.035,0,0),Vector3(0,0,.035),N[0]]],5)
+			q.sasso(Transform3D(Basis().scaled(Vector3.ONE*.03),c+Vector3(s*.09,.98+su,.86)),Color(2.4,1.4,4),0,0); var L_:=[]
+			for i in 6: var w:=i*.95; var r:=.17-.018*i; L_.append([c+Vector3(s*(.1+.035*i),1.06+su+sin(w+1.2)*r-.06,.68-cos(w+1.2)*r),Vector3(.05-.007*i,0,0),Vector3(0,.05-.007*i,0),O])
+			q.tubo(L_,5)
+		q.sasso(Transform3D(Basis().scaled(Vector3(.12,.14,.22)),c+Vector3(0,.95+su,.76)),N[0],1,.06,j)
+	var m:=StandardMaterial3D.new(); m.vertex_color_use_as_albedo=true; m.roughness=.8; m.rim_enabled=true; m.rim=.8; MON=q.mesh(m); return MON
 func toro()->Mesh:
 	if TORO: return TORO
 	var q:=Geo.new(false,6); q.varia=.08; var N:=Geo.col(0x3a2a22); var M:=Geo.col(0x4c382c); var O:=Geo.col(0xe6dcc2); var Z:=func(z,y,rx,ry,k): return [Vector3(0,y,z),Vector3(rx,0,0),Vector3(0,ry,0),k]
@@ -118,13 +134,14 @@ func stormo()->Mesh:
 func corsia(x:float,z:float,a:float,lung:float,largo:float)->MeshInstance3D:
 	var r:=MeshInstance3D.new(); var q:=PlaneMesh.new(); q.size=Vector2(largo,lung); r.mesh=q; var m:=StandardMaterial3D.new(); m.shading_mode=0; m.transparency=1; m.blend_mode=1; m.albedo_color=Color(.2,.75,1.2,0); m.disable_fog=true; m.cull_mode=2; r.material_override=m; r.cast_shadow=0; add_child(r); r.position=suolo(x,z)+Vector3.UP*.08; r.rotation.y=a; return r
 func cavalcata(e,dm:float):
-	var on:bool=e.tipo=="leucasia"; var gar:bool=e.tipo=="gargano"; var dio:bool=e.tipo=="diomede"; var C:=Vector2(0,1213) if on else Vector2(6,2784) if gar else Vector2(0,3349) if dio else Vector2(0,-402); var a0:=randf()*TAU
+	var on:bool=e.tipo=="leucasia"; var gar:bool=e.tipo=="gargano"; var dio:bool=e.tipo=="diomede"; var mon:bool=e.tipo=="calcante"; var C:=Vector2(g.vi.q.x,g.vi.q.zc) if g.vi else Vector2(0,1213) if on else Vector2(6,2784) if gar else Vector2(0,3349) if dio else Vector2(0,-402); var a0:=randf()*TAU
 	for i in 3: # tre corsie insieme; il toro invece carica tre volte, una dopo l'altra
 		var k:=0 if gar else i-1; var a:=a0+(i*2.2 if gar else 0.0); var ux:=sin(a); var uz:=cos(a); var ox:float=g.P.position.x+uz*k*4.6-C.x; var oz:float=g.P.position.z-ux*k*4.6-C.y; var lat:=ox*uz-oz*ux
 		if absf(lat)>12: continue
-		var l:=sqrt(182-lat*lat); var x:=C.x+uz*lat; var z:=C.y-ux*lat; var n:=Node3D.new(); add_child(n); var m:=MeshInstance3D.new(); m.mesh=flutto() if on else toro() if gar else stormo() if dio else cavallo(); n.add_child(m); n.visible=false; n.position=Vector3(x-ux*(l+2),g.T.quota(x,z),z-uz*(l+2)); n.rotation.y=a; var y:=n.position.y
+		var l:=sqrt(182-lat*lat); var x:=C.x+uz*lat; var z:=C.y-ux*lat; var n:=Node3D.new(); add_child(n); var m:=MeshInstance3D.new(); m.mesh=flutto() if on else toro() if gar else stormo() if dio else montoni() if mon else cavallo(); n.add_child(m); n.visible=false; n.position=Vector3(x-ux*(l+2),g.T.quota(x,z),z-uz*(l+2)); n.rotation.y=a; var y:=n.position.y
 		L.append({k="cav",n=n,m=m,y0=y,r=corsia(x,z,a,l*2,2.2),v=Vector3(ux*19,0,uz*19),w=.95+absi(k)*.22+(i*.85 if gar else 0.0),l=(l*2+4)/19,dm=dm,e=e,rg=1.25,preso=false,on=on})
 		if gar: L[-1].buio=1; L[-1].r.material_override.albedo_color=Color(1.3,.3,.08,0)
+		if mon: L[-1].r.material_override.albedo_color=Color(.75,.3,1.3,0)
 	if dio: g.sfx("v_berta"); g.poi(.4,g.sfx.bind("v_berta",1.2))
 	g.sfx("charge"); g.scuoti(.25)
 # nella galleria di Calena la cavalcata passa a intervalli: il centro e' suo, nelle nicchie si e' al sicuro

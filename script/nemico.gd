@@ -10,13 +10,24 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	if capo: d.stag=d.stag*1.4; d.heavy=1; mat.set_shader_parameter("tinta",Vector3(1.25,.66,.56))
 	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return not A.has("g") or G>=A.g or capo or ng>0)
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)
+	if tp=="doppio": _specchiati()
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
 	var q:Dictionary=d.get("stile",{}); modo=q.get("modo",""); scatti=q.get("scatti",0.0); acc=1.0/scatti if scatti>0 else 0.0 # la prima posa subito
 	if q.has("passi"): an.passi=q.passi.map(func(k): return StringName(k))
 	if q.has("tieni"): an.tieni=Vector3(q.tieni[0],q.tieni[1],q.tieni[2])
 	if q.has("onda"): an.onda=Vector2(q.onda[0],q.onda[1])
+# quello che ti sogna: le tue vesti, la tua lama, i tuoi Colpi
+var man:Mantello
+func _specchiati():
+	Corpo.vesti(sk,vis.get_node("Skeleton3D/Corpo"),g.S); Corpo.cambia(arma,g.S.w); d.atk=Mosse.riflesse(g.S.w); d.reach=Terreno.gioco().armi[g.S.w].reach; man=Mantello.new(); sk.add_child(man); man.prepara(sk); man.veste(g.S)
+# Calcante vede arrivare chi si ripete: tre Colpi, due Forti o due Arti di fila
+var gia:=""; var gian:=0; var giaT:=-9.0
+func previsto()->bool:
+	var P=g.P; var k:String="a" if P.a.has("art") else "h" if P.a.has("charge") else "l"; gian=gian+1 if k==gia and g.now-giaT<3.5 else 1; gia=k; giaT=g.now
+	if gian<(3 if k=="l" else 2): return false
+	gian=0; g.consiglio("prevede","«Questo l'ho già visto.» Se ripeti la stessa mossa si scansa: cambia."); return true
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
-const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6]}
+const VERSO={cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6],doppio=["schermidore",.9],calcante=["frate",.7]}
 func verso_suo(p:=1.0,v:=-8.0): var q:Array=VERSO.get(tipo,[tipo,1.0]); suona("v_"+q[0],p*q[1]*(.88 if capo else 1.0),v)
 func visto(): if g.S and not g.S.best.has(tipo): g.S.best[tipo]=0
 func sveglia(): visto(); verso_suo(); ai="chase"; cd=maxf(cd,.35); an.fermo=StringName(d.get("stile",{}).get("fermo","Sword_Idle")); an.stacca(.3)
@@ -112,6 +123,7 @@ func durante(A,dd:float,al:float,dt:float):
 			emergi(); g.lampi.getta(position+Vector3.UP*.6,40,Color(.7,1.7,2),7,.9,9,.05,1.0,.5)
 func reagisci(dd:float,dt:float)->bool:
 	var P=g.P; var nuovo:bool=P.st=="atk" and (pt<0 or P.t<pt); pt=P.t if P.st=="atk" else -1.0
+	if d.has("prevede") and nuovo and previsto() and dd<5: atk(Mosse.BALZO,1.25); balzo=true; g.lampi.getta(mid(1.4),10,Color(1.4,.9,2.2),2,.5,0,.03); return true
 	if d.has("scarta") and nuovo and dd<3.4 and randf()<d.scarta: atk(Mosse.BALZO,1.15); balzo=true; return true
 	if d.has("para") and (G>=d.get("paraG",0) or capo) and dd<4 and P.st!="hit" and randf()<dt*d.para*(3.0 if P.st=="atk" else 1.0): set_st("guard"); gd=randf_range(.9,1.7); return true
 	return false
@@ -135,6 +147,7 @@ func regole(dt:float):
 	if mini and st=="move" and ai=="chase" and not lit and hp<mx*.5: # a meta' cambia passo; il morto di Almissa fa il morto
 		lit=true; set_st("phase"); inv=1.4; g.msg(d.f2,4.5); g.sfx("bell",.8,-6); bagliore(Tiri.tinta(self)[1],1.2)
 		if tipo=="locusta": g.poi(1.0,g.sciame.bind(self))
+		if tipo=="doppio": hp=minf(mx,hp+mx*.15); suona("heal")
 		if tipo=="almissa": inv=3.0; an.azione([[0.0,&"Death01",0.0],[Pose.clip[&"Death01"].l,&"Death01",Pose.clip[&"Death01"].l]],.1)
 		else: an.azione([[0.0,&"Spell_Simple_Enter",0.0,true],[.5,&"Spell_Simple_Enter",.4],[1.1,&"Spell_Simple_Enter",.5]],.2)
 	if exec: pass
@@ -187,7 +200,7 @@ func regole(dt:float):
 			else: ma=atan2(q.x,q.y); yaw+=ang(yaw,ma)*minf(1,dt*6); v=d.spd
 		elif P.st=="dead": cd=1
 		else:
-			if not boss and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()>(mini.r+9 if mini else 32.0): ai="home"; sc=0; lit=lit and mini==null
+			if not boss and g.vi==null and Vector2(P.position.x-casa.x,P.position.z-casa.z).length()>(mini.r+9 if mini else 32.0): ai="home"; sc=0; lit=lit and mini==null
 			yaw+=clampf(ang(yaw,al),-dt*6,dt*6); var occ:=0
 			for o in g.E: if o!=self and o.st=="atk": occ+=1
 			if reagisci(dd,dt): pass
@@ -224,3 +237,4 @@ func disegna(dt:float,gdt:float,f:float):
 	super(dt,gdt,f)
 	if tocca: salta=0 if ai!="idle" or c<196 else 2 if c<900 else 5
 	if zampe: zampe.passo(gdt)
+	if man: man.passo(gdt,Vector3(-1.6,.4,-2.2))

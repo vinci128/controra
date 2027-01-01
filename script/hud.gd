@@ -86,17 +86,18 @@ func _gioco(S:Vector2):
 	if P.unto>g.now: at.append("Olio masciaro %d s"%ceili(P.unto-g.now))
 	if P.sale>g.now: at.append("Riparo %d s"%ceili(P.sale-g.now))
 	if P.dur<=30: at.append("Lama senza filo: affila (%s)"%g.lab("grind") if P.dur<=0 else "Filo %d%%"%roundi(P.dur))
+	if g.S.npc.get("peso",0)==1: at.append("Peso sul petto: meno fiato")
 	if at: scritta(Vector2(28,y+16),"   ".join(at),20,F,0,-1,ORO)
 	scritta(Vector2(S.x-328,44),str(g.S.tears),30,FB,2,262); d.draw_circle(Vector2(S.x-44,37),7,Color(.6,.88,1)); d.draw_colored_polygon(PackedVector2Array([Vector2(S.x-51,34),Vector2(S.x-44,18),Vector2(S.x-37,34)]),Color(.6,.88,1))
 	for e in g.E:
 		if e==g.boss or e==g.mini or e.st=="dead" or (e.show<=0 and g.mira!=e): continue
 		var q:Vector3=e.mid(1.95)
 		if g.cam.is_position_behind(q): continue
-		var p:Vector2=g.cam.unproject_position(q); barra(Rect2(p-Vector2(42,0),Vector2(84,6)),e.hp/e.mx,Color(.75,.18,.12)); barra(Rect2(p+Vector2(-42,10),Vector2(84,3)),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.95,.8) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
+		var p:Vector2=g.su_schermo(q); barra(Rect2(p-Vector2(42,0),Vector2(84,6)),e.hp/e.mx,Color(.75,.18,.12)); barra(Rect2(p+Vector2(-42,10),Vector2(84,3)),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.95,.8) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
 		if e.show>0 and e.num>0: scritta(p+Vector2(50,8),str(int(e.num)),20,FB)
 	if g.mira and g.mira.st!="dead":
 		var q:Vector3=g.mira.mid(1.2)
-		if not g.cam.is_position_behind(q): var p:Vector2=g.cam.unproject_position(q); d.draw_circle(p,6,Color(0,0,0,.5)); d.draw_circle(p,4,Color(1,.92,.75))
+		if not g.cam.is_position_behind(q): var p:Vector2=g.su_schermo(q); d.draw_circle(p,6,Color(0,0,0,.5)); d.draw_circle(p,4,Color(1,.92,.75))
 	if Salva.O.avvisi: _avvisi(S)
 	if g.boss or g.mini:
 		var e=g.boss if g.boss else g.mini; var w:=minf(760,S.x*.62)*(1.0 if g.boss else .72); var x:=(S.x-w)/2; var yy:=S.y-74; scritta(Vector2(x,yy-12),nome_boss if g.boss else e.d.n,30,FT); barra(Rect2(x,yy,w,13),e.hp/e.mx,Color(.68,.13,.1),bv,Color(.85,.6,.35)); barra(Rect2(x,yy+20,w,5),1.0 if e.rdy>0 else e.sg/e.d.stag,Color(1,.97,.85) if e.rdy>0 and fmod(g.now,.24)<.12 else Color(.9,.7,.3))
@@ -105,10 +106,10 @@ func _gioco(S:Vector2):
 		var t:="%s  (%s)"%[g.azione_ora[0],g.lab("act")]; var w:=FB.get_string_size(t,0,-1,24).x+48; var r:=Rect2((S.x-w)/2,S.y*.74,w,46); d.draw_rect(r,Color(.08,.04,.07,.85)); d.draw_rect(r,ORO,false,1.5); scritta(r.position+Vector2(0,31),t,24,FB,1,w)
 # chi sta per colpire da fuori vista: una freccia rossa dalla sua parte
 func fuori(e)->bool:
-	var q:Vector3=e.mid(1.1); return g.cam.is_position_behind(q) or not Rect2(Vector2.ZERO,d.size).grow(-20).has_point(g.cam.unproject_position(q))
+	var q:Vector3=e.mid(1.1); return g.cam.is_position_behind(q) or not Rect2(Vector2.ZERO,d.size).grow(-20).has_point(g.su_schermo(q))
 func minaccia(e)->bool: return e.st=="atk" and e.a!=null and e.hi<e.a.hits.size() and g.P.dist(e)<10 and fuori(e)
 func _avvisi(S:Vector2):
 	for e in g.E:
 		if not minaccia(e): continue
-		var r:=Attore.ang(g.cy,g.P.verso(e)); var v:=Vector2(-sin(r),-cos(r)); var p:=S/2+v*S.y*.3; var l:=v.orthogonal(); var u:=clampf(1-(e.a.hits[e.hi].t-e.t)*1.2,.45,1); var k:=1+.25*u
+		var r:=Attore.ang(g.cy,g.P.verso(e)); var v:=Vector2(sin(r) if g.vi else -sin(r),-cos(r)); var p:=S/2+v*S.y*.3; var l:=v.orthogonal(); var u:=clampf(1-(e.a.hits[e.hi].t-e.t)*1.2,.45,1); var k:=1+.25*u
 		for q in [[1.3,Color(.04,.01,.03,u*.85)],[1.12,Color(1,.86,.7,u)],[.9,Color(1,.16,.06,u)]]: var m:float=q[0]*k; d.draw_colored_polygon(PackedVector2Array([p+v*30*m,p+l*30*m-v*12*m,p-v*3*m,p-l*30*m-v*12*m]),q[1])

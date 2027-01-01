@@ -2,10 +2,10 @@ class_name Folletto extends Node3D
 # Lo scazzamurill, che a Peschici e' un bambino morto senza battesimo. Sta al Largo Chiesa Madre: ruba qualche lacrima, scappa ridendo, sguscia di mano due volte e si stanca. Chi lo prende gli toglie lo zucchetto e sceglie.
 # npc.folletto: 0 mai visto, 1 ha rubato, 2 preso, 3 zucchetto reso (il tesoro aspetta), 4 zucchetto tenuto, 5 tesoro trovato
 const NOME="Lo scazzamurill"
-var g; var C; var a:Attore; var st:="attesa"; var t:=0.0; var meta:=Vector3.ZERO; var salti:=0; var prese:=0
+var g; var C; var a:Attore; var st:="attesa"; var t:=0.0; var meta:=Vector3.ZERO; var salti:=0; var prese:=0; var punti:=[] # dove scappa
 static func c_e(c)->bool: return Gente.passi(c,"folletto")<3 and not c.g.ha("zucchetto")
 func crea(c):
-	C=c; g=c.g; var q:Dictionary=C.D.folletto; var preso:=Gente.passi(C,"folletto")==2; corpo("scalzo" if preso else "folletto",Vector3(q.x,0,q.z),q.yaw)
+	C=c; g=c.g; var q:Dictionary=C.D.folletto; punti=q.punti; var preso:=Gente.passi(C,"folletto")==2; corpo("scalzo" if preso else "folletto",Vector3(q.x,0,q.z),q.yaw)
 	if preso: st="fermo"
 func corpo(tipo:String,p:Vector3,y:float):
 	var v:=a; a=Attore.new(); add_child(a); a.crea(g,tipo,.52,"-"); a.an.alt=-.2 # testa grande, gambe e braccia corte
@@ -50,12 +50,12 @@ func fruga():
 # il posto piu' lontano da chi insegue, senza passargli davanti
 func fuggi():
 	var b=null; var bk:=-99.0; var o:=Vector2(a.position.x,a.position.z); var p:=Vector2(g.P.position.x,g.P.position.z)
-	for q in C.D.folletto.punti:
+	for q in punti:
 		var m:=Vector2(q[0],q[1])
 		if m.distance_to(o)<3 or not libera(o,m): continue
 		var k:=minf(10,m.distance_to(p))+2*minf(3,Geometry2D.get_closest_point_to_segment(p,o,m).distance_to(p))
 		if k>bk: bk=k; b=m
-	if b==null: b=Vector2(C.D.folletto.x,C.D.folletto.z)
+	if b==null: b=Vector2(punti[0][0],punti[0][1])
 	meta=Vector3(b.x,0,b.y); salti+=1; passa("scappa")
 func libera(o:Vector2,m:Vector2)->bool:
 	for f in C.D.focare:
@@ -71,8 +71,8 @@ func azione():
 	if st=="fermo": return ["Parla con lo scazzamurill",parla]
 	return null
 func sguscia(): # sbuffo, e ricompare dall'altra parte
-	var b:Array=C.D.folletto.punti[0]; prese+=1; salti+=1
-	for q in C.D.folletto.punti:
+	var b:Array=punti[0]; prese+=1; salti+=1
+	for q in punti:
 		if C.d2(q[0],q[1])>C.d2(b[0],b[1]): b=q
 	g.lampi.getta(a.mid(.8),18,Color(1.6,.5,.4),2.5,.6,1,.03); g.polvere(a.position,10); a.metti(Vector3(b[0],0,b[1]),a.yaw); a.yaw=a.verso(g.P); g.lampi.getta(a.mid(.8),18,Color(1.6,.5,.4),2.5,.6,1,.03); ride(); passa("ride")
 	g.msg("Ti è sgusciato di mano!" if prese==1 else "Lo zucchetto ti è scivolato tra le dita. Ma ha il fiatone.",3)

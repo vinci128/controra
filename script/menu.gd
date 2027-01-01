@@ -94,7 +94,14 @@ func _fuoco():
 	var b:=ProgressBar.new(); b.max_value=c; b.value=S.tears; b.show_percentage=false; b.custom_minimum_size.y=12; var s1:=StyleBoxFlat.new(); s1.bg_color=Color(.56,.82,.9); var s2:=StyleBoxFlat.new(); s2.bg_color=Color(.05,.03,.05); b.add_theme_stylebox_override("fill",s1); b.add_theme_stylebox_override("background",s2); v.add_child(b)
 	testo(v,("Bastano per %s: scegli cosa migliorare."%("un livello" if n==1 else "%d livelli"%n)) if n else "Te ne mancano %d: si raccolgono sconfiggendo i nemici."%(c-S.tears),20,TEN); var q:=griglia(v)
 	for k in LV: carta(q,"%s %d"%[LV[k][0],S.lv[k]+1],LV[k][1],"%d lacrime"%c,_livello.bind(k),{spenta=S.tears<c,rosso=true,k="lv "+k})
-	tempra(v); capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
+	_pelle(v); tempra(v); capo(v,"Lama","%d di %d"%[S.lame.size(),Terreno.gioco().armi.size()]); lame(v,func(k): S.w=k; g.P.riempi(); g.salva(); apri("fuoco")); var p:=piede(); var t:=tasto(p,"Torna in cammino",g.alzati,"rosso"); primo=t; tasto(p,"Viaggia tra le focare",apri.bind("viaggia")); tasto(p,"Zaino e taccuino",apri.bind("taccuino"))
+func _pelle(v:Node): # dormire nella pelle del montone nero
+	if not g.ha("pelle"): return
+	var A:=Visione.tutte(); var q:=Visione.qui(g.zona); var n:=A.filter(func(x): return Visione.fatta(g.S,x.id)).size(); capo(v,"La pelle del montone nero","%d di %d"%[n,A.size()])
+	if q and Visione.fatta(g.S,q.id): testo(v,"Qui hai già sognato.",21,TEN); q={}
+	elif q and not Visione.pronta(g.S,q): testo(v,q.d,21,TEN); q={}
+	if q: carta(v,"Dormi nella pelle",q.d,"",func(): chiudi(); g.sogna(q.id),{rosso=true,k="pelle"})
+	elif n<A.size(): testo(v,"Mancano: %s."%", ".join(A.filter(func(x): return not Visione.fatta(g.S,x.id)).map(func(x): return {peschici="Peschici",vieste="Vieste",monte="Monte Sant'Angelo"}[x.z])),21,TEN)
 func _livello(k:String):
 	var c:int=g.costo(g.livelli())
 	if g.S.tears<c: return
@@ -279,6 +286,7 @@ func _quadro():
 	if scr!="scena": return
 	var q=SQ[si]; g.entra(Terreno.zona_di(q.p[1])); g.P.position=Vector3(q.p[0],g.T.quota(q.p[0],q.p[1]),q.p[1]); g.P.vis.visible=false; g.inq={c=Vector3(q.c[0],q.c[1],q.c[2]),g=Vector3(q.g[0],q.g[1],q.g[2])}; g.inqT=0
 	if q.has("b"): g.sfx("bell")
+	if q.has("sedie"): g.aria.scendono(q.sedie); g.giornoT=1
 	pulisci(); velo(.35,.92)
 	var v:=VBoxContainer.new(); v.anchor_top=1; v.anchor_bottom=1; v.anchor_right=1; v.grow_vertical=0; v.offset_left=90; v.offset_right=-90; v.offset_bottom=-54; v.add_theme_constant_override("separation",12); R.add_child(v); testo(v,"%d di %d"%[si+1,SQ.size()],20,TEN); var r:=RichTextLabel.new(); r.bbcode_enabled=true; r.fit_content=true; r.scroll_active=false; r.custom_minimum_size.x=900; r.size_flags_horizontal=0; r.mouse_filter=2; r.add_theme_font_override("normal_font",F); r.add_theme_font_size_override("normal_font_size",30); r.add_theme_color_override("default_color",CH); r.text=bb(q.t); v.add_child(r)
 	var h:=riga(v); tasto(h,"In cammino" if si==SQ.size()-1 else "Avanti",_avanti,"rosso"); if SQ.size()>1: tasto(h,"Salta",_fine_scena)

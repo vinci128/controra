@@ -6,6 +6,7 @@ Obiettivo: cambiare lama deve cambiare il modo di giocare; Calena e la Foresta U
 - [x] 1. Mosse diverse per ogni lama: in `pa` di `dati/gioco.json`, `l_<lama>` Colpi, `h_<lama>` Forte, `c_<lama>` attacco di corsa (senza, valgono `l`, `h` e `c` della normanna). Prova: `colpi`. Da giocare.
 - [x] 2. Storia di Calena e della Foresta Umbra: `script/segni.gd` (ceri, campanaccio, frati in fila, gregge), dialoghi in `gente.gd`, posti in `segni` di `gioco.json`. Prova: `vicende`. Da giocare.
 - [x] 2b. Mosse, portamento e passo diversi per ogni nemico, mini boss e boss (figure in `Mosse.FIG`, `stile` e `atk` in `et` di `gioco.json`); mappe senza buchi (prova `buchi`). Da giocare.
+- [x] 2c. Il sogno: sedie solo sui paesi, pelle del montone (`visione.gd`), peso sul petto (`peso.gd`), miraggio (`aria.gd`). Prova: `visioni`. Da giocare.
 - [ ] 3. Varianti dei nemici fra una zona e l'altra.
 - [ ] 4. Scelte e finali.
 - [ ] 5. Scatti isolati fino a 47 ms: trovare la causa.

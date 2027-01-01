@@ -94,3 +94,13 @@ Il tema è il sonno: la campana non suona le due e si vive dentro il sogno di ch
 - Monte Sant'Angelo: [foto dell'esterno](https://commons.wikimedia.org/wiki/Category:San_Michele_Arcangelo_(Monte_Sant%27Angelo)), [foto dell'interno](https://commons.wikimedia.org/wiki/Category:San_Michele_Arcangelo_(Monte_Sant%27Angelo)_-_Interior), [86 gradini](https://artsandculture.google.com/story/dwVRKf7XclGPNw), [porte di bronzo](https://www.touringclub.it/destinazioni/monte-sant_angelo/vedere/213640-santuario-di-s-michele-arcangelo), [cripte longobarde](https://www.italia.it/it/puglia/foggia/complesso-santuariale-di-san-michele-arcangelo), [castello e Bianca Lancia](https://en.wikipedia.org/wiki/Monte_Sant%27Angelo_Castle)
 - Pupi pugliesi: [Baldi e Veneziani, DADA 2/2019](https://dadarivista.com/Archivio/2019-DADA-N2-dicembre.pdf), [le marionette di Canosa](https://www.canosaweb.it/rubriche/francesco-morra-storia-e-dintorni/le-marionette-di-canosa-un-prezioso-unicum)
 - Quarantana: [Amara terra mia](https://www.amaraterramia.it/2011/04/la-quarantana-nella-tradizione-de.html), [Vico del Gargano](https://www.fuoriporta.info/post/la-quarantana-simbolo-di-quaresima-vico-e-la-tradizione-resistono)
+
+## Idee per il sogno (da scegliere)
+Le sedie in cielo sono un'invenzione nostra: nessuna leggenda trovata.
+- **La pelle del montone nero**: sul colle Drion, in Daunia, chi interrogava Calcante sacrificava un montone nero e dormiva nella sua pelle ([Strabone VI 3, 9](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0198:book=6:chapter=3:section=9)).
+- **I sogni alla rovescia**: a San Marco in Lamis fango, acqua sporca e bara piena erano buon segno; topi, gatti, disordine e bara vuota cattivo ([sul libro di Grazia Galante](https://www.sololibri.net/Il-ciclo-della-vita-Grazia-Galante.html)).
+- **Il peso sul petto**: lo scazzamurill si siede su chi dorme ([Wikipedia](https://it.wikipedia.org/wiki/Scazzamurrieddhru)).
+- **Le montagne d'Albania sul mare**: miraggio visto dal Salento ([Wikipedia](https://it.wikipedia.org/wiki/Fata_Morgana_(ottica))).
+
+**Fatte nella 3.1:** la pelle del montone, il peso sul petto, le montagne d'Albania. I sogni alla rovescia restano da parte.
+**Preso dal vero:** il montone nero, la pelle, Calcante in cima al colle e Podalirio ai piedi col ruscello (Strabone, che chiama il colle Drion); Calcante morto dopo la sfida persa con un altro indovino (Strabone XIV 1, 27); il folletto sul petto; il miraggio. **Inventato:** il colle messo a Monte Sant'Angelo (Strabone dice solo in Daunia), il mondo allo specchio, la falsa Mena, il doppio, il gregge nero di Calcante, il suo saper prevedere i colpi, l'Albania che svanisce se la si guarda.

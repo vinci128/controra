@@ -48,3 +48,13 @@ static func carica():
 		for A in T[n].atk: pronta(A)
 	FURIA=pronta({min=0.0,max=6.0,fury=1,hits=[{t=1.1,k="affondo",adv=3.6,m=1.5},{t=1.75,k="spin",adv=.8,arc=1.6}],dur=2.5})
 	BALZO=pronta({min=0.0,max=9.0,hits=[{t=.34,k="indietro",adv=-3.0,finta=1}],dur=.62}); EXEC=pronta({hits=[{t=.5,k="leap"}],dur=1.45})
+# i Colpi, il Forte, la corsa e l'Arte di una lama, rallentati quanto basta a leggerli: li usa il doppio
+static func riflesse(w:String)->Array:
+	var o:=[]; var fai:=func(F:Array,k:float,mk:float,z:Dictionary): 
+		var H:=[]; var t0:=.2; var fine:=0.0
+		for A in F:
+			for h in A.hits: var n:Dictionary=h.duplicate(); n.t=t0+h.t/k; n.m=h.get("m",1.0)*mk; H.append(n)
+			fine=t0+A.dur/k; t0+=A.can/k
+		o.append(pronta({hits=H,dur=fine+.1}.merged(z)))
+	var l:Array=G.get("l_"+w,G.l); fai.call(l.slice(0,2),.72,1.0,{min=0.0,max=3.4}); fai.call(l.slice(0,mini(4,l.size())),.72,1.0,{min=0.0,max=3.2})
+	fai.call([G.get("h_"+w,G.h)],.62,.75,{min=0.0,max=3.8,poi=.3}); fai.call([G.get("c_"+w,G.c)],.7,.9,{min=2.8,max=7.0}); fai.call([G[w]],.62,.55,{min=0.0,max=6.0,fury=1,peso=.7}); return o

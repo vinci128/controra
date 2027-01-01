@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var seg:Segni; var persa:Node3D; var chi=null; var modelli:={}
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var persa:Node3D; var chi=null; var modelli:={}
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
@@ -65,8 +65,8 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; tes=null; seg=null; persa=null
-	if g.S==null: return
+	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; peso=null; tes=null; seg=null; persa=null
+	if g.S==null or g.vi: return # in sogno ci sono solo le cose del sogno
 	for i in D.items.size():
 		var q=D.items[i]
 		if Terreno.zona_di(q[1])!=g.zona or S().items.has(i): continue
@@ -161,6 +161,7 @@ func posa_tesoro():
 	var q:Dictionary=D.tesoro
 	if tes or Gente.passi(self,"folletto")!=3 or Terreno.zona_di(q.z)!=g.zona: return
 	tes=_posa(q.x,q.z); var m:=MeshInstance3D.new(); m.mesh=modello("tesoro"); m.rotation=Vector3(.35,.4,.2); tes.add_child(m); tes.add_child(alone(Color(1,.8,.3),1.0,3.4))
+func sveglia_peso(): peso=Peso.new(); add_child(peso); peso.siede(self)
 func scava():
 	tes.visible=false; tes=null; Gente.avanza(self,"folletto",5); g.sfx("pick"); g.polvere(g.P.position,16); S().tears+=int(D.tesoro.n); fiasca(); g.msg("Un'olla piena, sepolta chissà da chi: %d lacrime e un'ampolla d'olio in più."%int(D.tesoro.n),6); g.salva()
 # la gatta degli ulivi si fa riconoscere
@@ -190,6 +191,7 @@ func disegna(dt:float):
 	for q in rel: q.m.position.y=.66+sin(T*2.2)*.06
 	if persa: persa.get_child(0).rotation.y=T*2
 	if foll: foll.disegna(dt)
+	if peso: peso.disegna(dt)
 	if seg: seg.disegna(dt)
 	for n in gatte: n.disegna(dt)
 	if is_instance_valid(berte) and not S().boss.get("diomede",false):
@@ -200,12 +202,14 @@ func disegna(dt:float):
 		a.yaw=lerp_angle(a.yaw,a.verso(P) if d<6 else float(q.q.yaw),1-exp(-dt*4)); a.disegna(dt,dt,1)
 func regole(dt:float):
 	if foll: foll.regole(dt)
+	if peso: peso.regole(dt)
 	for n in gatte.duplicate(): n.regole(dt)
 	for q in gen:
 		var d:=d2(q.q.x,q.q.z)
 		if d<.85 and d>.01: g.P.spingi((g.P.position.x-q.q.x)/d*(.85-d),(g.P.position.z-q.q.z)/d*(.85-d))
 # ---- cosa si puo' fare qui ----
 func azione():
+	if g.vi: return g.vi.azione()
 	var a=null; var s:=S(); var m:=2.6
 	if g.boss==null:
 		for q in pag:
@@ -229,6 +233,7 @@ func azione():
 			for n in gatte:
 				if n.ferma and d2(n.position.x,n.position.z)<2.2: a=["Accarezza la gatta",rivela.bind(n)]
 	if foll and foll.azione(): a=foll.azione()
+	if peso and peso.azione(): a=peso.azione()
 	if seg and seg.azione(): a=seg.azione()
 	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=["Scava",scava]
 	for q in rel:
@@ -357,6 +362,6 @@ func parla(q):
 	if q.a.tipo!="mena": q.a.an.fermo=&"Idle_Talking"; q.a.an.stacca(.3)
 	var d:Dictionary=Gente.dice(self,q.q.id); d.n=q.q.n; g.mira=null; g.P.vis.visible=false; g.M.dialogo(d)
 func saluta():
-	if chi: chi.an.fermo=&"Idle_FoldArms" if chi.tipo=="mena" else &"Idle"; chi.an.stacca(.4)
+	if is_instance_valid(chi) and chi and not chi.has_meta("seduto"): chi.an.fermo=&"Idle_FoldArms" if chi.tipo=="mena" else &"Idle"; chi.an.stacca(.4)
 	chi=null; g.torna(); g.salva()
 func lacrime(n:int): S().tears+=n; g.msg("%d lacrime."%n)
