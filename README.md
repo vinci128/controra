@@ -45,7 +45,7 @@ In locale: `strumenti/prepara-motore.sh` scarica Godot e i modelli di esportazio
 ## Prove
 In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno schermo virtuale, con una cartella dati a parte. Servono `kwin_wayland` e una scheda video.
 
-- `strumenti/prove/tutte.sh` le lancia tutte, due alla volta (circa 8 minuti).
+- `strumenti/prove/tutte.sh` le lancia tutte, due alla volta (circa 20 minuti).
 - `strumenti/prove/prova.sh <nome> [variante]` ne lancia una. Foto e registro restano in `/tmp/controra-prove/`. Con `TUTTO=1` stampa ogni controllo.
 
 | Prova | Cosa controlla |
@@ -70,6 +70,7 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `zaino` | vesti, amuleti, aspetto, tempra, casse, bestiario, schede dello zaino |
 | `mini <tipo,tipo>` | mini boss: risveglio, metà vita, ritirata, premio |
 | `comandi` | tastiera, controller, tasti riassegnati, comandi doppi, menu |
+| `varianti [zone]` | la stessa specie in un altro posto: nome, corpo, mosse in più |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
 | `buchi [zone]` | pavimento sotto i piedi, terreno di fianco alle vie, ostacoli che si attraversano (senza schermo) |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |

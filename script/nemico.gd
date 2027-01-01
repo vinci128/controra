@@ -1,14 +1,19 @@
 class_name Nemico extends Attore
 var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
-var modo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
+var modo:=""; var colpo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
 # Il viaggio si fa piu' duro e piu' generoso verso sud
 static func grado(z:float)->int: return 1 if z>3500 else 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d=Mosse.T[tp]; id=i; capo=cp; var bim:=tp=="scazzamurill"; if bim and gioco.ha("zucchetto"): figura="scalzo"
+	var va:Dictionary={} if cp else Terreno.gioco().varianti.get(tp+"@"+Terreno.zona_di(p.z),{}); if va: figura=tp+"@"+Terreno.zona_di(p.z); colpo=va.get("tinta","")
 	crea(gioco,tp,d.scale*(1.16 if cp else 1.0),"-" if bim else tp); if bim: Folletto.misure(self)
 	boss=d.has("boss"); G=0 if boss else grado(p.z); var ng:float=g.S.ng if g.S else 0
 	if tp!="pietra" and tp!="pizzomunno" and tp!="cavaliere" and boss==false: mat.set_shader_parameter("tinta",Color.WHITE)
 	d=d.duplicate()
+	if va: # la gente di un altro posto: numeri, mosse e portamento suoi
+		d.merge(va.num,true); d.n=va.n; var to:Array=va.get("togli",[]); var L:=[]
+		for k in d.atk.size(): if not float(k) in to: L.append(d.atk[k])
+		d.atk=L+va.piu; if va.has("stile"): d.stile=d.get("stile",{}).merged(va.stile,true)
 	if capo: d.stag=d.stag*1.4; d.heavy=1; mat.set_shader_parameter("tinta",Vector3(1.25,.66,.56))
 	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return not A.has("g") or G>=A.g or capo or ng>0)
 	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.35); tk=(1+.4*G)*(3.0 if capo else 1.0)

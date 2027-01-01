@@ -7,11 +7,11 @@ Obiettivo: cambiare lama deve cambiare il modo di giocare; Calena e la Foresta U
 - [x] 2. Storia di Calena e della Foresta Umbra: `script/segni.gd` (ceri, campanaccio, frati in fila, gregge), dialoghi in `gente.gd`, posti in `segni` di `gioco.json`. Prova: `vicende`. Da giocare.
 - [x] 2b. Mosse, portamento e passo diversi per ogni nemico, mini boss e boss (figure in `Mosse.FIG`, `stile` e `atk` in `et` di `gioco.json`); mappe senza buchi (prova `buchi`). Da giocare.
 - [x] 2c. Il sogno: sedie solo sui paesi, pelle del montone (`visione.gd`), peso sul petto (`peso.gd`), miraggio (`aria.gd`). Prova: `visioni`. Da giocare.
-- [ ] 3. Varianti dei nemici fra una zona e l'altra.
+- [x] 3. Varianti dei nemici: `varianti` di `gioco.json`, pezzi addosso in `Corpo.segno()`. Prova: `varianti`. Da giocare.
 - [x] 4. Finale: lo scazzamurill è l'ultimo boss (`script/sogno.gd`, zona `sogno`), due scelte in `npc.finale`. Prove: `finale`, `boss scazzamurill`. Da giocare.
 - [x] 4b. Croce direzionale (due lame, tre oggetti), filo tolto, oggetti e icone in 3D (`modelli.gd`, `icone.gd`), compenetrazioni (`ingombro()` in `costruttore.gd`). Da giocare.
-- [ ] 5. Scatti isolati fino a 47 ms: trovare la causa.
-- [ ] 6. Numero di versione, prove intere, pacchetti.
+- [x] 5. Scatti: il picco da 47 ms era la lettura delle zone in sottofondo appena partiti (ora si aspetta al buio, `Gioco._anticipa()`), quello da 67 ms la prima apertura del taccuino (ora 25, `Specchio.scalda()`). In combattimento il massimo misurato è 16,5 ms.
+- [x] 6. Numero di versione, prove intere, pacchetti.
 
 ## Il finale: fonti e invenzioni
 - **Vero**: lo scazzamurill è l'anima di un bambino morto senza battesimo, porta un berretto rosso e si siede sul petto di chi dorme (fonti in `idee.md`).
@@ -25,3 +25,6 @@ Danno al secondo coi soli Colpi, dalle mosse in `gioco.json` (tra parentesi, pri
 - **Vero**: Calena è sempre chiusa e apre solo l'8 settembre, quando i peschiciani ci vanno in processione ([FAI](https://fondoambiente.it/luoghi/abbazia-di-kalena)). Nella foresta passavano boscaioli, carbonai, pastori e briganti ([opuscolo](https://rgpbio.it/wp-content/uploads/2021/08/OPUSCOLO-FORESTA-UMBRA_Optimizer.pdf)).
 - **Inventato**: Fra' Matteo, i tre ceri, Nunziata e i suoi dodici, il campanaccio rubato. Leggende proprie dei due luoghi ne abbiamo cercate e non ne abbiamo trovate.
 - **Conseguenze**: dopo l'otto settembre a Calena non ci sono più frati nemici e la porta grande è aperta (`Gente.via()`, `Gente.otto()`). Col campanaccio a Nunziata spariscono i masnadieri, col pastore tornano le pecore. Le scelte restano in `npc.campanaccio` (2 pastore, 3 Nunziata), pronte per i finali.
+
+## Dopo la 3.1
+- Accorciare le prove (chiesto il 2027-01-01): 61 prove, circa 20 minuti due alla volta, quasi tutte in tempo reale. Portare `Engine.time_scale` a 2 o più dove la precisione non conta (boss e nemici lo fanno già), e accorpare quelle brevi, perché ogni prova riapre il gioco.

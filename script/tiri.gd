@@ -6,6 +6,7 @@ func pulisci():
 	L=[]
 static func tinta(e)->Array:
 	if e==null: return ["acqua",Color(.2,.9,1.6)]
+	if e is Nemico and e.colpo!="": return {acqua=["acqua",Color(.15,.8,1.5)],brace=["brace",Color(1.7,.5,.12)],pietra=["pietra",Color(1.5,.55,.18)]}[e.colpo]
 	if e.tipo in ["pizzomunno","pietra","galeotto","cavaliere","rotari","orco","carceriere"]: return ["pietra",Color(1.5,.55,.18)]
 	if e.tipo=="scazzamurill": return ["sedia",Color(1.7,.36,.3)]
 	if e.tipo=="calcante": return ["brace",Color(1.1,.5,1.9)]

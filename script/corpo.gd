@@ -58,17 +58,26 @@ const B:={ # cam camicia, gil busto, fas fascia, cal calzoni, sti scarpe, pel pe
  rocco={cam=0xf0ebe0,gil=0x4a3a35,fas=0xc4281e,cal=0x3a2e2c,sti=0x1c1412,pel=0xb98260,cin=0xb98260,gonf=1.2},
  campanaro={cam=0x7a6a50,gil=0x4a3f33,fas=0x3a4a5a,cal=0x3f362d,sti=0x241c16,pel=0xc08d6a,cin=0xc08d6a,K=1.05,pancia=1},
  donato={cam=0xe4dccb,gil=0x3d4a5c,fas=0x2f5f8f,cal=0x3d4a5c,sti=0x2a211c,pel=0xa8704e,cin=0xa8704e,K=1.06,gonf=1.1}}
-static func C(h:int)->Color: return Geo.col(h)
+static var cambi:={} # colori scritti nei pezzi, scambiati per la variante che si sta facendo
+static func C(h:int)->Color: return Geo.col(cambi.get(h,h))
+# "specie@zona": la stessa gente, vestita e armata come il posto (varianti in gioco.json)
+static func base(tipo:String)->Dictionary:
+	if not "@" in tipo: return B[tipo]
+	var d:Dictionary=B[tipo.get_slice("@",0)].duplicate(); var q:Dictionary=Terreno.gioco().varianti[tipo].col
+	for k in q: d[k]=Color(q[k][0],q[k][1],q[k][2]) if k=="occhi" else int(q[k])
+	return d
 var g:Geo; var sk:Skeleton3D; var t:String; var K:=1.0; var c:={}; var H:Dictionary; var irr:=0.0
 static var fatti:={}; static var lame:={}
 static func fai(s:Skeleton3D,tipo:String)->Dictionary:
-	if not fatti.has(tipo): fatti[tipo]=Corpo.new(s,tipo).crea()
-	var d:Dictionary=B[tipo]; var mat:=ShaderMaterial.new(); mat.shader=load("res://shader/personaggio.gdshader"); mat.set_shader_parameter("pietra",1.0 if d.has("pietra") else 0.0); mat.set_shader_parameter("occhi",d.get("occhi",Color(1,1,1))); mat.set_shader_parameter("pelle",Color.hex((int(d.pel)<<8)|255))
+	if not fatti.has(tipo):
+		if "@" in tipo: var q:Dictionary=Terreno.gioco().varianti[tipo].cambi; for k in q: cambi[k.hex_to_int()]=q[k].hex_to_int()
+		fatti[tipo]=Corpo.new(s,tipo).crea(); cambi={}
+	var d:Dictionary=base(tipo); var mat:=ShaderMaterial.new(); mat.shader=load("res://shader/personaggio.gdshader"); mat.set_shader_parameter("pietra",1.0 if d.has("pietra") else 0.0); mat.set_shader_parameter("occhi",d.get("occhi",Color(1,1,1))); mat.set_shader_parameter("pelle",Color.hex((int(d.pel)<<8)|255))
 	var mi:=MeshInstance3D.new(); mi.name="Corpo"; mi.mesh=fatti[tipo]; mi.material_override=mat; s.add_child(mi); mi.skin=s.create_skin_from_rest_transforms(); mi.skeleton=NodePath("..")
 	return {mesh=mi,mat=mat}
-var D0:Dictionary; var S_ # corpo di base, e per il brigante la partita: aspetto e vesti
+var vt:=""; var D0:Dictionary; var S_ # corpo di base, e per il brigante la partita: aspetto e vesti
 func _init(s:Skeleton3D,tipo:String,S=null):
-	sk=s; t=tipo; S_=S if S else Salva.nuova() if tipo=="brigante" else null; D0=base_brigante(S_) if S_ else B[t]; var d:Dictionary=D0; g=Geo.new(true,hash(t)); g.fine=true; g.varia=.07 if d.has("pietra") else .045; K=d.get("K",1.0); irr=.03 if d.has("pietra") else 0.0
+	sk=s; t=tipo.get_slice("@",0); vt=tipo; S_=S if S else Salva.nuova() if tipo=="brigante" else null; D0=base_brigante(S_) if S_ else base(tipo); var d:Dictionary=D0; g=Geo.new(true,hash(t)); g.fine=true; g.varia=.07 if d.has("pietra") else .045; K=d.get("K",1.0); irr=.03 if d.has("pietra") else 0.0
 	for k in ["cam","gil","fas","cal","sti","pel","cin"]: c[k]=C(d[k])
 	H=w({Head=1})
 func w(d:Dictionary)->Dictionary:
@@ -114,6 +123,7 @@ func crea()->ArrayMesh:
 	corpo()
 	if not t in ["elefante","serpe","cavalletta","locusta","folletto","scalzo","scazzamurill","piccolo"]: sartoria()
 	if has_method("v_"+t): call("v_"+t)
+	if "@" in vt: segno(Terreno.gioco().varianti[vt].segno)
 	return g.mesh()
 func corpo():
 	var d:Dictionary=D0; var donna:=d.has("donna"); var pan:=d.has("pancia"); var mag:=d.has("magro"); var st:=d.has("pietra"); var vi:=.8 if donna else .86 if mag else 1.0; var pz:=.035 if pan else 0.0; var se:=.022 if donna else 0.0
@@ -327,6 +337,32 @@ func v_pizzomunno():
 		g.tubo([R(Vector3(sin(a)*.05,1.815,cos(a)*.06-.01),.02,.02,c.cam),R(Vector3(sin(a)*.095,1.73,cos(a)*.115-.015),.02,.02,c.cam),R(Vector3(sin(a)*.1,1.6-.05*(i%3),cos(a)*.11-.03),.006,.006,c.cam)],4)
 	for s in [-1,1]:
 		for i in 4: g.sasso(T(s*(.17+i*.03),1.5-i*.028,-.06,i,s*i).scaled_local(Vector3(.1,.05,.105)*(1-i*.1)),c.cam,1,.2,i+s*9,w({("upperarm_"+("l" if s>0 else "r")):.6,("clavicle_"+("l" if s>0 else "r")):.4}))
+func segno(k:String): # quello che una variante ha addosso in piu'
+	var sp:=w({spine_03=1}); var pe:=w({pelvis=1})
+	match k:
+		"capperi","foglie":
+			var V:=[C(0x6f8a4a),C(0x8aa05a),C(0x55703c)] if k=="capperi" else [C(0x6a7a34),C(0x8a6a2a),C(0x4f6430)]
+			for i in 26: var a:=g.rng.randf()*TAU; var y:=g.rng.randf_range(1.22,1.5); g.sasso(T(sin(a)*.21*K,y,cos(a)*.15*K-.03,i,a).scaled_local(Vector3(.06,.018,.045)),V[i%3],0,.25,i,sp)
+			for i in 9: var a:=i*.7; g.sasso(T(sin(a)*.13,1.8+.03*(i%3),cos(a)*.13,i,a).scaled_local(Vector3(.055,.016,.04)),V[i%3],0,.25,i,H)
+			if k=="capperi": for i in 5: var a:=i*1.3; g.sasso(T(sin(a)*.17*K,1.44,cos(a)*.15*K).scaled_local(Vector3.ONE*.026),C(0xf0e6f0),1,0,0,sp)
+		"sacco":
+			g.sasso(T(-.2*K,.98,.08).scaled_local(Vector3(.12,.16,.13)),C(0xb09a6c),1,.12,3,pe); asta(Vector3(-.2*K,1.1,.06),Vector3(.13,1.48,.05),.018,C(0x6a5232),sp,-1,4)
+			for i in 7: g.sasso(T(-.2*K+.02*(i%3),1.12,.06+.02*(i%4)).scaled_local(Vector3.ONE*.022),C(0xe0c060),0,0,i,pe)
+		"alghe": alghe(20,0x4f7a5c); for i in 6: var a:=i*TAU/6; g.sasso(T(sin(a)*.19*K,1.2+.05*(i%3),cos(a)*.14*K).scaled_local(Vector3(.035,.035,.02)),C(0xd8cfc0),0,.2,i,w({spine_01=1}))
+		"rete": rete(7,0xb09a6a); for i in 7: var a:=i*TAU/7; g.sasso(T(sin(a)*.24*K,1.14,cos(a)*.19*K-.02).scaled_local(Vector3.ONE*.03),C(0xb07a42),1,0,0,w({spine_02=1}))
+		"lampada":
+			var p:=Vector3(-.24*K,.98,.1); g.tubo([[p+Vector3(0,-.11,0),Vector3(.065,0,0),Vector3(0,0,.065),C(0x2c2622),pe],[p+Vector3(0,-.07,0),Vector3(.06,0,0),Vector3(0,0,.06),C(0x2c2622),pe]],8); g.sasso(T(p.x,p.y,p.z).scaled_local(Vector3(.045,.07,.045)),Color(1,.8,.4,0),1,0,0,pe)
+			g.tubo([[p+Vector3(0,.07,0),Vector3(.07,0,0),Vector3(0,0,.07),C(0x2c2622),pe],[p+Vector3(0,.13,0),Vector3(.02,0,0),Vector3(0,0,.02),C(0x2c2622),pe]],8); for i in 4: var a:=i*TAU/4; asta(p+Vector3(sin(a)*.06,-.07,cos(a)*.06),p+Vector3(sin(a)*.06,.07,cos(a)*.06),.008,C(0x2c2622),pe,-1,4)
+		"palla":
+			var ca:=w({calf_r=1}); toro(T(-.09*K,.16,-.01,PI/2),.075,.018,10,C(0x3a3734),ca); for i in 5: toro(T(-.13*K-.045*i,.13-.012*i,-.05,0,PI/2*(i%2)),.028,.009,6,C(0x4a4642),ca)
+			g.sasso(T(-.4*K,.11,-.06).scaled_local(Vector3.ONE*.11),C(0x35322f),2,0,0,ca)
+		"mattoni": for i in 12: var a:=g.rng.randf()*TAU; var y:=g.rng.randf_range(1.05,1.46); g.scatola(T(sin(a)*.2*K,y,cos(a)*.15*K-.03,0,a,g.rng.randf_range(-.4,.4)),Vector3(.11,.05,.05),[C(0xb08a6a),C(0xd8d0c0),C(0xa87a5c)][i%3],sp if y>1.25 else w({spine_01=1}),.9)
+		"stola":
+			for s in [-1,1]:
+				for i in 7: var u:=i/6.0; g.scatola(T(s*lerpf(.1,.085,u)*K,lerpf(1.46,.72,u),(.13+.07*u)*K),Vector3(.065,.14,.014),C(0xd8b45a) if i%3==2 else C(0xb3261e),w({spine_03=maxf(0,1-u*2)+.001,pelvis=minf(1,u*2)+.001}))
+		"croce": g.scatola(T(0,1.24,.155*K),Vector3(.03,.17,.016),C(0xc9a04a),w({spine_02=1})); g.scatola(T(0,1.27,.157*K),Vector3(.1,.03,.016),C(0xc9a04a),w({spine_02=1}))
+		"nastri":
+			var V:=[C(0xb3261e),C(0x2f6f8f),C(0xd0a040),C(0x4a7a3a)]; for s in [-1,1]: for i in 4: asta(Vector3(s*(.2+.012*i),1.5,-.06+.03*i),Vector3(s*(.27+.02*i),1.14-.05*(i%2),-.1+.06*i),.016,V[i],w({("upperarm_l" if s>0 else "upperarm_r"):.5,"spine_03":.5}),.004,4)
 func v_contadino():
 	bretelle(C(0x3f2c22)); gonna(c.cal,c.cal.darkened(.1),1.0,.76,Vector2(.15,.12),Vector2(.185,.15),{n=12,f=3,frangia=.05}); var P:=C(0xc9a85e); var P2:=C(0xb8924a)
 	g.tubo([R(Vector3(0,1.742,0),.1,.115,P),R(Vector3(.005,1.735,.0),.27,.27,P2),R(Vector3(.005,1.75,.0),.262,.262,P),R(Vector3(0,1.765,-.004),.112,.125,C(0x5a3526)),R(Vector3(0,1.79,-.004),.108,.12,P),R(Vector3(0,1.87,-.01),.09,.098,P2),R(Vector3(0,1.9,-.01),.05,.055,P)],14,true,true,.035)

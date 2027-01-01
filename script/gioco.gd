@@ -23,7 +23,7 @@ func _ready():
 	for i in 20: var v:=AudioStreamPlayer3D.new(); v.bus=&"Effetti"; v.unit_size=9; v.max_distance=48; v.panning_strength=1.4; v.attenuation_filter_cutoff_hz=20500; add_child(v); voci3.append(v)
 	for i in 16: var v:=AudioStreamPlayer.new(); v.bus=&"Effetti"; add_child(v); voci.append(v)
 	for n in MUSICHE: mus[n]=_brano("musica_"+n)
-	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); so=Sogno.new(); so.g=self; add_child(so); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); add_child(Icone.new()); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
+	cicale=_brano("cicale"); cicale.bus=&"Effetti"; mare=_brano("mare"); mare.bus=&"Effetti"; vento=_brano("vento"); vento.bus=&"Effetti"; P=Giocatore.new(); add_child(P); so=Sogno.new(); so.g=self; add_child(so); hud=load("res://script/hud.gd").new(); hud.g=self; add_child(hud); add_child(Icone.new()); Specchio.scalda(self); M=load("res://script/menu.gd").new(); M.g=self; add_child(M)
 	get_tree().auto_accept_quit=false
 	volume(); entra("terra"); P.nasci(self); ST=Strummolo.new(); add_child(ST); ST.crea(self); titolo(); schermo_pieno(Salva.O.pieno and not prova())
 func _brano(n:String)->AudioStreamPlayer:
@@ -56,12 +56,15 @@ func entra(n:String):
 func _base()->Dictionary: return {e=amb.tonemap_exposure,s=soleN.light_energy,c=soleN.light_color,f=amb.fog_light_color,v=amb.volumetric_fog_albedo,a=amb.ambient_light_energy,n=amb.fog_density}
 func _carica(n:String)->PackedScene:
 	var f:="res://scene/zone/%s.tscn"%n; return ResourceLoader.load_threaded_get(f) if chieste.has(n) else load(f)
-# le altre zone si leggono in sottofondo, una alla volta, mentre si gioca
+# le altre zone si leggono in sottofondo, una alla volta. Leggerle fa scattare il gioco: chi parte subito aspetta al buio, al massimo 4 secondi
+var pronte:=false; var buio:=0.0
 func _anticipa():
+	if pronte: return
 	for n in ["peschici","segrete","vieste","tremiti","monte","terra","salento","calena","umbra","sogno"]:
 		if cache.has(n): continue
 		if not chieste.has(n): chieste[n]=1; ResourceLoader.load_threaded_request("res://scene/zone/%s.tscn"%n); return
 		if ResourceLoader.load_threaded_get_status("res://scene/zone/%s.tscn"%n)==ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+	pronte=true
 func _braci(f:Node3D): # una focara spenta si deve vedere da lontano, anche al buio
 	var s:=Sprite3D.new(); s.name="Braci"; var t:=GradientTexture2D.new(); t.fill=1; t.fill_from=Vector2(.5,.5); t.fill_to=Vector2(1,.5); t.width=64; t.height=64; t.gradient=Gradient.new(); t.gradient.offsets=PackedFloat32Array([0,.25,1]); t.gradient.colors=PackedColorArray([Color(1,.5,.2,.9),Color(.9,.25,.06,.4),Color(.5,.05,0,0)]); s.texture=t; s.pixel_size=.022; s.billboard=1; s.position.y=.42; s.shaded=false; s.render_priority=1; s.modulate=Color(1.6,1.2,1); f.add_child(s); var l:=OmniLight3D.new(); l.name="LuceBraci"; l.light_color=Color(1,.38,.12); l.light_energy=.9; l.omni_range=3.5; l.position.y=.5; f.add_child(l)
 func aggiorna_fuochi():
@@ -273,7 +276,7 @@ func grado_di(t:String)->int: # 0 mai visto, 1 visto, 2 battuto, 3 studiato, 4 c
 	return 1 if n<1 else 4 if n>=NOTO or raro else 3 if n>=STUDIO else 2
 func conosci(e):
 	var a:=grado_di(e.tipo); S.best[e.tipo]=int(S.best.get(e.tipo,0))+1; var b:=grado_di(e.tipo)
-	if b>a and b>1 and not e.boss: hud.pagina(("%s: ora sai come si batte" if b==3 else "%s: lo conosci, gli fai più male" if b==4 else "Nuova creatura: %s")%e.d.n); M.pagU="best "+e.tipo
+	if b>a and b>1 and not e.boss: hud.pagina(("%s: ora sai come si batte" if b==3 else "%s: lo conosci, gli fai più male" if b==4 else "Nuova creatura: %s")%Terreno.gioco().et[e.tipo].n); M.pagU="best "+e.tipo
 func inizia_boss(t:String):
 	for e in E: if e.tipo==t and e.st!="dead": boss=e
 	if boss==null: return
@@ -418,7 +421,8 @@ func _physics_process(dt:float):
 	for q in pr: q[1].call()
 func _process(dt:float):
 	dt=minf(dt,.05); nero=move_toward(nero,neroT,dt*2.4)
-	if passo_f!=null and nero>=1: var f0:Callable=passo_f; passo_f=null; neroT=0; f0.call()
+	if passo_f!=null and nero>=1 and not pronte and buio<4: buio+=dt
+	elif passo_f!=null and nero>=1: var f0:Callable=passo_f; passo_f=null; neroT=0; f0.call()
 	svuota_coda(); _anticipa(); hud.queue_redraw(); musica(dt)
 	if modo=="pausa": return
 	var gi:=modo=="gioco"; if gi: leggi(dt)

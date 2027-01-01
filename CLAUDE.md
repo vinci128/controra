@@ -11,7 +11,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - Prova veloce, senza finestra: `CONTRORA_DATI=<cartella temporanea> CONTRORA_PROVA=1 strumenti/motore/godot --headless --path . --quit-after 300`. Contano gli errori di script. Con `--quit-after` qualche avviso all'uscita su suoni ancora in uso è normale; chiudendo dal gioco (`Gioco.esci()`) non deve restare niente.
 - Dopo aver aggiunto risorse o `class_name`: `strumenti/motore/godot --headless --path . --import`.
 - Pacchetti Windows e Linux: `strumenti/esporta.sh`, risultato in `dist/`.
-- Prove automatiche: `strumenti/prove/tutte.sh` (circa 8 minuti, meglio in sottofondo) o `strumenti/prove/prova.sh <nome> [variante]`. Elenco nel README. Dopo una modifica bastano quelle che la riguardano.
+- Prove automatiche: `strumenti/prove/tutte.sh` (circa 20 minuti, meglio in sottofondo) o `strumenti/prove/prova.sh <nome> [variante]`. Elenco nel README. Dopo una modifica bastano quelle che la riguardano.
 
 ## Attenzione
 - **Partita dell'utente**: sta in `~/.local/share/godot/app_userdata/Controra`. Nelle prove impostare sempre `CONTRORA_DATI` su un'altra cartella esistente. Non toccare nemmeno `~/.config/Controra`, la partita della versione Three.js.
@@ -34,6 +34,7 @@ Godot non è nel PATH: si usa `strumenti/motore/godot` (fuori dal repo).
 - **Il terreno percorribile non viene dalle mesh**: sta in `dati/griglia_*.bin` (distanza dal bordo, cancello, quota). Spostare la geometria in una scena non cambia dove si cammina.
 - **Le musiche** (`suoni/musica_*.ogg`) nascono da `strumenti/musica.py`: si cambia lì e si rende di nuovo il brano (`python3 strumenti/musica.py <nome>`, poi `--import`). I due strati di un brano devono restare lunghi uguali. Solo melodie tradizionali, con la fonte in `note/musiche.md`; garganiche sul Gargano.
 - **Le visioni** (i sogni nella pelle del montone) usano le zone che ci sono già: `visioni` e `visione_luce` in `gioco.json`, `script/visione.gd`. Il mondo è allo specchio (`shader/visione.gdshader`), quindi comandi e punti sullo schermo si girano: usare `Gioco.su_schermo()`, non `cam.unproject_position()`.
+- **Le varianti** dei nemici sono in `varianti` di `gioco.json`, chiave `specie@zona`: `col` e `cambi` (colori), `segno` (pezzo in `Corpo.segno()`), `num`, `piu`/`togli` (mosse). `e.tipo` resta quello della specie, quindi taccuino e salvataggi non cambiano; i capi non hanno varianti.
 - **Il finale** è in `script/sogno.gd`: dopo Leucasia si dorme da Mena e si va nella zona `sogno`, che nasce da `strumenti/costruisci_sogno.gd` (stessa regola: rilanciarlo riscrive la scena) e non ha focare. `npc.finale` 1 nome, 2 restare. Il boss cambia taglia con `taglie` e `portata` in `et`.
 - **Oggetti da raccogliere e icone** sono modelli di `script/modelli.gd`; `script/icone.gd` li fotografa all'avvio. Un oggetto nuovo va aggiunto lì.
 - **Barche, anfore, carretti, pozzi**: i costruttori stampano `TOCCA ...` (`ingombro()` in `costruttore.gd`) quando tagliano un muretto o si toccano: va risolto.

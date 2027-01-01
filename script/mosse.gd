@@ -46,6 +46,8 @@ static func carica():
 		if k!="l": for A in (G[k] if G[k] is Array else [G[k]]): pronta(A)
 	for n in T:
 		for A in T[n].atk: pronta(A)
+	for n in D.varianti:
+		for A in D.varianti[n].piu: pronta(A)
 	FURIA=pronta({min=0.0,max=6.0,fury=1,hits=[{t=1.1,k="affondo",adv=3.6,m=1.5},{t=1.75,k="spin",adv=.8,arc=1.6}],dur=2.5})
 	BALZO=pronta({min=0.0,max=9.0,hits=[{t=.34,k="indietro",adv=-3.0,finta=1}],dur=.62}); EXEC=pronta({hits=[{t=.5,k="leap"}],dur=1.45})
 # i Colpi, il Forte, la corsa e l'Arte di una lama, rallentati quanto basta a leggerli: li usa il doppio

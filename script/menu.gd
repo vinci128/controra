@@ -220,6 +220,10 @@ func _mostra_chi(id:String,forza:=false):
 	testo(lato,q.t if u>1 else "Battila per sapere chi era." if u else "Qualcosa si muove nel sonno di qualcuno, a %s."%q.l,21,CH if u>1 else TEN)
 	if u>2: testo(lato,q.c,21,ORO)
 	elif u==2: testo(lato,"Ancora %d per sapere come si batte."%(g.STUDIO-g.S.best[id]),20,TEN)
+	if u>1:
+		var V:Dictionary=Terreno.gioco().varianti; var L:=[]
+		for k in V: if k.get_slice("@",0)==id: L.append("%s, %s: %s."%[V[k].n,{segrete="nelle segrete",peschici="a Peschici",vieste="a Vieste",tremiti="alle Tremiti",salento="nel Salento",calena="a Calena",umbra="nella foresta"}[k.get_slice("@",1)],V[k].t])
+		if L: testo(lato,"Altrove\n"+"\n".join(L),19,TEN)
 	if u==3: testo(lato,"Ancora %d per conoscerla bene."%(g.NOTO-g.S.best[id]),20,TEN)
 func _s_luoghi(v:Node):
 	var S=g.S; var D=Terreno.gioco(); var nuo:Carta=null; capo(v,"Taccuino","%d pagine su %d"%[S.letti.size(),D.pag.filter(func(p): return p.has("id")).size()]); testo(v,"Le pagine si aggiungono passando vicino ai libri aperti.",21,TEN)

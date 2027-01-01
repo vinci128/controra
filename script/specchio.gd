@@ -7,6 +7,10 @@ func _init(gioco):
 	for q in [[Vector3(-.75,-2.5,0),Color(1,.86,.66),1.5],[Vector3(-.3,.55,0),Color(.55,.62,1),.85]]: var l:=DirectionalLight3D.new(); l.rotation=q[0]; l.light_color=q[1]; l.light_energy=q[2]; v.add_child(l)
 	var k:=OmniLight3D.new(); k.position=Vector3(1.4,2.0,2.4); k.light_color=Color(1,.88,.72); k.light_energy=1.2; k.omni_range=7; v.add_child(k)
 	perno=Node3D.new(); v.add_child(perno); cam=Camera3D.new(); cam.fov=30; v.add_child(cam); var p:=MeshInstance3D.new(); var c:=CylinderMesh.new(); c.top_radius=.72; c.bottom_radius=.8; c.height=.1; c.radial_segments=14; p.mesh=c; p.position.y=-.05; var m:=StandardMaterial3D.new(); m.albedo_color=Color(.2,.14,.17); p.material_override=m; p.name="Base"; v.add_child(p)
+static func scalda(gioco): # la prima volta la scheda video prepara i materiali: meglio all'avvio che aprendo il taccuino
+	if DisplayServer.get_name()=="headless": return
+	var s:=Specchio.new(gioco); s.size=Vector2(8,8); s.position=Vector2(-20,-20); gioco.add_child(s); s.creatura("contadino",true); await gioco.get_tree().process_frame; await gioco.get_tree().process_frame
+	s.creatura("contadino"); await gioco.get_tree().process_frame; await gioco.get_tree().process_frame; s.queue_free()
 func _togli():
 	for n in perno.get_children(): perno.remove_child(n); n.queue_free()
 	mant=null; an=null
