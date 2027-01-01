@@ -77,7 +77,10 @@ func _titolo():
 	testo(v,"In Puglia la campana ha suonato l'una e non ha più suonato le due. Dormono tutti, sotto un sole nero, e quello che sognano è uscito per strada. Tu sei l'unico sveglio, dentro il sonno degli altri.",24,CH,null,760).size_flags_horizontal=0
 	var h:=riga(v); var s=Salva.partita(); var c:bool=s!=null and s.time>5
 	if c: tasto(h,"Continua",func(): g.continua(s); chiudi(),"rosso")
-	tasto(h,"Nuova partita" if c else "Comincia",apri.bind("lama"),"scuro" if c else "rosso"); tasto(h,"La storia",func(): scena(Terreno.gioco().intro,g.titolo)); tasto(h,"Comandi",apri.bind("comandi")); tasto(h,"Opzioni",apri.bind("opzioni")); tasto(h,"Esci",g.esci)
+	tasto(h,"Nuova partita" if c else "Comincia",apri.bind("lama"),"scuro" if c else "rosso"); tasto(h,"La storia",func(): scena(Terreno.gioco().intro,g.titolo)); tasto(h,"Comandi",apri.bind("comandi")); tasto(h,"Opzioni",apri.bind("opzioni")); tasto(h,"Riconoscimenti",apri.bind("crediti")); tasto(h,"Esci",g.esci)
+func _crediti():
+	var v:=pannello("Riconoscimenti"); for q in Terreno.gioco().crediti: capo(v,q[0]); testo(v,q[1],22)
+	var h:=piede(); tasto(h,"Indietro",torna,"rosso"); tasto(h,"Segnala un problema",func(): OS.shell_open("https://github.com/vinci128/controra/issues"))
 func lame(p:Node,f:Callable,ok:=true):
 	var A=Terreno.gioco().armi; var q:=griglia(p,1)
 	var mie:Array=g.S.lame if g.S else Salva.nuova().lame

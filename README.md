@@ -24,6 +24,7 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `strumenti/costruisci_sogno.gd` fa lo stesso per `sogno.tscn`, la piazza sospesa del finale.
 - `strumenti/costruisci_vieste.gd` fa lo stesso per `vieste.tscn`, tranne la spiaggia.
 - `strumenti/costruisci_borgo.gd` (porto e vicoli di Peschici) e `costruisci_cisterna.gd` (galleria della cisterna, nelle segrete) aggiungono un pezzo a una zona che c'è già, in una scena a parte.
+- `strumenti/video/` fa il video di presentazione: `gira.sh <cartella> <ripresa>` registra dal gioco, `monta.py` monta con musica e titoli.
 - `strumenti/costruisci_mondo.gd` rigenera le altre zone dall'esportazione e **sovrascrive** le modifiche fatte a mano.
 
 ## Licenze

@@ -1,6 +1,6 @@
 class_name Sogno extends Node3D
 # Il finale. A Leuca suonano le due e non si sveglia nessuno: la controra la tiene ferma lo scazzamurill, seduto sul petto di tutti. Si dorme sulla sedia di Mena, lo si trova nella piazza sospesa e si gioca.
-# Chi e': il figlio del brigante, lasciato all'una sulla sedia di Mena sette anni fa e mai battezzato. Lo mostra lui, dopo il combattimento (`ricordo` nelle scene).
+# Chi e' lo mostra lui, dopo il combattimento (`ricordo` nelle scene).
 # npc.sogno: 1 ci si e' addormentati, 2 gli si e' parlato. npc.finale: 1 ha avuto un nome, 2 si e' rimasti a giocare. npc.nome: quale
 const NOME="Lo scazzamurill"; const NOMI=["Elia","Michele","Nicola"]; const C0:=Vector2(0,5200); const SEDIA:=Vector2(-29.2,-490.6)
 var g; var a:Attore; var cuoio:Node3D
