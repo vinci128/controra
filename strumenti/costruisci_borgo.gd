@@ -5,7 +5,7 @@ extends "costruttore.gd"
 # Da OpenStreetMap: Piazza del Popolo col Purgatorio, Via Castello, Arco Zaffarano, Vico Bello e Vico Stella, accorciati e ravvicinati perche' il borgo del gioco e' piu' piccolo di quello vero.
 # Le altezze: la Chiesa Madre e' il punto piu' alto del centro storico, poi si scende al Purgatorio e al castello (SRTM: 82, 80 e 56 m). Il mondo di prima aveva il contrario: `LIV` dice di quanto si alza o si abbassa in ogni punto,
 # e prima di costruire si spostano mesh, griglia, erba, foglie e luci. Le case si muovono intere, il terreno si piega. Dislivelli ridotti come le distanze.
-# Inventati: i tornanti di Via Marina (di la' in realta' c'e' la strada carrabile), il cancello in cima, la larghezza delle vie.
+# Inventati: i tornanti di Via Marina (di la' in realta' c'e' la strada carrabile), Vico della Marina, la larghezza delle vie.
 const VG:={x0=-35,z0=-700.0,w=536,h=1601}; const OR:="res://strumenti/origine/peschici/"; const RI:="res://risorse/zone/"; const LAR:=7.0
 var So0:PackedFloat32Array; var So:PackedFloat32Array; var Qo:PackedFloat32Array; var Sn:PackedFloat32Array; var Qn:PackedFloat32Array; var K:=[]; var C:=[]
 const AX:=-56.0; const AZ:=-566.0; const AP:=.3; const AW:=270; const AH:=480 # il terreno di prima, a quadretti
@@ -89,7 +89,9 @@ func forme():
 	strada([[9.5,-549,1.9],[13.5,-540,1.7],[15.4,-524,1.6],[16,-506,1.6],[16.4,-490,1.6],[16.2,-479,1.8]],4.6); di(15.6,-478,3.6,1.8); di(16,-500,4.2,1.6)
 	strada([[14,-541,1.7],[21,-540,1.9],[29,-536,2.0],[40,-528,2.0],[52,-521,2.0],[62,-517,2.0]],3.6); di(63.5,-516.4,4.4,2.1)
 	# Via Marina
-	strada([[15.4,-476.4,1.8],[14.6,-463.5,6.4],[13.4,-452.4,11.0]],3.2); di(12.6,-451.4,2.3,11.2); strada([[12,-452,11.2],[6.4,-457.4,14.6]],3.0); di(5.6,-456.8,2.2,14.8); via(5.2,-456,3.2,-448.6,3.0,14.8,19.4,{passi=24}); di(2.8,-447.2,2.2,19.6); via(1.6,-447,-5.4,-446.6,3.0,19.8,22.3,{passi=13}); via(-3.4,-446.8,-4.4,-446.7,3.0,21.59,21.95,{porta=17})
+	strada([[15.4,-476.4,1.8],[14.6,-463.5,6.4],[13.4,-452.4,11.0]],3.2); di(12.6,-451.4,2.3,11.2); strada([[12,-452,11.2],[6.4,-457.4,14.6]],3.0); di(5.6,-456.8,2.2,14.8); via(5.2,-456,3.2,-448.6,3.0,14.8,19.4,{passi=24}); di(2.8,-447.2,2.2,19.6); via(1.6,-447,-5.4,-446.6,3.0,19.8,22.3,{passi=13}); via(-3.4,-446.8,-4.4,-446.7,3.0,21.59,21.95)
+	# Vico della Marina: dalla scalinata al porto, cosi' Via Marina non e' una strada a parte
+	strada([[5.0,-524.8,9.0],[8.4,-523.2,8.5],[9.6,-512,4.4],[10.6,-505,1.75],[13.6,-501.5,1.62]],3.0)
 	# Via Porta di Basso, Vico Storto, la scala che li unisce
 	strada([[-7.2,-541,5.9],[-13,-544,7.8],[-19.5,-547.2,10.3],[-26,-541.6,13.6],[-29,-530,17.6],[-27.4,-518,21.2],[-22,-510.4,23.4],[-19.8,-503.8,24.6]],3.3); di(-26.6,-541,3.4,13.6)
 	strada([[-8.6,-510.3,14.0],[-14,-511.6,14.9],[-16.4,-521,14.8],[-14,-530,13.6],[-18.6,-537,13.2],[-25,-541.2,13.5]],3.0); via(-16.8,-520.4,-26.6,-518.4,2.8,14.8,21.1,{passi=32})
@@ -143,7 +145,7 @@ func varchi():
 		if j>=0: var h:Vector3=(p[j]+p[(j+1)%3])/2; pila_.append([p[j],h,p[(j+2)%3],p[3]]); pila_.append([h,p[(j+1)%3],p[(j+2)%3],p[3]]); continue
 		nu.append(V.size()); var o:int=p[3]; for e in 3: V.append(p[e]); KC.append(KC[o])
 		da.append(da[o/3])
-	pez[te]=nu; V=alza(V,pez,te)
+	pez[te]=nu; V=alza(V,pez,te); rupe(V,pez[te])
 	# il terreno a quadretti
 	Ah.resize(AW*AH); Ah.fill(-6); Ac.resize(AW*AH); Ac.fill(col(0x9d8b64))
 	for i in pez[te]:
@@ -185,6 +187,7 @@ func varchi():
 	for k in sca: # il quartiere della piazza si rifa', e dalla scalinata vecchia se ne vanno i gradini (restano i vasi) e il cartello che stava in mezzo
 		var a:AABB=sca[k]; var c:=a.get_center()
 		if STRADA.has(k) and not resta(c.x,c.z) and maxf(a.size.x,a.size.z)>.9 or Vector2(c.x+15.8,c.z+474.6).length()<1.5 and a.size.y<3: via_[k]=1
+	for k in sca: if sca[k].get_center().distance_to(Vector3(-16.2,16.4,-383.6))<1.0: via_[k]=1 # il masso d'angolo, senza parete dietro
 	var sosp:=0
 	for k in sca: var c:Vector3=sca[k].get_center(); if Vector2(c.x+9.2,c.z+455.1).length()<.5 and sca[k].size.length()<1.2: via_[k]=1 # il vaso di una finestra che non c'e' piu'
 	for k in sca: # balconi, ringhiere e imposte delle case tolte, se nessuna casa rimasta li tiene
@@ -222,6 +225,14 @@ func varchi():
 		var A:=[]; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX]=v; A[Mesh.ARRAY_NORMAL]=nn; A[Mesh.ARRAY_COLOR]=NC[o]; var m2:=ArrayMesh.new(); m2.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,A); ResourceSaver.save(m2,RI+F[o]+".res",ResourceSaver.FLAG_COMPRESS)
 		originale(F[o]+"_forma.res"); var cp:=ConcavePolygonShape3D.new(); cp.backface_collision=true; cp.set_faces(v); ResourceSaver.save(cp,RI+F[o]+"_forma.res",ResourceSaver.FLAG_COMPRESS)
 	print("case tolte ",case.size(),", pezzi del portone ",tolti)
+# sotto il castello i massi stavano su un piano dritto e la parete rientrava: in alto restavano 4 metri di vuoto. La parete arriva fino a loro
+func rupe(V:PackedVector3Array,L:Array):
+	var tira:=func(t:float)->float: return t if t<0 or t>10 else t*.06 if t<6.5 else lerpf(.39,10,(t-6.5)/3.5)
+	for i in L: for e in 3:
+		var v:=V[i+e]; var p:=v; if v.y>24: continue
+		if v.z>-446: p.x=lerpf(v.x,29.4-tira.call(29.4-v.x),smoothstep(-446,-435,v.z))
+		if v.x>-24 and v.x<34: p.z=lerpf(v.z,-384.0-tira.call(-384.0-v.z),smoothstep(-24,-19,v.x))
+		V[i+e]=p
 func segna_tri(a:Vector3,b:Vector3,c:Vector3): # dove c'e' gia' qualcosa non si costruisce
 	var n:=maxi(1,int(maxf(a.distance_to(b),maxf(b.distance_to(c),c.distance_to(a)))/.3))
 	for i in n+1: for j in n+1-i: var p:=a+(b-a)*(float(i)/n)+(c-a)*(float(j)/n); if not fuori_mappa(p.x,p.z): occ[_i(p.x,p.z)]=1

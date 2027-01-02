@@ -15,6 +15,7 @@ const FIG={
  "trottola":[&"Dance",.08,.17,.3,1.0],"salto":[&"NinjaJump_Start",.03,.9,.95,.97]}
 # quanto si piega e si torce il busto: [avanti in carica, avanti nel colpo, torsione in carica, torsione nel colpo]
 const BUSTO={"falcia":[0.0,.05,-1.0,1.0],"testata":[-.45,.95,0.0,0.0],"frusta":[-.3,.35,-.7,.5],"gancio":[0.0,.1,-.6,.5],"graffio":[-.2,.3,0.0,0.0],"spinta":[-.25,.2,0.0,0.0],"coda":[.15,.3,0.0,0.0]}
+const LANCIA=[-.22,.3,-.85,.35] # le punte dei nemici: busto di fianco e arma tirata indietro, poi dentro. Chi gioca resta svelto
 const GIRA=["spin","trottola","coda"] # il corpo fa un giro intero
 const LUNGO={"salto":.6,"scivola":.5,"testata":.35} # quanto dura lo spostamento, in secondi
 const VUOTI=["cast","canto","indietro","soffio","fuoco","semina"] # gesti che non colpiscono col corpo

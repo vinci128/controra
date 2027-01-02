@@ -53,6 +53,16 @@ def ambienti():
     ogg('mare',np.stack(L,1)); L=[]; d=24; l=banda(rum(d),.05,.35); l/=l.std()
     for c in range(2): x=u(banda(rum(d),120,520))*(1+.45*l)+.35*u(banda(rum(d),480,760,.12))*np.clip(.5+.6*l,0,3); L.append(giro(x,2))
     ogg('vento',np.stack(L,1))
+def campana():  # bronzo grande: i parziali di una campana accordata in minore, che battono e si spengono uno dopo l'altro; poi il mare la rimanda
+    d=9; t=T(d); f0=196.; L=[]
+    for c in range(2):
+        x=np.zeros(len(t))
+        for r,g,dec in ((.5,.55,5.2),(1,1,3.4),(1.183,.8,2.9),(1.506,.35,2.0),(2,.9,2.1),(2.51,.4,1.1),(2.66,.3,1.0),(3.01,.35,.8),(4.17,.28,.5),(5.43,.2,.32),(6.8,.14,.2)):
+            b=.35+.25*r; x+=g*np.exp(-t/dec)*(np.sin(2*np.pi*f0*r*t+c*.4)+.55*np.sin(2*np.pi*(f0*r+b)*t+1.3+c*.9))
+        x*=np.minimum(t/.003,1); x+=.5*u(banda(rum(d),900,6000))*np.exp(-t*55); e=banda(x,90,900)  # il battaglio, e l'eco senza gli acuti
+        for a,g in ((1.15+.06*c,.2),(1.9-.07*c,.1)): i=int(a*S); x[i:]+=g*e[:-i]
+        L.append(x*np.clip((d-t)/2.5,0,1))
+    ogg('campana',np.stack(L,1),.1)
 def leggende():
     s=np.zeros(int(S*1.1))
     for i in range(6): a=int(S*(.02+.145*i)); y=voce(.13,[560+50*(i%2)-28*i,700-30*i,520-28*i],[(900,1),(1900,.8),(3300,.4)],0,.25)*inv(.13,.012,.09); s[a:a+len(y)]+=y*(1-.09*i)
@@ -76,6 +86,6 @@ def uria(): # il muggito del lago, e l'acqua che si chiude sopra la testa
     scrivi('acqua',s*inv(d,.005,.6))
 if __name__=='__main__':
     import sys
-    if len(sys.argv)>1: globals()[sys.argv[1]]() # un gruppo solo: versi, ambienti, leggende, tremiti, baborca, uria
-    else: versi(); ambienti(); leggende(); tremiti(); baborca(); uria()
+    if len(sys.argv)>1: globals()[sys.argv[1]]() # un gruppo solo: versi, ambienti, leggende, tremiti, baborca, uria, campana
+    else: versi(); ambienti(); leggende(); tremiti(); baborca(); uria(); campana()
 

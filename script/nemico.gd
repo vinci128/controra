@@ -1,8 +1,9 @@
 class_name Nemico extends Attore
 var d:Dictionary; var boss:=false; var hp:=1.0; var mx:=1.0; var ai:="idle"; var cd:=.5; var sg:=0.0; var sgt:=0.0; var rdy:=0.0; var side:=1.0; var show:=0.0; var num:=0.0; var inv:=0.0; var exec:=false; var mem:=[]; var gd:=0.0; var casa:Vector3; var yc:=0.0; var pt:=-1.0; var sc:=0.0
-var modo:=""; var colpo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var zampe:Zampe
+var modo:=""; var colpo:=""; var id:=-1; var capo:=false; var G:=0; var dk:=1.0; var tk:=1.0; var lit:=false; var f3:=false; var mini=null; var ph2:=false; var gal:=false; var balzo:=false; var sotto:=false; var tf=null; var avv:=-1; var zampe:Zampe
 # Il viaggio si fa piu' duro e piu' generoso verso sud
-func passo()->int: return mini(6,g.S.boss.keys().filter(func(k): return k!=tipo and g.S.boss[k]).size()) if d.has("cresce") and g.S else 0 # i boss crescono lungo la strada: uno scalino per ogni boss gia' caduto
+func passo()->int: return mini(8,g.S.boss.keys().filter(func(k): return k!=tipo and g.S.boss[k]).size()) if d.has("cresce") and g.S else 0 # i boss crescono lungo la strada: uno scalino per ogni boss gia' caduto
+func crescita()->float: return 1+.14*passo() # quanta vita in piu'; il danno sale meno, e si ferma prima
 static func grado(z:float)->int: return 1 if z>3500 else 2 if z>2950 else 0 if z>=-800 and z<-200 else 1 if z<-800 or z>1600 or z<58 else 2 if z<128 else 3 if z<400 else 4 if z<1108 else 5
 func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 	d=Mosse.T[tp]; id=i; capo=cp; var bim:=tp=="scazzamurill"; if bim and gioco.ha("zucchetto"): figura="scalzo"
@@ -17,7 +18,7 @@ func nasci(gioco,tp:String,p:Vector3,y:float,cp:=false,i:=-1):
 		d.atk=L+va.piu; if va.has("stile"): d.stile=d.get("stile",{}).merged(va.stile,true)
 	if capo: d.stag=d.stag*1.4; d.heavy=1; mat.set_shader_parameter("tinta",Vector3(1.25,.66,.56))
 	d.atk=(d.atk+([Mosse.FURIA] if capo else [])).filter(func(A): return (not A.has("g") or G>=A.g or capo or ng>0) and (not A.has("ng") or ng>0))
-	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6)*(1+.08*passo()); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.5)*(1+.03*passo()); tk=(1+.4*G)*(3.0 if capo else 1.0)
+	mx=d.hp*(1+.09*G)*(1.8 if capo else 1.0)*(1+ng*.6)*crescita(); hp=mx; dk=(1+.06*G)*(1.15 if capo else 1.0)*(1+ng*.5)*(1+.03*mini(6,passo())); tk=(1+.4*G)*(3.0 if capo else 1.0)
 	if tp=="doppio": _specchiati()
 	casa=p; yc=y; metti(p,y); side=1.0 if randf()<.5 else -1.0; an.fermo=&"Idle"
 	var q:Dictionary=d.get("stile",{}); modo=q.get("modo",""); scatti=q.get("scatti",0.0); acc=1.0/scatti if scatti>0 else 0.0 # la prima posa subito
@@ -84,7 +85,7 @@ func emergi():
 func muori():
 	emergi()
 	if tipo=="tarantata" and not ph2: # si rialza, e le zampe escono
-		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6)*(1+.08*passo()); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano="-"; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
+		ph2=true; lit=true; mx=d.hp2*(1+g.S.ng*.6)*crescita(); hp=mx; inv=3; exec=false; set_st("phase"); sg=0; rdy=0; g.brano="-"; g.sfx("bell"); g.scuoti(.8); g.lento=.7; an.azione([[0.0,&"Death01",.2],[1.1,&"Death01",2.3],[1.6,&"LayToIdle",.2],[2.8,&"LayToIdle",1.53]],.1)
 		g.poi(1.6,func(): if st!="dead" and g.boss==self: zampe=Zampe.new(); add_child(zampe); zampe.prepara(self); g.tarantata2(self)); return
 	verso_suo(.78,-6); hp=0; set_st("dead"); exec=false; var L:float=Pose.clip[&"Death01"].l; an.azione([[0.0,&"Death01",0.0],[L*(1.0 if not boss else 1.5),&"Death01",L]],.1); g.lampi.getta(mid(),24,Color(1.2,1.0,.7),3,1.2,-1.5,.03); g.caduto(self)
 func scegli(dd:float,al:float):
@@ -114,7 +115,7 @@ func scegli(dd:float,al:float):
 		if r<=0: return c[i]
 	return c[0]
 func attacca(A,vel:=1.0):
-	mem.push_front(A); mem.resize(mini(mem.size(),4)); g.ult=g.now; tf=null; atk(A,vel)
+	mem.push_front(A); mem.resize(mini(mem.size(),4)); g.ult=g.now; tf=null; avv=-1; atk(A,vel)
 	if A.has("fury") or randf()<(.35 if boss else .5): verso_suo(randf_range(1.0,1.15),-10)
 	if A.hits[0].has("cav"): gal=false
 	if A.has("fury"): suona("fury"); g.consiglio("furia","Bagliore rosso: solo la parata perfetta lo ferma. Oppure allontanati.")
@@ -177,6 +178,8 @@ func regole(dt:float):
 		if gd<=0 or P.st=="dead": libero(.12); cd=.1
 	elif st=="atk":
 		an.ta=t; var A=a; var h=A.hits[hi] if hi<A.hits.size() else null; durante(A,dd,al,dt)
+		if h and h.k=="punta" and avv!=hi and t>h.t-.42: avv=hi; g.lampi.getta(vis.global_transform*sk.transform*sk.get_bone_global_pose(im)*(arma.punta as Vector3) if arma else mid(1.4),7,Color(4,3,1.5),1.2,.3,0,.035) # il ferro luccica: e' il momento di prepararsi
+		if h and hi==0 and h.k=="punta" and t>h.t-.55 and t<h.t-.3: spingi(-sin(yaw)*dt*1.1,-cos(yaw)*dt*1.1) # un passo indietro prima di affondare
 		if h and t<h.t-.16: var k:=dt*(4.2 if hi else 5.5); yaw+=clampf(ang(yaw,al),-k,k)
 		avanza(dt,dd-(.9+scala*.55))
 		while hi<A.hits.size() and t>=A.hits[hi].t:

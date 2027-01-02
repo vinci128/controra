@@ -138,7 +138,7 @@ static func _fai(k:String,o:Geo,m:Geo,v:Geo,l:Geo):
 			for j in 5: var t:=(j+1)/6.0; filo(o,range(0,13,2).map(func(i): return [(P[i][0] as Vector3).lerp(P[i][1],t),.005]),C(0x6f7f30),4)
 			for i in range(1,12): filo(o,[[P[i][0],.0045],[P[i][1]+Vector3(.03,0,0),.003]],C(0x6f7f30),4)
 			palla(o,b+Vector3(-.01,0,0),Vector3(.045,.035,.03),C(0x4a5a20),.2,2)
-		"chiave": # grossa, di prigione, col suo anello
+		"chiave","recinto": # grossa, di prigione, col suo anello
 			var B:=Basis(Vector3.BACK,.5); var K:=C(0x8a7a66); cerchio(m,B*Vector3(0,.25,0),B,.095,.022,K,16,0,TAU,7); for s in [-1,1]: palla(m,B*Vector3(s*.115,.25,0),Vector3.ONE*.028,K,0,0,0)
 			filo(m,[[B*Vector3(0,.17,0),.034],[B*Vector3(0,.145,0),.045],[B*Vector3(0,.12,0),.026],[B*Vector3(0,.08,0),.036],[B*Vector3(0,.05,0),.022],[B*Vector3(0,-.33,0),.022],[B*Vector3(0,-.345,0),.014]],K,9)
 			for e in [[.06,-.26,.1,.035],[.06,-.19,.1,.035],[.045,-.225,.05,.1],[.1,-.3,.03,.045],[.095,-.16,.03,.035]]: cubo(m,B*Vector3(e[0],e[1],0),Vector3(e[2],e[3],.022),C(0x9a8a74),B)

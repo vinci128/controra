@@ -102,7 +102,7 @@ func _pelle(v:Node): # dormire nella pelle del montone nero
 	if not g.ha("pelle"): return
 	var A:=Visione.tutte(); var q:=Visione.qui(g.zona); var n:=A.filter(func(x): return Visione.fatta(g.S,x.id)).size(); capo(v,"La pelle del montone nero","%d di %d"%[n,A.size()])
 	if q and Visione.fatta(g.S,q.id): testo(v,"Qui hai già sognato.",21,TEN); q={}
-	elif q and not Visione.pronta(g.S,q): testo(v,q.d,21,TEN); q={}
+	elif q and not Visione.pronta(g.S,q): testo(v,"%s Prima dormi %s."%[q.d," e ".join(q.dopo.filter(func(k): return not Visione.fatta(g.S,k)).map(func(k): return {piazza="a Peschici",specchio="a Vieste"}[k]))],21,TEN); q={}
 	if q: carta(v,"Dormi nella pelle",q.d,"",func(): chiudi(); g.sogna(q.id),{rosso=true,k="pelle"})
 	elif n<A.size(): testo(v,"Mancano: %s."%", ".join(A.filter(func(x): return not Visione.fatta(g.S,x.id)).map(func(x): return {peschici="Peschici",vieste="Vieste",monte="Monte Sant'Angelo",salento="Otranto"}[x.z])),21,TEN)
 func _livello(k:String):
@@ -289,7 +289,7 @@ func _fine():
 	var h:=riga(v); tasto(h,"Ricomincia, più dura",func(): chiudi(); g.piu_dura(),"rosso"); tasto(h,"Torna al titolo",func(): g.dissolvi(g.titolo)); tasto(h,"Esci dal gioco",g.esci)
 # ---- scene raccontate ----
 static func bb(t:String)->String: return t.replace("<b>","[color=#f0c878]").replace("</b>","[/color]")
-func scena(L:Array,f:Callable): SQ=L; si=-1; sf=f; scr="scena"; pulisci(); g.modo="scena"; g.topo(false); _avanti()
+func scena(L:Array,f:Callable): g.tema=L[0].get("mus",Terreno.zona_di(L[-1].p[1])); SQ=L; si=-1; sf=f; scr="scena"; pulisci(); g.modo="scena"; g.topo(false); _avanti()
 func _avanti():
 	if g.passo_f!=null: return
 	si+=1
@@ -299,6 +299,7 @@ func _quadro():
 	if scr!="scena": return
 	var q=SQ[si]; g.entra(Terreno.zona_di(q.p[1])); g.P.position=Vector3(q.p[0],g.T.quota(q.p[0],q.p[1]),q.p[1]); g.P.vis.visible=false; g.inq={c=Vector3(q.c[0],q.c[1],q.c[2]),g=Vector3(q.g[0],q.g[1],q.g[2])}; g.inqT=0
 	if q.has("b"): g.sfx("bell")
+	for t in q.get("rintocchi",[]): get_tree().create_timer(t).timeout.connect(func(): if scr=="scena" and si<SQ.size() and is_same(SQ[si],q): g.rintocco())
 	if q.has("sedie"): g.aria.scendono(q.sedie,q.has("giu")); g.giornoT=1; if q.has("giu"): g.giorno=.99
 	g.so.raduna(q)
 	pulisci(); velo(.35,.92)

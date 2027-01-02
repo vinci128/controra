@@ -70,6 +70,9 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |
 | `visioni [piazza\|specchio\|albero\|colle\|peso\|monti]` | sogni nella pelle del montone, scazzamurill sul petto, miraggio d'Albania |
 | `porte` | cancelli che si aprono da una parte sola o alla caduta di un boss, lacrime perse in luoghi rifatti, lume nel frantoio |
+| `calate` | scorciatoie che si aprono dal fondo (botole, porte, barche): chiuse da fuori, poi si va e si torna |
+| `cariche` | ogni mossa nemica lascia il tempo di parare; foto della carica di forche e lance |
+| `nodi` | dall'ingresso al boss non si saltano Mena, Cristalda, Dragut, il Carceriere, Piazza Castello e il castello delle Tremiti (senza schermo) |
 | `pupi` | i tre paladini di legno, il puparo, l'occhio di Angelica, la Quarantana |
 | `monte` | Monte Sant'Angelo: frecce che tornano, toro, spada dell'Arcangelo, pietre della grotta |
 | `strummolo` | trottola: lancio, giro, richiamo, tiriteppola, tasti |
@@ -81,5 +84,7 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `varianti [zone]` | la stessa specie in un altro posto: nome, corpo, mosse in più |
 | `pose` | nessun nemico con le braccia aperte, a qualunque distanza |
 | `buchi [zone]` | pavimento sotto i piedi, terreno di fianco alle vie, ostacoli che si attraversano (senza schermo) |
+| `muri [zone]` | il corpo non entra in muri, massi e colonne (senza schermo); li corregge `strumenti/ripara_muri.gd` |
+| `quadri` | ogni quadro della campana e dei finali: niente muri davanti alla telecamera, rintocchi |
 | `raggiungibili`, `percorsi` | oggetti, persone e focare si raggiungono a piedi (senza schermo) |
 | `prestazioni [zone]` | millisecondi per fotogramma, da lanciare da sola |

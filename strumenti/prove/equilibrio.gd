@@ -3,7 +3,7 @@ extends "base.gd"
 # boss che crescono, bagno della lama, partita piu' dura (nemici di altri posti, mosse in piu'), chi si e' aiutato nel finale
 func boss(t:String)->Nemico: var e:=Nemico.new(); G.add_child(e); e.nasci(G,t,Vector3(0,0,5204),PI,false,99); return e
 func prova():
-	nuova(); vai(0,5190); G.popola(); solo(null); G.boss=null; var a:=boss("gargano"); G.S.boss={dama=true,pizzomunno=true,cavaliere=true}; var b:=boss("gargano"); ok("tre boss caduti: +24% di vita",absf(b.mx/a.mx-1.24)<.001 and b.dk>a.dk,[a.mx,b.mx]); G.S.boss.gargano=true; var c:=boss("gargano"); ok("  se' stesso non conta",c.mx==b.mx)
+	nuova(); vai(0,5190); G.popola(); solo(null); G.boss=null; var a:=boss("gargano"); G.S.boss={dama=true,pizzomunno=true,cavaliere=true}; var b:=boss("gargano"); ok("tre boss caduti: +42% di vita",absf(b.mx/a.mx-1.42)<.001 and b.dk>a.dk,[a.mx,b.mx]); G.S.boss.gargano=true; var c:=boss("gargano"); ok("  se' stesso non conta",c.mx==b.mx)
 	ok("nella prima partita niente mosse in piu'",b.d.atk.all(func(x): return not x.has("ng")))
 	for e in [a,b,c]: e.queue_free()
 	G.S.ng=1; G.S.boss={}; var z0:=Engine.time_scale

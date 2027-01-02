@@ -1,6 +1,6 @@
 class_name Cose extends Node3D
 # Cio' che si trova e chi si incontra: oggetti a terra, pagine, oggetti chiave, lacrime perse, passaggi, gente (i dialoghi stanno in gente.gd)
-var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var bab:Baborca; var fio:Fiordaliso; var uri:Uria; var persa:Node3D; var chi=null
+var g; var ogg:=[]; var pag:=[]; var rel:=[]; var gen:=[]; var lam:=[]; var por:=[]; var cal:=[]; var gatte:=[]; var foll:Folletto; var tes:Node3D; var peso:Peso; var seg:Segni; var bab:Baborca; var fio:Fiordaliso; var uri:Uria; var persa:Node3D; var chi=null
 var D:Dictionary:
 	get: return Terreno.gioco()
 const COLO={oil=Color(.95,.78,.28),tears=Color(.55,.86,1),frisella=Color(1,.78,.45),pepe=Color(1,.4,.28),sale=Color(1,1,1),pietra=Color(1,.55,.4)}
@@ -26,7 +26,7 @@ static func icona(svg:String,k:=1.0)->Texture2D:
 # ---- posa le cose della zona ----
 func prepara():
 	for n in get_children(): remove_child(n); n.queue_free()
-	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; gatte=[]; foll=null; peso=null; tes=null; seg=null; bab=null; fio=null; uri=null; persa=null
+	ogg=[]; cas=[]; pag=[]; rel=[]; gen=[]; lam=[]; por=[]; cal=[]; gatte=[]; foll=null; peso=null; tes=null; seg=null; bab=null; fio=null; uri=null; persa=null
 	if g.S==null or g.vi: return # in sogno ci sono solo le cose del sogno
 	for i in D.items.size():
 		var q=D.items[i]
@@ -51,6 +51,7 @@ func prepara():
 		if q.id=="masciara" and Terreno.zona_di(q.z)==g.zona and not Gente.c_e(self,q.id): gatta(q)
 	if Terreno.zona_di(D.folletto.z)==g.zona and Folletto.c_e(self): foll=Folletto.new(); add_child(foll); foll.crea(self)
 	for q in D.porte: if Terreno.zona_di(q.z)==g.zona: porta(q)
+	for q in D.calate: if Terreno.zona_di(q.da[1])==g.zona: calata(q)
 	if g.zona=="terra": _teatrino()
 	if g.zona=="monte": _quarantana()
 	if g.zona=="tremiti": _berte()
@@ -70,14 +71,50 @@ func porta(q):
 	for e in L: e[0].rotation.y=e[1]*1.75 if aperta(q,S()) else 0.0
 	por.append({q=q,n=n,L=L})
 # una porta con "mini" o "boss" la tiene chiusa quel nemico: cade lui, si apre lei
-static func aperta(q,s)->bool: return s.porte.has(q.id) or q.has("boss") and s.boss.get(q.boss,false) or q.has("mini") and (s.mini.has(q.mini) or s.boss.get("pizzomunno",false))
+static func aperta(q,s)->bool: return s.porte.has(q.id) or q.has("npc") and s.boss.get("dama",false) or q.has("boss") and s.boss.get(q.boss,false) or q.has("mini") and (s.mini.has(q.mini) or s.boss.get("pizzomunno",false))
 func apri_mini(t:String):
 	for p in por: if p.q.get("mini","")==t: g.T.cancello(int(p.q.g),false); _gira(p); g.sfx("grind",.6,-2); g.msg("La porta della spiaggia si apre.",5)
 func apri_boss(t:String):
 	for p in por: if p.q.get("boss","")==t: _gira(p)
+# ---- le calate: scorciatoie che si aprono dal fondo e riportano in un passo vicino a una focara. da: il lato che apre, a: l'altro. Stato in S.porte
+func calata(q):
+	var ap:bool=S().porte.has(q.id); var c:={q=q,L=[],b=[]}
+	for i in 2:
+		var p:Array=q.a if i else q.da
+		if q.tipo=="barca":
+			var s:Array=q.scafo[i]; var n:=_scafo(s[0],s[1],s[2],s[3] if s.size()>3 else g.T.quota(p[0],p[1])-.3); n.visible=ap or i==0; c.b.append(n); continue
+		var n:=_posa(p[0],p[1]); n.rotation.y=p[2]; n.position+=n.basis.z*float(q.get("muro",[0,0])[i]); var f:=Node3D.new(); n.add_child(f); var k:=Geo.new(false,4); k.varia=.08; var m:=Geo.new(false,5); m.varia=.06; var Q:=func(G,x,y,z,a,h,l,col): G.scatola(Transform3D(Basis(),Vector3(x,y,z)),Vector3(a,h,l),Geo.col(col))
+		if q.tipo=="botola": # cornice di pietra a terra, buio sotto, due ante di tavole col ferro
+			for s in [-1,1]: Q.call(k,s*.72,.06,0,.2,.16,1.64,0x8d8474); Q.call(k,0,.06,s*.72,1.24,.16,.2,0x8d8474)
+			Q.call(k,0,.02,0,1.24,.03,1.24,0x0c0a09); for j in 3: Q.call(k,0,.045,-.35+j*.35,.5,.03,.06,0x5a4030)
+			f.position=Vector3(0,.13,-.62); for j in 5: Q.call(m,-.5+j*.25,0,.62,.235,.05,1.22,0x6a4a30)
+			for z in [.25,.98]: Q.call(m,0,.035,z,1.2,.03,.08,0x2a2624)
+			m.tubo([[Vector3(0,.05,1.08),Vector3(.02,0,0),Vector3(0,.02,0),Geo.col(0x2a2624)],[Vector3(.1,.07,1.14),Vector3(.02,0,0),Vector3(0,.02,0),Geo.col(0x2a2624)],[Vector3(-.1,.07,1.14),Vector3(.02,0,0),Vector3(0,.02,0),Geo.col(0x2a2624)]],5); c.L.append([f,Vector3(-1.9,0,0)])
+		else: # porta bassa nel muro: stipiti, architrave, anta di tavole
+			for s in [-1,1]: Q.call(k,s*.78,1.1,.52,.26,2.2,.34,0xb8ab92)
+			Q.call(k,0,2.32,.52,1.86,.28,.36,0xb8ab92); Q.call(k,0,1.1,.6,1.3,2.2,.04,0x0c0a09)
+			f.position=Vector3(-.64,0,.5); for j in 5: Q.call(m,.13+j*.256,1.1,0,.245,2.16,.07,0x5f4028)
+			for y in [.4,1.8]: Q.call(m,.64,y,-.045,1.2,.09,.03,0x2a2624)
+			Q.call(m,1.08,1.05,-.07,.07,.2,.06,0x2a2624); c.L.append([f,Vector3(0,1.5,0)])
+		var i1:=MeshInstance3D.new(); i1.mesh=k.mesh(load("res://materiali/legno.tres")); n.add_child(i1); var i2:=MeshInstance3D.new(); i2.mesh=m.mesh(load("res://materiali/legno.tres")); f.add_child(i2)
+		if ap: f.rotation=c.L[-1][1]
+	cal.append(c)
+func _calata_qui(c):
+	var q=c.q; var ap:bool=S().porte.has(q.id)
+	for i in 2:
+		var p:Array=q.a if i else q.da
+		if d2(p[0],p[1])>1.9: continue
+		if ap: var o:Array=q.da if i else q.a; return [q.t[i],g.passa.bind(o[0],o[1],o[2],q.n[i])]
+		if i==0: return [{botola="Togli il catenaccio",porta="Togli il catenaccio",barca="Sciogli la barca"}[q.tipo],_cala.bind(c)]
+		if q.tipo!="barca": return ["Spingi la porta" if q.tipo=="porta" else "Solleva la botola",g.msg.bind("È chiusa dall'altra parte.",3.0)]
+	return null
+func _cala(c):
+	S().porte.append(c.q.id); g.sfx("grind",.7,-3); for n in c.b: n.visible=true
+	for e in c.L: create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(e[0],"rotation",e[1],1.3)
+	g.msg("La barca è libera. Adesso si va e si torna quando vuoi." if c.q.tipo=="barca" else "Il catenaccio cede. Adesso si passa da tutte e due le parti.",5); g.salva()
 func _gira(p): for e in p.L: var t:=create_tween(); t.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(e[0],"rotation:y",e[1]*1.75,1.6)
 func apri(p):
-	S().porte.append(p.q.id); g.T.cancello(int(p.q.g),false); g.sfx("grind",.55,-2); g.msg("Il cancello si apre. La strada torna alla focara.",5); g.salva()
+	S().porte.append(p.q.id); g.T.cancello(int(p.q.g),false); g.sfx("grind",.55,-2); g.msg("La chiave gira. Il cancello del Recinto è aperto." if p.q.has("npc") else "Il cancello si apre. La strada torna alla focara.",5); g.salva()
 	_gira(p)
 # i pupi scappati dal teatro: battuti una volta, tornano appesi e non girano piu'
 func pupi()->int: return S().npc.keys().filter(func(k): return str(k).begins_with("pupo_")).size()
@@ -192,11 +229,14 @@ func azione():
 		if a==null and not g.ha("remo") and not s.boss.get("pizzomunno",false) and d2(33.6,-618.6)<2.4: a=["Guarda la barca",guarda_barca]
 		if a==null and not s.boss.get("pizzomunno",false) and d2(54.6,-642.0)<2.2: a=["Guarda il sandalo",g.msg.bind("Una barca di lago, a fondo piatto. Viene da Varano, e chi la spingeva dorme. Finché il gigante di Vieste tira le catene, da questa riva non si stacca niente.",8.0)]
 		for q in por:
-			if aperta(q.q,S()) or d2(q.q.x,q.q.z)>2.6: continue
+			if aperta(q.q,S()) or d2(q.q.x,q.q.z)>maxf(2.6,q.q.l*.5): continue
 			if q.q.has("boss"): a=["Spingi il cancello",g.msg.bind("È chiuso. Lo tiene il Cavaliere, finché sta in piedi.",3.5)]; continue
+			if q.q.has("npc") and g.ha(q.q.id): a=["Apri con la chiave di Mena",apri.bind(q)]; continue
+			if q.q.has("npc"): a=["Spingi il cancello",g.msg.bind("È chiuso a chiave. La tiene Mena, quella che non dorme: sta a Largo Chiesa Madre, davanti alla chiesa.",6.0)]; continue
 			if q.q.has("campane"): a=["Spingi il cancello",g.msg.bind("Non si muove. Sul ferro ci sono tre campane incise: %s."%["sono tutte mute","una è consumata, come se qualcuno l'avesse toccata adesso","ne resta una"][mini(uri.suonate(),2)],5.0)]; continue
 			if q.q.has("mini"): a=["Spingi il cancello",g.msg.bind("È sbarrato. La chiave la tiene Dragut.",3.5)]; continue
 			a=["Apri il cancello",apri.bind(q)] if (g.P.position.x-q.q.x)*q.q.verso[0]+(g.P.position.z-q.q.z)*q.q.verso[1]<0 else ["Spingi il cancello",g.msg.bind("È chiuso dall'altra parte.",3.0)]
+		for q in cal: if a==null: a=_calata_qui(q)
 		if not g.E.any(func(e): return e.ai=="chase" and e.st!="dead" and g.P.dist(e)<9):
 			for q in gen:
 				if d2(q.q.x,q.q.z)<2.5: a=["Parla con "+q.q.n.split(",")[0].replace("Il ","il ").replace("La ","la "),parla.bind(q)]; break
@@ -296,14 +336,16 @@ func guarda_barca(): # il remo ce l'ha Pizzomunno
 	g.sfx("v_berta",.9,-14); g.msg("La barca c'è, il remo no: se l'è preso il gigante che aspetta a Vieste. Dal largo, dove stanno le Tremiti, piange un neonato. Poi un altro.",9)
 # il gozzo sulla spiaggia del Pizzomunno, dalla parte del mare
 func _gozzo():
-	var n:=_posa(15.6,2239); n.position.y=g.T.quota(12.5,2239)-.25; n.rotation=Vector3(0,.4,.12); n.scale=Vector3.ONE*1.15; var q:=Geo.new(false,8); q.varia=.05; var V:=[]; var B:=Geo.col(0xe8e0cc); var L:=Geo.col(0x5a4030)
+	_scafo(15.6,2239,.4,g.T.quota(12.5,2239)-.25)
+func _scafo(x:float,z:float,r:float,y:float)->Node3D:
+	var n:=Node3D.new(); add_child(n); n.position=Vector3(x,y,z); n.rotation=Vector3(0,r,.12); n.scale=Vector3.ONE*1.15; var q:=Geo.new(false,8); q.varia=.05; var V:=[]; var B:=Geo.col(0xe8e0cc); var L:=Geo.col(0x5a4030)
 	var F:=func(a,b,c,d,k): q.tri(a,b,d,k); q.tri(b,c,d,k)
 	for i in 9: var u:=i/8.0*2-1; var w:=.85*sqrt(maxf(.02,1-pow(absf(u),2.6))); var su:=.72+.35*u*u; V.append([Vector3(0,.12*u*u,u*2.1),Vector3(w*.62,.3+.1*u*u,u*2.2),Vector3(w,su,u*2.35),Vector3(-w*.62,.3+.1*u*u,u*2.2),Vector3(-w,su,u*2.35)])
 	for i in 8:
 		for l in [[0,1],[1,2],[0,3],[3,4]]: var k:=Geo.col(0x2f6a8a) if l[1] in [2,4] else B; var fu:bool=l[1]<3; F.call(V[i][l[0]],V[i+1][l[0]],V[i+1][l[1]],V[i][l[1]],k if fu else L); F.call(V[i][l[1]],V[i+1][l[1]],V[i+1][l[0]],V[i][l[0]],L if fu else k)
 	for u in [-.8,.5]: q.scatola(Transform3D(Basis(),Vector3(0,.55,u)),Vector3(1.35,.06,.32),L)
 	q.tubo([[Vector3(.5,.7,-1.6),Vector3(.035,0,0),Vector3(0,.035,0),L],[Vector3(.25,.8,1.7),Vector3(.035,0,0),Vector3(0,.035,0),L]],6); q.scatola(Transform3D(Basis(),Vector3(.55,.69,-1.9)),Vector3(.2,.04,.7),B) # il remo
-	var m:=MeshInstance3D.new(); m.mesh=q.mesh(_mat(.1)); n.add_child(m)
+	var m:=MeshInstance3D.new(); m.mesh=q.mesh(_mat(.1)); n.add_child(m); return n
 func viaggia(c):
 	var A=c[5]; g.mira=null
 	if c[4]!="" and not S().scene.has(c[4]): g.scena(c[4],g.passa.bind(A[0],A[1],A[2],A[3]))

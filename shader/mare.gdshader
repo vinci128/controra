@@ -7,7 +7,7 @@ uniform sampler2D onde:repeat_enable,hint_normal; uniform sampler2D grana:repeat
 varying vec3 w; varying float cr;
 vec3 onda(vec2 p,vec2 d,float l,float a,float t){float k=TAU/l,f=k*(dot(d,p)-sqrt(9.8/k)*t*.55);return vec3(-d.x*a*cos(f)*.6,a*sin(f),-d.y*a*cos(f)*.6);}
 void vertex(){w=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;float t=TIME;
-	float lon=smoothstep(4.,40.,length(vec2(max(w.x-riva.x,0.),max(w.z-riva.y,0.))));float q=max(.35+.65*lon,mosso)*(1.-.88*lago);
+	float lon=smoothstep(4.,40.,length(vec2(max(w.x-riva.x,0.),max(w.z-riva.y,0.))));float q=max(.35+.65*lon,mosso)*(1.-.88*lago)*smoothstep(0.,.22,min(min(UV.x,1.-UV.x),min(UV.y,1.-UV.y))); /* verso il bordo l'onda si spegne: oltre il mare e' piatto */
 	vec3 o=onda(w.xz,normalize(vec2(-.75,-.65)),19.,.24*q,t)+onda(w.xz,normalize(vec2(-.95,-.2)),11.,.13*q,t+4.)+onda(w.xz,normalize(vec2(-.3,-.9)),6.3,.06*q,t+1.);
 	cr=o.y;VERTEX+=o;w+=o;}
 void fragment(){

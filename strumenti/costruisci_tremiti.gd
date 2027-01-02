@@ -140,7 +140,7 @@ func cortile():
 	tondo(g,10.35,3155.5,y+5.8,y+5.8,0,0,C[0],3); var me:=M*Transform3D(Basis(),Vector3(0,3.2,.06)); st(g,me,0,0,0,1.9,1.5,.08,C[0]); for i in 7: var a:=PI*(i+.5)/7; st(g,me*Transform3D(Basis(Vector3.BACK,a-PI/2),Vector3.ZERO),0,-.35,.05,.03,.6,.02,SC)
 	trave(P("legno",10,3155),me*Vector3(0,.35,.05),me*Vector3(0,.1,.5),.02,FE,4) # la meridiana, che segna sempre l'una
 	for s in [-1,1]: # le case ai lati della scalinata
-		var H:=muro(CX+s*5.2,16.4,3163.6,Vector2(0,-1)); st(g,H,s*.9,5.2,-5.2,2.6,13.0,10.4,K[0 if s<0 else 2]); st(g,H,s*.9,11.8,-5.2,2.9,.3,10.7,C[0]); occupa_r(CX+s*6.1-1.4,CX+s*6.1+1.4,3163.4,3174)
+		var H:=muro(CX+s*5.2,16.4,3163.6,Vector2(0,-1)); st(g,H,-s*.9,5.2,-5.2,2.6,13.0,10.4,K[0 if s<0 else 2]); st(g,H,-s*.9,11.8,-5.2,2.9,.3,10.7,C[0]); occupa_r(CX+s*6.1-1.4,CX+s*6.1+1.4,3163.4,3174)
 		for i in 3: var W:=muro(CX+s*4.8,17.6+i*1.1,3166+i*3.0,Vector2(-s,0)); st(g,W,0,1.4,.02,.9,1.5,.1,SC); st(g,W,0,.6,.06,1.1,.12,.2,C[0])
 func chiesa(): # Santa Maria a Mare
 	var y:=20.0; var g:=P("mondo",CX,3190); var F:=muro(CX,y,3180.6,Vector2(0,-1)); var B:=col(0xeee8da); arco(g,F,16.4,11.0,2.5,3.2,.5,1.6,B); st(g,F,0,11.2,0,16.9,.4,2.0,C[0])

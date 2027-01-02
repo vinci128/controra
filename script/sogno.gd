@@ -90,13 +90,22 @@ func raduna(q:Dictionary):
 func _fagotto(p:Array): # [x,z,altezza] posato, oppure [] in braccio alla prima figura
 	fagotto=Node3D.new(); var b:=MeshInstance3D.new(); var c:=CapsuleMesh.new(); c.radius=.11; c.height=.46; c.radial_segments=7; c.rings=2; b.mesh=c; b.rotation=Vector3(0,0,PI/2); var m:=StandardMaterial3D.new(); m.albedo_color=Color(.86,.8,.68); m.roughness=1; b.material_override=m; fagotto.add_child(b)
 	var t:=MeshInstance3D.new(); var s:=SphereMesh.new(); s.radius=.07; s.height=.14; s.radial_segments=7; s.rings=4; t.mesh=s; t.position=Vector3(.16,.07,.03); var n:=StandardMaterial3D.new(); n.albedo_color=Color(.82,.6,.46); n.roughness=1; t.material_override=n; fagotto.add_child(t)
-	if p.is_empty(): folla[0].vis.add_child(fagotto); fagotto.position=Vector3(0,1.12,.27)
+	if p.is_empty(): folla[0].vis.add_child(fagotto); folla[0].set_meta("culla",1)
 	else: add_child(fagotto); fagotto.position=Vector3(p[0],g.T.quota(p[0],p[1])+p[2],p[1]); fagotto.rotation.y=.5
+# le braccia piegate sotto il fagotto, che segue il petto: gomito, mano e fagotto sono misure dello scheletro a riposo
+func _culla(x:Attore):
+	var s:=x.sk; var b:=s.find_bone("spine_03"); var M:=s.get_bone_global_pose(b)*s.get_bone_global_rest(b).affine_inverse()
+	for q in [["l",Vector3(.27,1.19,.02),Vector3(.06,1.085,.2)],["r",Vector3(-.27,1.19,.02),Vector3(-.07,1.115,.215)]]: _volgi(s,"upperarm_"+q[0],"lowerarm_"+q[0],M*(q[1] as Vector3)); _volgi(s,"lowerarm_"+q[0],"hand_"+q[0],M*(q[2] as Vector3))
+	if is_instance_valid(fagotto): fagotto.transform=s.transform*M*Transform3D(Basis(Vector3.BACK,.12),Vector3(0,1.235,.235))
+static func _volgi(s:Skeleton3D,osso:String,figlio:String,meta:Vector3): # gira un osso finche' il figlio guarda il punto
+	var b:=s.find_bone(osso); var T:=s.get_bone_global_pose(b); var d:=(s.get_bone_global_pose(s.find_bone(figlio)).origin-T.origin).normalized(); var v:=(meta-T.origin).normalized()
+	s.set_bone_pose_rotation(b,(s.get_bone_global_pose(s.get_bone_parent(b)).basis.inverse()*Basis(Quaternion(d,v))*T.basis).get_rotation_quaternion())
 func disegna(dt:float):
 	for x in folla: if is_instance_valid(x):
 		x.p0=x.position; x.sp=x.get_meta("va",0.0)
 		if x.sp>0: var o:Vector3=x.position+Vector3(sin(x.yaw),0,cos(x.yaw))*x.sp*dt; x.position=Vector3(o.x,g.T.quota(o.x,o.z),o.z); x.p0=x.position
 		x.disegna(dt,dt,1.0)
+		if x.has_meta("culla"): _culla(x)
 	if svanisce>=0:
 		svanisce+=dt; var k:=clampf((svanisce-4.0)/5.0,0,1)
 		if k>0: for x in folla: if is_instance_valid(x): for m in x.find_children("*","GeometryInstance3D",true,false): m.transparency=k

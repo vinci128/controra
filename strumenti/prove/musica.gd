@@ -23,4 +23,11 @@ func prova():
 		G.brano=t; await sec(1.6); ok("boss "+t,suona()==[t],suona())
 	G.brano="tarantata"; await sec(1.6); ok("boss tarantata",suona()==["tarantata"],suona()); G.brano="tarantata2"; await sec(1.6); ok("  si rialza",suona()==["tarantata2"],suona())
 	vai(6,2778); vuoto(); var b:=Nemico.new(); G.add_child(b); b.nasci(G,"gargano",Vector3(6,0,2789),PI,false,99); G.E.append(b); G.boss=b; G.brano="gargano"; b.cd=99; G.P.inv=99; await sec(1); var c:=strato("gargano"); b.lit=true; await sec(1.8); ok("a meta' vita la musica cresce",c<-20 and strato("gargano")>-1,[c,strato("gargano")])
+	# nelle scene i quadri cambiano luogo, la musica no
+	var D:=Terreno.gioco(); G.boss=null; G.brano=""; vuoto()
+	for q in [["intro",D.intro,"titolo"],["risveglio",D.scene.risveglio,"finale"],["otranto",D.scene.otranto,"salento"]]:
+		G.M.scena(q[1],G.titolo); await sec(2.4); var bene:=true; var n:=0
+		while G.modo=="scena" and n<9: n+=1; bene=bene and suona()==[q[2]]; G.M._avanti(); await sec(1.1)
+		ok("scena %s: un brano solo"%q[0],bene and n==q[1].size(),[n,suona()]); await libero(); nuova()
+	vai(0,2610)
 	G.boss=null; vuoto(); G.morte(); await sec(3); ok("alla morte tace",suona()==[],suona())

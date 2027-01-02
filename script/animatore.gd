@@ -5,7 +5,7 @@ var cur:=[]; var a:=[]; var b:=[]; var foto:=[]; var pf:=Vector3.ZERO; var fuso:
 var fase:=0.0; var vel:=0.0; var ang:=0.0; var guardia:=0.0; var tor:=0.0
 var az=null; var ta:=0.0; var giro:=0.0; var piega:=Vector3.ZERO; var fermo:=&"Sword_Idle"; var scossa:=0.0; var scdir:=0.0; var alt:=0.0; var volo:=0.0 # volo: altezza del salto
 var passi:=[&"Walk",&"Jog_Fwd",&"Sprint"]; var tieni:=Vector3.ZERO; var onda:=Vector2.ZERO # il portamento di ogni specie: passo, busto, dondolio (quanto, quanto svelto)
-var punta:=0.0; var asse:=Vector3.UP # punta: quanto il polso porta la lama in avanti (asse: la lama nella mano)
+var punta:=0.0; var alza:=-.12; var asse:=Vector3.UP # punta: quanto il polso porta la lama in avanti; alza: quanto la tiene alta (asse: la lama nella mano)
 var alto:=[] ; var bs:={}
 const SP=[1.35,3.6,6.3]
 func _init(s:Skeleton3D):
@@ -72,7 +72,7 @@ func _punta(i:int):
 	var g:=Quaternion.IDENTITY; var p:=sk.get_bone_parent(i); var L:=[]
 	while p>=0: L.push_front(p); p=sk.get_bone_parent(p)
 	for k in L: g=g*(cur[k] as Quaternion if k>0 else sk.get_bone_rest(0).basis.get_rotation_quaternion())
-	var v:Vector3=(g*(cur[i] as Quaternion)*asse).normalized(); var f:=Vector3(0,-.12,1).normalized()
+	var v:Vector3=(g*(cur[i] as Quaternion)*asse).normalized(); var f:=Vector3(0,alza,1).normalized()
 	if v.dot(f)<-.999: return
 	cur[i]=g.inverse()*Quaternion.IDENTITY.slerp(Quaternion(v,f),punta)*g*cur[i]
 func _gira(i:int,asse:Vector3,q:float):

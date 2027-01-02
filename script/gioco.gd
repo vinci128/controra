@@ -6,7 +6,7 @@ var ST:Strummolo; var I:={x=0.0,y=0.0,run=false,guard=false,heavy=false,lancio=f
 var cy:=0.0; var cp:=.24; var cf:=Vector3.ZERO; var cd:=5.0; var cam:Camera3D; var spalla:=0.0; var scossa:=0.0; var stop:=0.0; var lento:=0.0; var rosso:=0.0; var nero:=1.0; var neroT:=0.0; var passo_f=null
 var zona:=""; var Z:Node3D; var cache:={}; var chieste:={}; var T:Terreno; var X:Tiri; var C:Cose; var M; var hud; var morti:={}; var base_l:={}; var fuochi:=[]; var lume:OmniLight3D
 var schegge:Schegge; var lampi:Schegge; var attese:=[]; var pad:=false; var padT:=-9.0; var spT:=-1.0; var ld:=0.0; var cambT:=0.0; var tipI:=0
-var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=""; var forza:=0.0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var inq={}; var inqT:=0.0; var aria:Aria
+var luceP:OmniLight3D; var amb:Environment; var soleN:DirectionalLight3D; var giorno:=0.0; var giornoT:=0.0; var mus:={}; var brano:=""; var tema:=""; var forza:=0.0; var suoni:={}; var voci:=[]; var iv:=0; var voci3:=[]; var iv3:=0; var mare:AudioStreamPlayer; var vento:AudioStreamPlayer; var azione_ora=null; var ddt:=0.0; var cicale:AudioStreamPlayer; var campana:AudioStreamPlayer; var inq={}; var inqT:=0.0; var aria:Aria
 const VARCO={cavaliere=[1,0],tarantata=[3,1],dama=[4,2],leucasia=[5,3],pizzomunno=[6,4],gargano=[7,5],diomede=[11,6],scazzamurill=[18,7],tauro=[19,8]}
 const MUSICHE=["titolo","peschici","segrete","vieste","monte","grotta","calena","umbra","tremiti","diomede","terra","salento","dama","pizzomunno","gargano","cavaliere","tarantata","tarantata2","leucasia","finale","sogno","scazzamurill","uria","tauro"] # rese da strumenti/musica.py; i boss hanno il brano col loro nome
 const REL_BOSS={dama="vitello",cavaliere="rosone",tarantata="nastro",leucasia="batacchio",pizzomunno="remo",gargano="freccia",diomede="bronzo",tauro="gomitolo"}
@@ -18,6 +18,7 @@ func _ready():
 	schegge=Schegge.new(false); lampi=Schegge.new(true); add_child(schegge); add_child(lampi); X=Tiri.new(); X.g=self; add_child(X); aria=Aria.new(); aria.g=self; add_child(aria); C=Cose.new(); C.g=self; add_child(C)
 	luceP=OmniLight3D.new(); luceP.omni_range=9; luceP.light_energy=0; luceP.light_color=Color(1,.85,.55); add_child(luceP)
 	lume=OmniLight3D.new(); lume.omni_range=11; lume.light_energy=0; lume.light_color=Color(1,.72,.45); lume.omni_attenuation=1.4; lume.light_specular=.2; lume.light_volumetric_fog_energy=.15; add_child(lume)
+	campana=AudioStreamPlayer.new(); campana.stream=load("res://suoni/campana.ogg"); campana.bus=&"Effetti"; campana.max_polyphony=3; add_child(campana)
 	for n in ["swing","hit","block","perfect","fury","hurt","stag","charge","heal","dodge","bell","boom","step","pick","grind"]: suoni[n]=load("res://suoni/%s.wav"%n)
 	for n in ["contadino","pescatore","fantoccio","bandista","galeotto","frate","schermidore","musiva","elefante","pietra","sirena","dama","tarantata","folletto","gatta","berta","gallo","asino","tauro","acqua"]: suoni["v_"+n]=load("res://suoni/v_%s.wav"%n)
 	for i in 20: var v:=AudioStreamPlayer3D.new(); v.bus=&"Effetti"; v.unit_size=9; v.max_distance=48; v.panning_strength=1.4; v.attenuation_filter_cutoff_hz=20500; add_child(v); voci3.append(v)
@@ -167,7 +168,7 @@ func dopo_tauro():
 	if not S.scene.has("tauro"): scena("tauro",func(): C.prepara(); hud.banner("Le acque si sono fermate",4); msg("Dietro il trono c'è il capo del filo. A riavvolgerlo si torna da Nunzia, sulla riva.",8))
 func dopo_leucasia(): # la campana suona, e non si sveglia nessuno
 	if not S.scene.has("campana"): scena("campana",func(): C.prepara(); hud.banner("Le due, e nessuno si sveglia",4); msg("Quella risata la conosci. A Peschici, in Largo Chiesa Madre, c'è una sedia rimasta a terra: quella di Mena.",9); salva())
-func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel,bag=o.bag,w2=o.w2,tip=o.tip,lame=o.lame,robe=o.robe,eq=o.eq,asp=o.asp,temp=o.temp,bagni=o.bagni,ferro=o.ferro,best=o.best},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
+func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel.filter(func(r): return r!="recinto"),bag=o.bag,w2=o.w2,tip=o.tip,lame=o.lame,robe=o.robe,eq=o.eq,asp=o.asp,temp=o.temp,bagni=o.bagni,ferro=o.ferro,best=o.best},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
 func torna(): modo="gioco"; M.chiudi(); topo(true); vuota(); P.vis.visible=true
 func salva(): if S: Salva.scrivi("partita.json",S)
 func vuota(): I.guard=false; I.heavy=false; I.lancio=false; I.run=false; I.buf=""; spT=-1
@@ -190,6 +191,7 @@ func riposa(i:int):
 	S.seen[i]=true; S.fire=i; P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.0,&"Fixing_Kneeling",.7],[90.0,&"Fixing_Kneeling",.75]],.3); mira=null; sfx("heal"); modo="fuoco"; aggiorna_fuochi()
 	dissolvi(func(): morti={}; P.riempi(); popola(); salva(); topo(false); M.apri("fuoco"))
 func alzati():
+	if S.npc.get("peso",0)==1: S.npc.peso=0; msg("Il peso sul petto se n'è andato dormendo.",4)
 	if Peso.viene(self): M.chiudi(); dissolvi(func(): torna(); C.sveglia_peso())
 	else: torna(); P.libero(.5); Peso.regalo(self)
 func viaggia_focara(i:int): S.fire=i; dissolvi(func(): _rinasci(); torna(); hud.banner(F(i).n); sfx("bell"); salva())
@@ -204,6 +206,7 @@ func sfx(n:String,p:=1.0,v:=0.0,dove=null):
 	if dove==null: a=voci[iv]; iv=(iv+1)%voci.size()
 	else: a=voci3[iv3]; iv3=(iv3+1)%voci3.size(); a.position=dove
 	a.stream=suoni[n]; a.pitch_scale=p*randf_range(.96,1.04); a.volume_db=v; a.play()
+func rintocco(): campana.play() # la campana vera, sempre la stessa nota
 func msg(t:String,d:=3.5): hud.messaggio(t,d)
 func consiglio(k:String,t:String):
 	if S and not S.tip.has(k): S.tip[k]=1; msg(t,5.5)
@@ -476,6 +479,7 @@ func musica(dt:float):
 	var q:=""
 	if modo=="titolo": q="titolo"
 	elif modo=="fine": q="finale"
+	elif modo=="scena": q=tema # i quadri cambiano luogo, la musica no
 	elif brano=="-" or P.st=="dead": q=""
 	elif brano!="": q=brano
 	elif vi: q=vi.q.mus
@@ -489,7 +493,7 @@ func musica(dt:float):
 		if n==q: v.pitch_scale=.8 if vi else 1.0 # in sogno la stessa melodia, piu' lenta e piu' bassa
 		if n==q and not v.playing: v.play(); v.volume_db=-40.0 if brano=="" else -17.0
 		if v.playing and v.stream is AudioStreamSynchronized: v.stream.set_sync_stream_volume(1,linear_to_db(maxf(.001,forza)))
-		v.volume_db=move_toward(v.volume_db,((-23.0 if pa else -12.0) if brano!="" or modo in ["titolo","fine"] else -26.0 if pa else -15.5) if n==q else -60.0,dt*(40 if n==q else 24))
+		v.volume_db=move_toward(v.volume_db,((-23.0 if pa else -12.0) if brano!="" or modo in ["titolo","fine","scena"] else -26.0 if pa else -15.5) if n==q else -60.0,dt*(40 if n==q else 24))
 		if v.volume_db<=-59 and v.playing and n!=q: v.stop()
 	if cicale.stream:
 		if not cicale.playing: cicale.play()

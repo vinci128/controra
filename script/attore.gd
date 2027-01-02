@@ -45,11 +45,12 @@ func disegna(dt:float,gdt:float,f:float):
 	vis.global_position=p0.lerp(position,f); yv=lerp_angle(yv,yaw,1-exp(-dt*30)); vis.rotation.y=yv; acc+=gdt
 	if salta>0 and st=="move": salta-=1; return
 	if scatti>0 and acc<1.0/scatti and st!="dead": return # il pupo si muove a scatti, come tirato dai fili
-	gdt=acc; acc=0; an.giro=0.0; an.punta=0.0; an.piega=Vector3.ZERO; an.volo=0.0
+	gdt=acc; acc=0; an.giro=0.0; an.punta=0.0; an.piega=Vector3.ZERO; an.volo=0.0; an.alza=-.12
 	if a:
 		for h in a.hits:
-			if h.k in ["punta","fuoco"] and arma: an.asse=((arma.punta as Vector3)-(arma.base as Vector3)).normalized(); an.punta=maxf(an.punta,(smoothstep(h.t-.2,h.t-.05,t) if h.k=="punta" else smoothstep(h.t-.8,h.t-.45,t))*(1-smoothstep(h.t+.16,h.t+.34,t)))
-			if Mosse.BUSTO.has(h.k): var q:Array=Mosse.BUSTO[h.k]; var k:=smoothstep(h.t-.12,h.t+.03,t); an.piega+=Vector3(lerpf(q[0],q[1],k),lerpf(q[2],q[3],k),0)*smoothstep(h.t-.5,h.t-.16,t)*(1-smoothstep(h.t+.18,h.t+.5,t))
+			if h.k in ["punta","fuoco"] and arma: an.asse=((arma.punta as Vector3)-(arma.base as Vector3)).normalized(); an.punta=maxf(an.punta,(smoothstep(h.t-.8,h.t-.45,t) if h.k=="fuoco" else smoothstep(h.t-.2,h.t-.05,t) if lib else smoothstep(h.t-.72,h.t-.48,t))*(1-smoothstep(h.t+.16,h.t+.34,t)))
+			if h.k=="punta" and not lib and t>h.t-.75 and t<h.t+.2: an.alza=lerpf(.5,-.12,smoothstep(h.t-.14,h.t-.02,t)) # i rebbi stanno alti, sopra la spalla di chi guarda, e poi calano
+			if Mosse.BUSTO.has(h.k) or h.k=="punta" and not lib: var q:Array=Mosse.BUSTO.get(h.k,Mosse.LANCIA); var k:=smoothstep(h.t-.12,h.t+.03,t); an.piega+=Vector3(lerpf(q[0],q[1],k),lerpf(q[2],q[3],k),0)*smoothstep(h.t-.5,h.t-.16,t)*(1-smoothstep(h.t+.18,h.t+.5,t))
 			if h.k=="salto" and t>h.t-.6 and t<h.t: an.volo=1.1*sin(PI*(t-h.t+.6)/.6)
 			if h.k in Mosse.GIRA: an.giro+=-TAU*smoothstep(h.t-.34,h.t+.16,t)
 	var on:=gdt>0 and (in_colpo() or (st=="exec" and t>.36 and t<.6)); var n:=4 if on else 1; var fp:=an.fase
