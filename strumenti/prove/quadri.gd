@@ -26,3 +26,6 @@ func prova():
 	nuova(); var S:Dictionary=Terreno.gioco().scene; var tutti:={baborca=4,fiordaliso=4,campanaccio=2,nunzia=2,serraglia=2,rocco=3,puparo=2,masciara=2,cristalda=2,converso=2,nunziata=1,nome=2}
 	vai(0,1213); await gira("campana",S.campana.duplicate(true)); await gira("sogno",S.sogno.duplicate(true)); await gira("ricordo",S.ricordo.duplicate(true))
 	for k in ["risveglio","resta"]: G.S.npc=tutti.duplicate(); var L:Array=S[k].duplicate(true); G.so.quadri(L,k=="risveglio"); await gira(k,L)
+	# l'ultimo quadro: chi se ne andava si ferma e si gira, e il piccolo lo raggiunge
+	G.M.scena([S.risveglio[-1].duplicate(true)],G.torna); await libero(); var a=G.so.folla[0]; var b=G.so.folla[1]; var y0:float=a.yaw; await sec(10.5)
+	ok("alla fine ci si gira",absf(angle_difference(a.yaw,y0))>2.4 and a.sp==0 and a.position.distance_to(b.position)<1.4,[y0,a.yaw,a.position.distance_to(b.position)]); await foto("ultimo"); G.M._fine_scena(); await libero()

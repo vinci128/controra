@@ -1,6 +1,6 @@
 class_name Salva
 # Partita, opzioni e comandi. I file stanno nella cartella dati del gioco (CONTRORA_DATI per le prove)
-static var O:={q=2,scala=1.0,vol=.7,mus=1.0,eff=1.0,testo=1.0,campo=62.0,trem=1.0,avvisi=true,sens=1.0,invY=false,vib=true,fps=false,pieno=true,kb={},pad={}}
+static var O:={q=2,scala=1.0,vol=.7,mus=1.0,eff=1.0,testo=1.0,campo=62.0,trem=1.0,avvisi=true,sens=1.0,invY=false,vib=true,fps=false,pieno=true,lingua="",kb={},pad={}}
 static func cartella()->String:
 	var e:=OS.get_environment("CONTRORA_DATI"); return e if e else "user://"
 static func file(n:String)->String: return cartella().path_join(n)
@@ -62,6 +62,8 @@ static func opzioni():
 	if OS.has_feature("mobile"): O.q=0; O.scala=.85; O.fps=true; O.testo=1.25 # per un telefono si parte leggeri: 720 righe ingrandite
 	var o=leggi("opzioni.json")
 	if o is Dictionary: O.merge(o,true); O.q=int(O.q); _tasti_vecchi()
+	if O.lingua=="": O.lingua=Lingua.prima(not o is Dictionary and partita()==null)
+	Lingua.scegli(O.lingua)
 # fino alla 3.0 la croce affilava e sfogliava lo zaino: chi aveva cambiato i tasti si tiene i suoi, le azioni nuove prendono quelli liberati
 static func _tasti_vecchi():
 	for d in ["kb","pad"]:
@@ -72,7 +74,7 @@ static func _tasti_vecchi():
 		for k in ["grind","uso","scegli"]: m.erase(k)
 static func tieni_opzioni(): scrivi("opzioni.json",O)
 # ---- comandi ----
-const AZ=[["su","Avanti"],["giu","Indietro"],["sx","Sinistra"],["dx","Destra"],["light","Colpo"],["heavy","Forte (tieni per caricare)"],["guard","Guardia"],["lancio","Strummolo (tieni per avvolgere)"],["dodge","Schiva (tieni per correre)"],["art","Arte"],["heal","Olio, e poi friselle"],["lock","Mira"],["cambia","Cambia bersaglio"],["cambio","Cambia lama"],["pepe","Peperoncino"],["sale","Sale grosso"],["pietra","Pietra della grotta"],["act","Interagisci"],["diario","Zaino e taccuino"]]
+const AZ=[["su","In avanti"],["giu","Indietro"],["sx","Sinistra"],["dx","Destra"],["light","Colpo"],["heavy","Forte (tieni per caricare)"],["guard","Guardia"],["lancio","Strummolo (tieni per avvolgere)"],["dodge","Schiva (tieni per correre)"],["art","Arte"],["heal","Olio, e poi friselle"],["lock","Mira"],["cambia","Cambia bersaglio"],["cambio","Cambia lama"],["pepe","Peperoncino"],["sale","Sale grosso"],["pietra","Pietra della grotta"],["act","Interagisci"],["diario","Zaino e taccuino"]]
 const DKB={su="KW",giu="KS",sx="KA",dx="KD",light="M1",heavy="M2",guard="KShift",dodge="KSpace",art="KF",heal="KR",lock="KQ",cambia="KTab",act="KE",diario="KT",cambio="KX",pepe="K1",sale="K2",pietra="K3",lancio="KV"}
 const DPAD={light="B10",heavy="A5",guard="B9",dodge="B1",art="B3",heal="B2",lock="B8",act="B0",diario="B4",cambio="B14",pepe="B11",sale="B13",pietra="B12",lancio="A4"} # cambia bersaglio: la levetta destra
 static func tasti(d:String)->Dictionary:
@@ -118,8 +120,8 @@ static func nome(c:String)->String:
 	for j in Input.get_connected_joypads(): ps=ps or Input.get_joy_name(j).to_lower().contains("dual") or Input.get_joy_name(j).to_lower().contains("ps")
 	match c[0]:
 		"K":
-			if KN.has(v): return KN[v]
+			if KN.has(v): return Lingua.t(KN[v])
 			var k:=DisplayServer.keyboard_get_keycode_from_physical(OS.find_keycode_from_string(v)); return OS.get_keycode_string(k) if k else v
-		"M": return ["","Clic sinistro","Clic destro","Clic centrale"][int(v)] if int(v)<4 else "Mouse "+v
+		"M": return ["",Lingua.t("Clic sinistro"),Lingua.t("Clic destro"),Lingua.t("Clic centrale")][int(v)] if int(v)<4 else "Mouse "+v
 		"A": return ("L2" if ps else "LT") if v=="4" else ("R2" if ps else "RT")
-	var i:=int(v); return (PP if ps else PX)[i] if i<15 else "Tasto "+v
+	var i:=int(v); return Lingua.t((PP if ps else PX)[i]) if i<15 else Lingua.t("Tasto ")+v

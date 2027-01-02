@@ -15,6 +15,7 @@ Partita e opzioni stanno in `~/.local/share/godot/app_userdata/Controra` (`parti
 - `script/aria.gd`: luci, cielo e aria di ogni luogo (voce `luci` di `gioco.json`), sedie e imposte sospese, luce che si stringe sui boss, fili dei tre pupi.
 - `script/cose.gd`, `gente.gd`: oggetti, passaggi, personaggi e dialoghi. `folletto.gd`, `peso.gd`, `gatta.gd`: scazzamurill (in piazza e sul petto) e gatta nera. `visione.gd`: i sogni nella pelle del montone (`visioni` di `gioco.json`). `strummolo.gd`: la trottola col filo. `baborca.gd`: la casa in fondo alla cisterna. `fiordaliso.gd`, `capretto.gd`: le tre fonti, il capretto e Rosetta. `uria.gd`: campane, pesci e aria della città sotto il lago. `segni.gd`: ceri, campanaccio, frati in fila e gregge (`segni` di `gioco.json`).
 - `script/sogno.gd`: il finale con lo scazzamurill. `modelli.gd`, `icone.gd`: oggetti da raccogliere e le loro icone, prese dai modelli.
+- `script/lingua.gd`, `dati/inglese.json`: la versione inglese. L'italiano resta nel codice e in `gioco.json`, il dizionario abbina a ogni frase italiana quella inglese.
 - `script/robe.gd`, `specchio.gd`: vesti, amuleti e tempra; figura dal vivo di zaino e bestiario. I mini boss sono in `mini` di `gioco.json`, le casse le scrive `strumenti/casse.py`.
 - `strumenti/costruisci_monte.gd` costruisce Monte Sant'Angelo (scena, griglia e risorse `monte_*`) da una pianta scritta nello script. **Sovrascrive** quella scena, le altre non le tocca.
 - `strumenti/costruisci_terra.gd` (ulivi, trulli, Cattedrale di Trani) e `costruisci_salento.gd` (Otranto, cava, Leuca) fanno lo stesso per le loro zone, con i pezzi comuni in `costruttore.gd`. **Sovrascrivono** `terra.tscn` e `salento.tscn`. Con `-- griglia` rifanno solo la griglia.
@@ -65,6 +66,7 @@ In `strumenti/prove/` ci sono le prove automatiche: giocano davvero su uno scher
 | `rosetta` | le tre fonti, il capretto fino alla baia, il pescecane, Rosetta |
 | `sud` | mastro Cataldo, l'esattore, la serraglia, le due scelte, gente nuova a Trani e nelle cave |
 | `equilibrio` | boss che crescono, bagno della lama, partita più dura, chi si è aiutato nel finale |
+| `lingua` | ogni frase ha l'inglese e passa da `Lingua.t()`, segnaposto uguali, schermate e dialoghi in inglese, cambio di lingua a partita aperta |
 | `voci` | coerenza dei dialoghi: la rete, Rocco, il cambio di Nunziata, chi aspetta la campana |
 | `uria` | sandalo, Nunzia, discesa nel lago, tre campane, cancello del re, gomitolo, ritorno |
 | `leggende` | scazzamurill, tesoro, gatta nera, masciara e i loro oggetti |

@@ -63,7 +63,7 @@ func disegna():
 		if not si_vede(q[0]): continue
 		var c:=posto(q); var r:float=q[2]; var on:bool=giu.has(q[0]) or q[0]=="lock" and g.mira!=null
 		d.draw_circle(c,r,Color(.55,.36,.14,.6) if on else Color(.07,.035,.06,.4),true,-1,true); d.draw_arc(c,r,0,TAU,40,Color(oro,.9 if on or q[0]=="act" else .45),2.5,true)
-		var s:=int(clampf(r*.42,16,26)); d.draw_string_outline(F,c+Vector2(-r,s*.35),NOMI[q[0]],1,r*2,s,6,Color(0,0,0,.6)); d.draw_string(F,c+Vector2(-r,s*.35),NOMI[q[0]],1,r*2,s,Color(ch,.92))
+		var s:=int(clampf(r*.42,16,26)); d.draw_string_outline(F,c+Vector2(-r,s*.35),Lingua.t(NOMI[q[0]]),1,r*2,s,6,Color(0,0,0,.6)); d.draw_string(F,c+Vector2(-r,s*.35),Lingua.t(NOMI[q[0]]),1,r*2,s,Color(ch,.92))
 	var o:=Vector2(210,d.size.y-190); var v:=Vector2.ZERO
 	for t in dita.values(): if t.m=="leva": o=t.o; v=Vector2(leva.x,-leva.y)*RAGGIO
 	d.draw_arc(o,RAGGIO,0,TAU,48,Color(ch,.3),2.5,true); d.draw_circle(o+v,40,Color(ch,.3),true,-1,true)

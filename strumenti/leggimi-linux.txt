@@ -1,4 +1,4 @@
-CONTRORA 3.5.2
+CONTRORA 3.6.0
 
 Estrai la cartella e avvia ./Controra.x86_64
 (se serve: chmod +x Controra.x86_64).
@@ -8,3 +8,12 @@ o Risoluzione interna dalle Opzioni. F11 passa da schermo intero a finestra.
 Tastiera e mouse oppure controller: i comandi sono nel menu Comandi.
 
 I salvataggi stanno in ~/.local/share/godot/app_userdata/Controra
+
+
+ENGLISH
+
+Extract the folder and run ./Controra.x86_64
+(if needed: chmod +x Controra.x86_64).
+The language can be changed from the title screen or in the Options.
+A graphics card with Vulkan is required. If the game runs slowly, lower Graphics
+quality or Internal resolution in the Options. F11 toggles full screen.

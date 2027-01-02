@@ -48,7 +48,7 @@ func corri(p:Vector3,v:float,dt:float):
 	q=q.normalized()*v*dt; a.spingi(q.x,q.y); a.yaw=lerp_angle(a.yaw,atan2(q.x,q.y),1-exp(-dt*16)); a.sp=v
 func fruga():
 	var s:Dictionary=g.S; var n:=mini(150,int(s.tears*.2)); s.tears-=n; s.npc.refurtiva=n; Gente.avanza(C,"folletto",1); g.sfx("pick",1.4); g.scuoti(.15); g.lampi.getta(g.P.mid(.9),14,Color(.8,1.6,2.2),3,.6,4,.03); g.salva()
-	g.msg(("Lo scazzamurill ti ha preso %d lacrime. Rincorrilo e strappagli lo zucchetto!"%n) if n else "Lo scazzamurill ti ha frugato in tasca. Non c'era niente, e ride lo stesso. Strappagli lo zucchetto!",6); fuggi()
+	g.msg((Lingua.t("Lo scazzamurill ti ha preso %d lacrime. Rincorrilo e strappagli lo zucchetto!")%n) if n else Lingua.t("Lo scazzamurill ti ha frugato in tasca. Non c'era niente, e ride lo stesso. Strappagli lo zucchetto!"),6); fuggi()
 # il posto piu' lontano da chi insegue, senza passargli davanti
 func fuggi():
 	var b=null; var bk:=-99.0; var o:=Vector2(a.position.x,a.position.z); var p:=Vector2(g.P.position.x,g.P.position.z)
@@ -69,15 +69,15 @@ func libera(o:Vector2,m:Vector2)->bool:
 	return true
 func azione():
 	if a==null or a.dist(g.P)>2.0: return null
-	if st in ["scappa","ride"]: return ["Strappagli lo zucchetto",prendi]
-	if st=="fermo": return ["Parla con lo scazzamurill",parla]
+	if st in ["scappa","ride"]: return [Lingua.t("Strappagli lo zucchetto"),prendi]
+	if st=="fermo": return [Lingua.t("Parla con lo scazzamurill"),parla]
 	return null
 func sguscia(): # sbuffo, e ricompare dall'altra parte
 	var b:Array=punti[0]; prese+=1; salti+=1
 	for q in punti:
 		if C.d2(q[0],q[1])>C.d2(b[0],b[1]): b=q
 	g.lampi.getta(a.mid(.8),18,Color(1.6,.5,.4),2.5,.6,1,.03); g.polvere(a.position,10); a.metti(Vector3(b[0],0,b[1]),a.yaw); a.yaw=a.verso(g.P); g.lampi.getta(a.mid(.8),18,Color(1.6,.5,.4),2.5,.6,1,.03); ride(); passa("ride")
-	g.msg("Ti è sgusciato di mano!" if prese==1 else "Lo zucchetto ti è scivolato tra le dita. Ma ha il fiatone.",3)
+	g.msg(Lingua.t("Ti è sgusciato di mano!") if prese==1 else Lingua.t("Lo zucchetto ti è scivolato tra le dita. Ma ha il fiatone."),3)
 func prendi():
 	if prese<2: sguscia(); return
 	Gente.avanza(C,"folletto",2); g.S.tears+=g.S.npc.get("refurtiva",0); g.S.npc.refurtiva=0; a.suona("v_folletto",1.35,-3.0); g.lampi.getta(a.mid(),12,Color(2.4,.4,.3),2.5,.6,4,.03)
@@ -85,13 +85,13 @@ func prendi():
 func dice(r:Array,o:={}): g.M.dialogo({n=NOME,r=r}.merged(o))
 func parla():
 	C.chi=a; g.mira=null; g.P.vis.visible=false
-	dice(["No, lo zucchetto no! È mio. È l'unica cosa che mi hanno messo.","Le lacrime tienile, eccole. Volevo solo giocare. L'acqua in testa non me l'hanno fatta in tempo, e chi non ha l'acqua non ha il nome. E chi non ha il nome nessuno lo chiama a giocare.","La notte mi siedo sul petto di chi dorme, per stare al caldo. E chi dorme parla: io so dove stanno i tesori. Se mi ridai lo zucchetto, te ne dico uno."],{s=func(): return [["Ridagli lo zucchetto.",rendi],["Tieniti lo zucchetto.",tieni]]})
+	dice([Lingua.t("No, lo zucchetto no! È mio. È l'unica cosa che mi hanno messo."),Lingua.t("Le lacrime tienile, eccole. Volevo solo giocare. L'acqua in testa non me l'hanno fatta in tempo, e chi non ha l'acqua non ha il nome. E chi non ha il nome nessuno lo chiama a giocare."),Lingua.t("La notte mi siedo sul petto di chi dorme, per stare al caldo. E chi dorme parla: io so dove stanno i tesori. Se mi ridai lo zucchetto, te ne dico uno.")],{s=func(): return [[Lingua.t("Ridagli lo zucchetto."),rendi],[Lingua.t("Tieniti lo zucchetto."),tieni]]})
 func rendi():
 	Gente.avanza(C,"folletto",3); corpo("folletto",a.position,a.yaw); C.chi=a; ride(); C.posa_tesoro(); passa("via")
-	dice(["Me l'hai ridato! Di solito i grandi lasciano le cose e scendono le scale.","Sotto il trabucco, dove hai acceso il primo fuoco. Pochi passi più in là, dalla parte degli scogli. Ci hai camminato sopra e non te ne sei accorto!"])
+	dice([Lingua.t("Me l'hai ridato! Di solito i grandi lasciano le cose e scendono le scale."),Lingua.t("Sotto il trabucco, dove hai acceso il primo fuoco. Pochi passi più in là, dalla parte degli scogli. Ci hai camminato sopra e non te ne sei accorto!")])
 func tieni():
 	Gente.avanza(C,"folletto",4); passa("via")
-	dice(["Allora ho freddo in testa. Quando torna la notte vengo da te, e mi siedo sul petto tuo."],{f=C.trova.bind("zucchetto")})
+	dice([Lingua.t("Allora ho freddo in testa. Quando torna la notte vengo da te, e mi siedo sul petto tuo.")],{f=C.trova.bind("zucchetto")})
 func sparisci(): g.lampi.getta(a.mid(.8),22,Color(1.6,.5,.4),2.5,.7,1,.03); g.polvere(a.position,14); a.suona("v_folletto",1.1,-5.0); a.queue_free(); a=null
 func disegna(dt:float):
 	if a==null: return

@@ -1,4 +1,4 @@
-CONTRORA 3.5.2
+CONTRORA 3.6.0
 
 Estrai tutta la cartella dallo zip, poi apri Controra.exe.
 
@@ -10,3 +10,11 @@ Qualità grafica o Risoluzione interna dalle Opzioni. F11 passa da schermo inter
 Tastiera e mouse oppure controller: i comandi sono nel menu Comandi.
 
 I salvataggi stanno in %APPDATA%\Godot\app_userdata\Controra
+
+
+ENGLISH
+
+Extract the folder and run Controra.exe.
+The language can be changed from the title screen or in the Options.
+A graphics card with Vulkan is required. If the game runs slowly, lower Graphics
+quality or Internal resolution in the Options. F11 toggles full screen.

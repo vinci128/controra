@@ -102,7 +102,7 @@ func _guarda_miraggio(dt:float):
 	if su and mv>.05: # i muri lo nascondono: non vale come guardarlo
 		var r:=PhysicsRayQueryParameters3D.create(c,c+Vector3(v.x,.06,v.z).normalized()*70,1); su=g.get_world_3d().direct_space_state.intersect_ray(r).is_empty()
 	fisso=clampf(fisso+(dt if su else -dt*.35),0,9); mv=1-smoothstep(3.0,6.5,fisso); mir.material_override.set_shader_parameter("vista",mv)
-	if mv<.02 and su: g.consiglio("miraggio","Le montagne non ci sono più. Le hai guardate troppo.")
+	if mv<.02 and su: g.consiglio("miraggio",Lingua.t("Le montagne non ci sono più. Le hai guardate troppo."))
 # ---- ogni fotogramma ----
 func disegna(dt:float):
 	if mir: _guarda_miraggio(dt)

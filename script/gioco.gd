@@ -141,7 +141,7 @@ func _chiudi_visione():
 	vi.queue_free(); vi=null; mira=null; P.an.fermo=&"Sword_Idle"; _luce_visione()
 func desta(): # ci si risveglia alla focara dove ci si era addormentati
 	var f:bool=vi.vinta; if f: poi(3.0,_premio_visione.bind(vi.q))
-	dissolvi(func(): _rinasci(); torna(); sfx("bell",1,-6); msg("Ti svegli accanto al fuoco. La pelle è ancora calda." if f else "Ti sei svegliato prima della fine. La pelle ti aspetta.",5); salva())
+	dissolvi(func(): _rinasci(); torna(); sfx("bell",1,-6); msg(Lingua.t("Ti svegli accanto al fuoco. La pelle è ancora calda.") if f else Lingua.t("Ti sei svegliato prima della fine. La pelle ti aspetta."),5); salva())
 func _premio_visione(v:Dictionary): S.npc["v_"+v.id]=1; C.ricevi(v.mini.d if v.has("mini") else v.premio)
 func su_schermo(p:Vector3)->Vector2: var o:=cam.unproject_position(p); return Vector2(get_viewport().get_visible_rect().size.x-o.x,o.y) if vi else o
 # ---- partita ----
@@ -159,15 +159,15 @@ func continua(s:Dictionary):
 		if S.boss.get("tauro",false): quando_libero(1.5,dopo_tauro)
 		if S.boss.get("leucasia",false): quando_libero(1.5,dopo_leucasia)
 func dopo_pizzomunno():
-	if not S.scene.has("pizzomunno"): scena("pizzomunno",func(): C.prepara(); hud.banner("Aspetterà ancora",4); msg("Col remo si può andare per mare: sulla spiaggia c'è una barca, e porta alle Tremiti. Oltre l'arco la strada entra nella Foresta Umbra, e poi sale al monte.",9))
+	if not S.scene.has("pizzomunno"): scena("pizzomunno",func(): C.prepara(); hud.banner(Lingua.t("Aspetterà ancora"),4); msg(Lingua.t("Col remo si può andare per mare: sulla spiaggia c'è una barca, e porta alle Tremiti. Oltre l'arco la strada entra nella Foresta Umbra, e poi sale al monte."),9))
 func dopo_gargano():
-	if not S.scene.has("gargano"): scena("gargano",func(): hud.banner("La freccia è tornata",4); msg("La spada dell'Arcangelo è ai piedi dell'altare. A destra di chi entra, le cripte portano agli ulivi.",8))
+	if not S.scene.has("gargano"): scena("gargano",func(): hud.banner(Lingua.t("La freccia è tornata"),4); msg(Lingua.t("La spada dell'Arcangelo è ai piedi dell'altare. A destra di chi entra, le cripte portano agli ulivi."),8))
 func dopo_diomede():
-	if not S.scene.has("diomede"): scena("diomede",func(): C.prepara(); hud.banner("Troia è finita",4); msg("Le berte sono scese attorno alla tomba. Accanto al cancello c'è una focara, e di fianco la scesa che riporta alle barche.",7))
+	if not S.scene.has("diomede"): scena("diomede",func(): C.prepara(); hud.banner(Lingua.t("Troia è finita"),4); msg(Lingua.t("Le berte sono scese attorno alla tomba. Accanto al cancello c'è una focara, e di fianco la scesa che riporta alle barche."),7))
 func dopo_tauro():
-	if not S.scene.has("tauro"): scena("tauro",func(): C.prepara(); hud.banner("Le acque si sono fermate",4); msg("Dietro il trono c'è il capo del filo. A riavvolgerlo si torna da Nunzia, sulla riva.",8))
+	if not S.scene.has("tauro"): scena("tauro",func(): C.prepara(); hud.banner(Lingua.t("Le acque si sono fermate"),4); msg(Lingua.t("Dietro il trono c'è il capo del filo. A riavvolgerlo si torna da Nunzia, sulla riva."),8))
 func dopo_leucasia(): # la campana suona, e non si sveglia nessuno
-	if not S.scene.has("campana"): scena("campana",func(): C.prepara(); hud.banner("Le due, e nessuno si sveglia",4); msg("Quella risata la conosci. A Peschici, in Largo Chiesa Madre, c'è una sedia rimasta a terra: quella di Mena.",9); salva())
+	if not S.scene.has("campana"): scena("campana",func(): C.prepara(); hud.banner(Lingua.t("Le due, e nessuno si sveglia"),4); msg(Lingua.t("Quella risata la conosci. A Peschici, in Largo Chiesa Madre, c'è una sedia rimasta a terra: quella di Mena."),9); salva())
 func piu_dura(): var o:Dictionary=S; S=Salva.nuova(); S.merge({w=o.w,lv=o.lv,oil=maxi(3,o.oil-1),ng=o.ng+1,tears=o.tears,letti=o.letti,rel=o.rel.filter(func(r): return r!="recinto"),bag=o.bag,w2=o.w2,tip=o.tip,lame=o.lame,robe=o.robe,eq=o.eq,asp=o.asp,temp=o.temp,bagni=o.bagni,ferro=o.ferro,best=o.best},true); tipI=9; morti={}; attese=[]; giornoT=0; giorno=0; dissolvi(func(): _rinasci(); torna(); salva(); hud.banner(F(4).n))
 func torna(): modo="gioco"; M.chiudi(); topo(true); vuota(); P.vis.visible=true
 func salva(): if S: Salva.scrivi("partita.json",S)
@@ -183,15 +183,15 @@ func _segna(dt:float,m:=0): # diario della partita, per l'equilibrio: quanto si 
 	var k:String=boss.tipo if boss else zona; var q:Array=S.diario.get_or_add(k,[0.0,0,0]); q[0]+=dt; q[1]+=m; q[2]=livelli()+1
 func morte():
 	sfx("bell"); brano="-"
-	if vi or zona=="sogno": hud.banner("Ti svegli di colpo",2.6); return # in sogno non si muore
-	hud.banner("La controra ti ha preso",3.2); brano="-"; S.deaths+=1; _segna(0,1); var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; if S.lost and ha("gomitolo"): persi+=int(S.lost.n)
+	if vi or zona=="sogno": hud.banner(Lingua.t("Ti svegli di colpo"),2.6); return # in sogno non si muore
+	hud.banner(Lingua.t("La controra ti ha preso"),3.2); brano="-"; S.deaths+=1; _segna(0,1); var tieni:int=S.tears/2 if ha("tessera") else 0; var persi:int=S.tears-tieni; if S.lost and ha("gomitolo"): persi+=int(S.lost.n)
 	S.lost={x=P.position.x,z=P.position.z,n=persi} if persi else null; S.tears=tieni; C.aggiorna(); salva()
 func riposa(i:int):
 	if morti.size()>0: S.npc.riposi=S.npc.get("riposi",0)+1 # contano solo i riposi dopo aver combattuto
 	S.seen[i]=true; S.fire=i; P.set_st("rest"); P.an.azione([[0.0,&"Fixing_Kneeling",0.0],[1.0,&"Fixing_Kneeling",.7],[90.0,&"Fixing_Kneeling",.75]],.3); mira=null; sfx("heal"); modo="fuoco"; aggiorna_fuochi()
 	dissolvi(func(): morti={}; P.riempi(); popola(); salva(); topo(false); M.apri("fuoco"))
 func alzati():
-	if S.npc.get("peso",0)==1: S.npc.peso=0; msg("Il peso sul petto se n'è andato dormendo.",4)
+	if S.npc.get("peso",0)==1: S.npc.peso=0; msg(Lingua.t("Il peso sul petto se n'è andato dormendo."),4)
 	if Peso.viene(self): M.chiudi(); dissolvi(func(): torna(); C.sveglia_peso())
 	else: torna(); P.libero(.5); Peso.regalo(self)
 func viaggia_focara(i:int): S.fire=i; dissolvi(func(): _rinasci(); torna(); hud.banner(F(i).n); sfx("bell"); salva())
@@ -208,6 +208,9 @@ func sfx(n:String,p:=1.0,v:=0.0,dove=null):
 	a.stream=suoni[n]; a.pitch_scale=p*randf_range(.96,1.04); a.volume_db=v; a.play()
 func rintocco(): campana.play() # la campana vera, sempre la stessa nota
 func msg(t:String,d:=3.5): hud.messaggio(t,d)
+func lingua(l:String): # anche a partita aperta: chi e' gia' in scena ha una copia del nome
+	Salva.O.lingua=l; Salva.tieni_opzioni(); Lingua.scegli(l); hud.nome_boss=Lingua.rifai(hud.nome_boss)
+	for e in E: e.d.n=Lingua.rifai(e.d.n)
 func consiglio(k:String,t:String):
 	if S and not S.tip.has(k): S.tip[k]=1; msg(t,5.5)
 func fermo(t:float): stop=maxf(stop,t)
@@ -236,7 +239,7 @@ func in_pace()->bool: return boss==null and not E.any(func(e): return e.ai=="cha
 func fase2(e):
 	if e.tipo=="scazzamurill": X.onda(e.position,7,Tiri.tinta(e)[1]); sfx("bell"); so.fase2(e); return
 	var c:Color=Tiri.tinta(e)[1] if e.tipo!="pizzomunno" else Color(.3,1.2,1.6); e.mat.set_shader_parameter("crepe",1.0); X.onda(e.position,6,c); e.bagliore(c,1.5); sfx("bell")
-	msg({pizzomunno="Le catene tornano a tendersi: qualcuno, dal fondo, tira.",leucasia="Leucasia canta, e il mare sale sul promontorio.",dama="Dalle segrete sale un galoppo.",cavaliere="La pietra si crepa, e dentro brucia.",gargano="Il toro si è alzato. Non è venuto per aiutarlo.",diomede="«Acmone! Lico! A me!» Dalla falesia rispondono le berte.",tauro="Il re muggisce, e il lago intero si ricorda di cadere."}[e.tipo],4.5)
+	msg({pizzomunno=Lingua.t("Le catene tornano a tendersi: qualcuno, dal fondo, tira."),leucasia=Lingua.t("Leucasia canta, e il mare sale sul promontorio."),dama=Lingua.t("Dalle segrete sale un galoppo."),cavaliere=Lingua.t("La pietra si crepa, e dentro brucia."),gargano=Lingua.t("Il toro si è alzato. Non è venuto per aiutarlo."),diomede=Lingua.t("«Acmone! Lico! A me!» Dalla falesia rispondono le berte."),tauro=Lingua.t("Il re muggisce, e il lago intero si ricorda di cadere.")}[e.tipo],4.5)
 	if e.tipo=="diomede": poi(.9,compagni.bind(e))
 func compagni(b): # due dei suoi scendono ad aiutarlo
 	if b.st=="dead" or boss!=b: return
@@ -251,11 +254,11 @@ func sciame(b): # la madre delle cavallette chiama due figlie
 		var e:=Nemico.new(); add_child(e); e.nasci(self,"cavalletta",Vector3(x,0,z),b.yaw,false,-2); e.mx*=.6; e.hp=e.mx; E.append(e); e.sveglia(); lampi.getta(e.mid(),24,Color(1.2,2.2,.5),4,.7,2,.04)
 func fase3(e):
 	if e.tipo=="scazzamurill": X.onda(e.position,9,Color(1.5,.9,1.9)); sfx("bell",.8); so.fase3(e); so.aiuto(); return
-	X.onda(e.position,8,Color(1.6,1.4,.7)); e.bagliore(Color(1,.8,.4),1.5); sfx("bell"); poi(1.6,func(): sfx("bell")); msg("«Non farlo ripartire.» Il batacchio batte da solo.",4.5)
-func tarantata2(e): festa(true); brano="tarantata2"; hud.nome_boss="La Tarantata, madre dei ragni"; X.onda(e.position,7,Color(1.7,.24,.12)); e.bagliore(Color(1,.2,.1),1.5)
+	X.onda(e.position,8,Color(1.6,1.4,.7)); e.bagliore(Color(1,.8,.4),1.5); sfx("bell"); poi(1.6,func(): sfx("bell")); msg(Lingua.t("«Non farlo ripartire.» Il batacchio batte da solo."),4.5)
+func tarantata2(e): festa(true); brano="tarantata2"; hud.nome_boss=Lingua.t("La Tarantata, madre dei ragni"); X.onda(e.position,7,Color(1.7,.24,.12)); e.bagliore(Color(1,.2,.1),1.5)
 func caduto(e):
 	aria.taglia(e)
-	if e.tipo!="scazzamurill": consiglio("sogno","Non è morto: qualcuno, dietro un'imposta, ha smesso di sognarlo.")
+	if e.tipo!="scazzamurill": consiglio("sogno",Lingua.t("Non è morto: qualcuno, dietro un'imposta, ha smesso di sognarlo."))
 	if e.tipo=="paladino": C.pupo(e.id)
 	conosci(e); if vi: vi.caduto(e)
 	morti[e.id]=1; S.tears+=roundi(e.d.tears*e.tk*(1+S.ng*.8)*(1.1 if ha("vitello") else 1.0)*per("lacrime")); P.hp=minf(vita(),P.hp+Robe.eff(S,"sangue")) if P.hp>0 else P.hp
@@ -263,7 +266,7 @@ func caduto(e):
 	if e.mini:
 		S.mini.append(e.tipo); salva(); if e.tipo=="pescecane" and C.fio: C.fio.liberati()
 		lento=.8; scuoti(.5); if mini==e: mini=null
-		poi(1.2,func(): hud.banner("Qualcuno ha smesso di sognarlo",3.2); sfx("bell",1,-4)); poi(5.2,C.apri_mini.bind(e.tipo)); if vi==null: poi(3.4,C.ricevi.bind(e.mini.d))
+		poi(1.2,func(): hud.banner(Lingua.t("Qualcuno ha smesso di sognarlo"),3.2); sfx("bell",1,-4)); poi(5.2,C.apri_mini.bind(e.tipo)); if vi==null: poi(3.4,C.ricevi.bind(e.mini.d))
 	if e.capo and e.tipo=="galeotto": C.prendi_lama("ceppo")
 	if not e.boss: return
 	# il premio e' suo da subito: si salva adesso, si mostra piu' tardi
@@ -272,12 +275,12 @@ func caduto(e):
 	var falce:bool=e.tipo=="tarantata" and not S.lame.has("falce")
 	if falce: S.lame.append("falce"); poi(12.5,C.mostra_lama.bind("falce"))
 	var lancia:bool=e.tipo=="diomede" and not S.lame.has("lancia")
-	if lancia: S.lame.append("lancia"); S.ferro+=3; poi(12.5,C.mostra_lama.bind("lancia")); poi(19,msg.bind("Nella tomba c'erano anche tre ferri per la tempra.",5))
+	if lancia: S.lame.append("lancia"); S.ferro+=3; poi(12.5,C.mostra_lama.bind("lancia")); poi(19,msg.bind(Lingua.t("Nella tomba c'erano anche tre ferri per la tempra."),5))
 	S.boss[e.tipo]=true; boss=null; lento=1.4; brano=""; nebbia(e.tipo,false); scuoti(.8); salva(); if e.zampe: e.zampe.queue_free(); e.zampe=null
 	match e.tipo:
-		"cavaliere": T.cancello(2,false); poi(1.6,func(): hud.banner("Statua infranta",4); sfx("bell"); C.apri_boss("cavaliere"); sfx("grind",.6,-2); msg("I cancelli ai lati della scalinata si aprono.",6))
-		"dama": poi(1.6,func(): hud.banner("La prediletta riposa",4); sfx("bell"); msg("Nel cortile si è aperta la discesa alle segrete, e al cunicolo di Calena.",6))
-		"tarantata": poi(20,C.veste.bind("taranta")); festa(false); poi(1.6,func(): hud.banner("Il ballo è finito",4); sfx("bell"); msg("Oltre l'arco in fondo comincia la strada per il Salento.",7))
+		"cavaliere": T.cancello(2,false); poi(1.6,func(): hud.banner(Lingua.t("Statua infranta"),4); sfx("bell"); C.apri_boss("cavaliere"); sfx("grind",.6,-2); msg(Lingua.t("I cancelli ai lati della scalinata si aprono."),6))
+		"dama": poi(1.6,func(): hud.banner(Lingua.t("La prediletta riposa"),4); sfx("bell"); msg(Lingua.t("Nel cortile si è aperta la discesa alle segrete, e al cunicolo di Calena."),6))
+		"tarantata": poi(20,C.veste.bind("taranta")); festa(false); poi(1.6,func(): hud.banner(Lingua.t("Il ballo è finito"),4); sfx("bell"); msg(Lingua.t("Oltre l'arco in fondo comincia la strada per il Salento."),7))
 		"pizzomunno": quando_libero(5.6,dopo_pizzomunno)
 		"gargano": quando_libero(5.6,dopo_gargano)
 		"diomede":
@@ -285,7 +288,7 @@ func caduto(e):
 			for q in E: if q.tipo=="berta" and q.st!="dead": poi(.4,q.muori)
 		"tauro": S.ferro+=3; quando_libero(5.6,dopo_tauro)
 		"leucasia": quando_libero(5.2,dopo_leucasia)
-		"scazzamurill": P.inv=99; poi(.9,func(): hud.banner("Si è stancato",3)); quando_libero(2.6,so.scelta)
+		"scazzamurill": P.inv=99; poi(.9,func(): hud.banner(Lingua.t("Si è stancato"),3)); quando_libero(2.6,so.scelta)
 	if nuovo: poi(.8 if e.tipo=="leucasia" else 3.2,C.mostra.bind(pr))
 # il bestiario: visto, battuto, studiato, conosciuto
 const STUDIO=5; const NOTO=12
@@ -295,12 +298,12 @@ func grado_di(t:String)->int: # 0 mai visto, 1 visto, 2 battuto, 3 studiato, 4 c
 	return 1 if n<1 else 4 if n>=NOTO or raro else 3 if n>=STUDIO else 2
 func conosci(e):
 	var a:=grado_di(e.tipo); S.best[e.tipo]=int(S.best.get(e.tipo,0))+1; var b:=grado_di(e.tipo)
-	if b>a and b>1 and not e.boss: hud.pagina(("%s: ora sai come si batte" if b==3 else "%s: lo conosci, gli fai più male" if b==4 else "Nuova creatura: %s")%Terreno.gioco().et[e.tipo].n); M.pagU="best "+e.tipo
+	if b>a and b>1 and not e.boss: hud.pagina((Lingua.t("%s: ora sai come si batte") if b==3 else Lingua.t("%s: lo conosci, gli fai più male") if b==4 else Lingua.t("Nuova creatura: %s"))%Terreno.gioco().et[e.tipo].n); M.pagU="best "+e.tipo
 func inizia_boss(t:String):
 	for e in E: if e.tipo==t and e.st!="dead": boss=e
 	if boss==null: return
 	hud.nome_boss=boss.d.n; boss.sveglia(); boss.cd=1.3; mira=boss; nebbia(t,true); brano=t; forza=0; sfx("bell"); hud.banner(boss.d.n,2.6); hud.mT=0
-	if t in ["dama","pizzomunno","leucasia","gargano","diomede","scazzamurill","tauro"]: msg({tauro="«Chi suona le mie campane? Le avevo fatte tacere io.»",diomede="«Un altro troiano. Quante volte devo finirla, questa guerra?»",scazzamurill="«Uno, due, tre... Chi si stanca, perde!»",gargano="«È mio. Il toro, la grotta, il monte. Porta il mio nome.»",dama="«Padre, si vede la tua vela?»",pizzomunno="«Cristalda? No. Sono passi, e il mare non cammina.»",leucasia="«Resta ad ascoltare. Il sole è rimasto.»"}[t],5)
+	if t in ["dama","pizzomunno","leucasia","gargano","diomede","scazzamurill","tauro"]: msg({tauro=Lingua.t("«Chi suona le mie campane? Le avevo fatte tacere io.»"),diomede=Lingua.t("«Un altro troiano. Quante volte devo finirla, questa guerra?»"),scazzamurill=Lingua.t("«Uno, due, tre... Chi si stanca, perde!»"),gargano=Lingua.t("«È mio. Il toro, la grotta, il monte. Porta il mio nome.»"),dama=Lingua.t("«Padre, si vede la tua vela?»"),pizzomunno=Lingua.t("«Cristalda? No. Sono passi, e il mare non cammina.»"),leucasia=Lingua.t("«Resta ad ascoltare. Il sole è rimasto.»")}[t],5)
 func mondo():
 	azione_ora=null
 	if P.st in ["dead","rest"] or passo_f!=null: return
@@ -322,8 +325,8 @@ func mondo():
 	elif zona=="sogno" and not S.boss.get("scazzamurill") and Vector2(x,z).distance_to(Sogno.C0)<11.5: so.incontro()
 	elif zona=="peschici" and not S.boss.get("dama") and Vector2(x,z+402).length()<12.6: inizia_boss("dama")
 func consiglio_i(i:int)->String:
-	if Tocco.vivo and not pad: return ["Il dito a sinistra cammina, a destra gira lo sguardo. Tieni Forte per caricarlo, tieni Schiva per correre.","Premi Guardia un attimo prima del colpo nemico: è la parata perfetta.","Mira blocca lo sguardo sul nemico; una strisciata a destra passa a un altro.","Pepe, Sale, Pietra e Lama si usano toccandoli sulla croce."][i]
-	return ["%s: Colpo. %s: Forte, tieni premuto per caricarlo. %s: Schiva, tieni premuto per correre. Colpo di corsa è un attacco a parte."%[lab("light"),lab("heavy"),lab("dodge")],"Premi %s un attimo prima del colpo nemico: è la parata perfetta."%lab("guard"),"Se pari in ritardo perdi vita chiara: colpisci subito per riprenderla.","%s blocca lo sguardo sul nemico, %s passa a un altro. Da dietro, Colpo è fatale su chi non ti ha visto."%[lab("lock"),"la levetta destra" if pad else "la rotella"]][i]
+	if Tocco.vivo and not pad: return [Lingua.t("Il dito a sinistra cammina, a destra gira lo sguardo. Tieni Forte per caricarlo, tieni Schiva per correre."),Lingua.t("Premi Guardia un attimo prima del colpo nemico: è la parata perfetta."),Lingua.t("Mira blocca lo sguardo sul nemico; una strisciata a destra passa a un altro."),Lingua.t("Pepe, Sale, Pietra e Lama si usano toccandoli sulla croce.")][i]
+	return [Lingua.t("%s: Colpo. %s: Forte, tieni premuto per caricarlo. %s: Schiva, tieni premuto per correre. Colpo di corsa è un attacco a parte.")%[lab("light"),lab("heavy"),lab("dodge")],Lingua.t("Premi %s un attimo prima del colpo nemico: è la parata perfetta.")%lab("guard"),Lingua.t("Se pari in ritardo perdi vita chiara: colpisci subito per riprenderla."),Lingua.t("%s blocca lo sguardo sul nemico, %s passa a un altro. Da dietro, Colpo è fatale su chi non ti ha visto.")%[lab("lock"),Lingua.t("la levetta destra") if pad else Lingua.t("la rotella")]][i]
 # ---- comandi ----
 func lab(a:String)->String: return Tocco.nome(a) if Tocco.vivo and not pad else Salva.nome(Salva.tasti("pad" if pad else "kb")[a])
 func lab_menu(v:int)->String: return Salva.nome("B9" if v<0 else "B10") if pad else "Q" if v<0 else "E"

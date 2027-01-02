@@ -73,7 +73,7 @@ func porta(q):
 # una porta con "mini" o "boss" la tiene chiusa quel nemico: cade lui, si apre lei
 static func aperta(q,s)->bool: return s.porte.has(q.id) or q.has("npc") and s.boss.get("dama",false) or q.has("boss") and s.boss.get(q.boss,false) or q.has("mini") and (s.mini.has(q.mini) or s.boss.get("pizzomunno",false))
 func apri_mini(t:String):
-	for p in por: if p.q.get("mini","")==t: g.T.cancello(int(p.q.g),false); _gira(p); g.sfx("grind",.6,-2); g.msg("La porta della spiaggia si apre.",5)
+	for p in por: if p.q.get("mini","")==t: g.T.cancello(int(p.q.g),false); _gira(p); g.sfx("grind",.6,-2); g.msg(Lingua.t("La porta della spiaggia si apre."),5)
 func apri_boss(t:String):
 	for p in por: if p.q.get("boss","")==t: _gira(p)
 # ---- le calate: scorciatoie che si aprono dal fondo e riportano in un passo vicino a una focara. da: il lato che apre, a: l'altro. Stato in S.porte
@@ -105,21 +105,21 @@ func _calata_qui(c):
 		var p:Array=q.a if i else q.da
 		if d2(p[0],p[1])>1.9: continue
 		if ap: var o:Array=q.da if i else q.a; return [q.t[i],g.passa.bind(o[0],o[1],o[2],q.n[i])]
-		if i==0: return [{botola="Togli il catenaccio",porta="Togli il catenaccio",barca="Sciogli la barca"}[q.tipo],_cala.bind(c)]
-		if q.tipo!="barca": return ["Spingi la porta" if q.tipo=="porta" else "Solleva la botola",g.msg.bind("È chiusa dall'altra parte.",3.0)]
+		if i==0: return [{botola=Lingua.t("Togli il catenaccio"),porta=Lingua.t("Togli il catenaccio"),barca=Lingua.t("Sciogli la barca")}[q.tipo],_cala.bind(c)]
+		if q.tipo!="barca": return [Lingua.t("Spingi la porta") if q.tipo=="porta" else Lingua.t("Solleva la botola"),g.msg.bind(Lingua.t("È chiusa dall'altra parte."),3.0)]
 	return null
 func _cala(c):
 	S().porte.append(c.q.id); g.sfx("grind",.7,-3); for n in c.b: n.visible=true
 	for e in c.L: create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(e[0],"rotation",e[1],1.3)
-	g.msg("La barca è libera. Adesso si va e si torna quando vuoi." if c.q.tipo=="barca" else "Il catenaccio cede. Adesso si passa da tutte e due le parti.",5); g.salva()
+	g.msg(Lingua.t("La barca è libera. Adesso si va e si torna quando vuoi.") if c.q.tipo=="barca" else Lingua.t("Il catenaccio cede. Adesso si passa da tutte e due le parti."),5); g.salva()
 func _gira(p): for e in p.L: var t:=create_tween(); t.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(e[0],"rotation:y",e[1]*1.75,1.6)
 func apri(p):
-	S().porte.append(p.q.id); g.T.cancello(int(p.q.g),false); g.sfx("grind",.55,-2); g.msg("La chiave gira. Il cancello del Recinto è aperto." if p.q.has("npc") else "Il cancello si apre. La strada torna alla focara.",5); g.salva()
+	S().porte.append(p.q.id); g.T.cancello(int(p.q.g),false); g.sfx("grind",.55,-2); g.msg(Lingua.t("La chiave gira. Il cancello del Recinto è aperto.") if p.q.has("npc") else Lingua.t("Il cancello si apre. La strada torna alla focara."),5); g.salva()
 	_gira(p)
 # i pupi scappati dal teatro: battuti una volta, tornano appesi e non girano piu'
 func pupi()->int: return S().npc.keys().filter(func(k): return str(k).begins_with("pupo_")).size()
 func pupo(i:int):
-	S().npc["pupo_%d"%i]=1; var n:=pupi(); g.sfx("grind",1.6,-8); g.msg("Il filo risale. Resta un pupo di legno, leggero: lo porti con te. %s"%("Ne mancano ancora." if n<3 else "Sono tutti e tre: il puparo è a Largo Martellotta."),6)
+	S().npc["pupo_%d"%i]=1; var n:=pupi(); g.sfx("grind",1.6,-8); g.msg(Lingua.t("Il filo risale. Resta un pupo di legno, leggero: lo porti con te. %s")%(Lingua.t("Ne mancano ancora.") if n<3 else Lingua.t("Sono tutti e tre: il puparo è a Largo Martellotta.")),6)
 	if g.zona=="terra": g.quando_libero(.1,_rifai_teatrino)
 func _rifai_teatrino(): if g.zona=="terra": _teatrino()
 var tea:Node3D
@@ -164,7 +164,7 @@ func posa_tesoro():
 	tes=_posa(q.x,q.z); var m:=MeshInstance3D.new(); m.mesh=modello("tesoro"); m.rotation=Vector3(.35,.4,.2); tes.add_child(m); tes.add_child(alone(Color(1,.8,.3),1.0,3.4))
 func sveglia_peso(): peso=Peso.new(); add_child(peso); peso.siede(self)
 func scava():
-	tes.visible=false; tes=null; Gente.avanza(self,"folletto",5); g.sfx("pick"); g.polvere(g.P.position,16); S().tears+=int(D.tesoro.n); fiasca(); g.msg("Un'olla piena, sepolta chissà da chi: %d lacrime e un'ampolla d'olio in più."%int(D.tesoro.n),6); g.salva()
+	tes.visible=false; tes=null; Gente.avanza(self,"folletto",5); g.sfx("pick"); g.polvere(g.P.position,16); S().tears+=int(D.tesoro.n); fiasca(); g.msg(Lingua.t("Un'olla piena, sepolta chissà da chi: %d lacrime e un'ampolla d'olio in più.")%int(D.tesoro.n),6); g.salva()
 # la gatta degli ulivi si fa riconoscere
 func rivela(n:Gatta):
 	n.sbuffo(); g.sfx("v_gatta",.8,-3,n.position); gatte.erase(n); n.queue_free(); Gente.avanza(self,"masciara",1)
@@ -223,46 +223,46 @@ func azione():
 			if d<m: m=d; a=[q.p.t,g.msg.bind(q.p.m,10.0)]
 		for i in D.focare.size():
 			var f=D.focare[i]
-			if absf(f.z-g.P.position.z)<3 and d2(f.x,f.z)<2.3: a=["Riposa alla focara" if s.seen[i] else "Accendi la focara",g.riposa.bind(i)]
+			if absf(f.z-g.P.position.z)<3 and d2(f.x,f.z)<2.3: a=[Lingua.t("Riposa alla focara") if s.seen[i] else Lingua.t("Accendi la focara"),g.riposa.bind(i)]
 		for c in cunicoli():
 			if d2(c[0],c[1])<2.4 and (c[2]=="" or s.boss.get(c[2],false)): a=[c[3],viaggia.bind(c)]
-		if a==null and not g.ha("remo") and not s.boss.get("pizzomunno",false) and d2(33.6,-618.6)<2.4: a=["Guarda la barca",guarda_barca]
-		if a==null and not s.boss.get("pizzomunno",false) and d2(54.6,-642.0)<2.2: a=["Guarda il sandalo",g.msg.bind("Una barca di lago, a fondo piatto. Viene da Varano, e chi la spingeva dorme. Finché il gigante di Vieste tira le catene, da questa riva non si stacca niente.",8.0)]
+		if a==null and not g.ha("remo") and not s.boss.get("pizzomunno",false) and d2(33.6,-618.6)<2.4: a=[Lingua.t("Guarda la barca"),guarda_barca]
+		if a==null and not s.boss.get("pizzomunno",false) and d2(54.6,-642.0)<2.2: a=[Lingua.t("Guarda il sandalo"),g.msg.bind(Lingua.t("Una barca di lago, a fondo piatto. Viene da Varano, e chi la spingeva dorme. Finché il gigante di Vieste tira le catene, da questa riva non si stacca niente."),8.0)]
 		for q in por:
 			if aperta(q.q,S()) or d2(q.q.x,q.q.z)>maxf(2.6,q.q.l*.5): continue
-			if q.q.has("boss"): a=["Spingi il cancello",g.msg.bind("È chiuso. Lo tiene il Cavaliere, finché sta in piedi.",3.5)]; continue
-			if q.q.has("npc") and g.ha(q.q.id): a=["Apri con la chiave di Mena",apri.bind(q)]; continue
-			if q.q.has("npc"): a=["Spingi il cancello",g.msg.bind("È chiuso a chiave. La tiene Mena, quella che non dorme: sta a Largo Chiesa Madre, davanti alla chiesa.",6.0)]; continue
-			if q.q.has("campane"): a=["Spingi il cancello",g.msg.bind("Non si muove. Sul ferro ci sono tre campane incise: %s."%["sono tutte mute","una è consumata, come se qualcuno l'avesse toccata adesso","ne resta una"][mini(uri.suonate(),2)],5.0)]; continue
-			if q.q.has("mini"): a=["Spingi il cancello",g.msg.bind("È sbarrato. La chiave la tiene Dragut.",3.5)]; continue
-			a=["Apri il cancello",apri.bind(q)] if (g.P.position.x-q.q.x)*q.q.verso[0]+(g.P.position.z-q.q.z)*q.q.verso[1]<0 else ["Spingi il cancello",g.msg.bind("È chiuso dall'altra parte.",3.0)]
+			if q.q.has("boss"): a=[Lingua.t("Spingi il cancello"),g.msg.bind(Lingua.t("È chiuso. Lo tiene il Cavaliere, finché sta in piedi."),3.5)]; continue
+			if q.q.has("npc") and g.ha(q.q.id): a=[Lingua.t("Apri con la chiave di Mena"),apri.bind(q)]; continue
+			if q.q.has("npc"): a=[Lingua.t("Spingi il cancello"),g.msg.bind(Lingua.t("È chiuso a chiave. La tiene Mena, quella che non dorme: sta a Largo Chiesa Madre, davanti alla chiesa."),6.0)]; continue
+			if q.q.has("campane"): a=[Lingua.t("Spingi il cancello"),g.msg.bind(Lingua.t("Non si muove. Sul ferro ci sono tre campane incise: %s.")%[Lingua.t("sono tutte mute"),Lingua.t("una è consumata, come se qualcuno l'avesse toccata adesso"),Lingua.t("ne resta una")][mini(uri.suonate(),2)],5.0)]; continue
+			if q.q.has("mini"): a=[Lingua.t("Spingi il cancello"),g.msg.bind(Lingua.t("È sbarrato. La chiave la tiene Dragut."),3.5)]; continue
+			a=[Lingua.t("Apri il cancello"),apri.bind(q)] if (g.P.position.x-q.q.x)*q.q.verso[0]+(g.P.position.z-q.q.z)*q.q.verso[1]<0 else [Lingua.t("Spingi il cancello"),g.msg.bind(Lingua.t("È chiuso dall'altra parte."),3.0)]
 		for q in cal: if a==null: a=_calata_qui(q)
 		if not g.E.any(func(e): return e.ai=="chase" and e.st!="dead" and g.P.dist(e)<9):
 			for q in gen:
-				if d2(q.q.x,q.q.z)<2.5: a=["Parla con "+q.q.n.split(",")[0].replace("Il ","il ").replace("La ","la "),parla.bind(q)]; break
+				if d2(q.q.x,q.q.z)<2.5: a=[Lingua.t("Parla con ")+Lingua.con(q.q.n.split(",")[0]),parla.bind(q)]; break
 			for n in gatte:
-				if n.ferma and d2(n.position.x,n.position.z)<2.2: a=["Accarezza la gatta",rivela.bind(n)]
+				if n.ferma and d2(n.position.x,n.position.z)<2.2: a=[Lingua.t("Accarezza la gatta"),rivela.bind(n)]
 	if foll and foll.azione(): a=foll.azione()
 	if peso and peso.azione(): a=peso.azione()
 	if seg and seg.azione(): a=seg.azione()
 	if bab and bab.azione(): a=bab.azione()
 	if fio and fio.azione(): a=fio.azione()
 	if uri and uri.azione(): a=uri.azione()
-	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=["Scava",scava]
+	if tes and d2(D.tesoro.x,D.tesoro.z)<1.8: a=[Lingua.t("Scava"),scava]
 	for q in rel:
-		if d2(q.r.x,q.r.z)<1.9: a=["Raccogli l'oggetto",prendi_rel.bind(q)]
+		if d2(q.r.x,q.r.z)<1.9: a=[Lingua.t("Raccogli l'oggetto"),prendi_rel.bind(q)]
 	for q in cas:
-		if d2(q.q.x,q.q.z)<1.8 and not q.ap: a=["Apri la cassa",apri_cassa.bind(q)]
+		if d2(q.q.x,q.q.z)<1.8 and not q.ap: a=[Lingua.t("Apri la cassa"),apri_cassa.bind(q)]
 	for q in lam:
-		if d2(q.q.x,q.q.z)<1.9: a=["Raccogli la lama",_raccogli_lama.bind(q)]
+		if d2(q.q.x,q.q.z)<1.9: a=[Lingua.t("Raccogli la lama"),_raccogli_lama.bind(q)]
 	for q in ogg:
-		if d2(q.x,q.z)<1.7: a=["Prendi l'ampolla" if q.k=="oil" else "Raccogli le lacrime" if q.k=="tears" else "Raccogli: "+D.usi[q.k].n.to_lower(),raccogli.bind(q)]
-	if s.lost and persa and d2(s.lost.x,s.lost.z)<1.6: s.tears+=int(s.lost.n); g.msg("Hai ripreso %d lacrime."%int(s.lost.n)); s.lost=null; aggiorna(); g.sfx("pick")
+		if d2(q.x,q.z)<1.7: a=[Lingua.t("Prendi l'ampolla") if q.k=="oil" else Lingua.t("Raccogli le lacrime") if q.k=="tears" else Lingua.t("Raccogli: ")+D.usi[q.k].n.to_lower(),raccogli.bind(q)]
+	if s.lost and persa and d2(s.lost.x,s.lost.z)<1.6: s.tears+=int(s.lost.n); g.msg(Lingua.t("Hai ripreso %d lacrime.")%int(s.lost.n)); s.lost=null; aggiorna(); g.sfx("pick")
 	return a
 func prendi_lama(id:String):
 	if S().lame.has(id): return
 	S().lame.append(id); mostra_lama(id); g.salva()
-func mostra_lama(id:String): var A:Dictionary=D.armi[id]; g.sfx("pick"); g.hud.reliquia({n=A.n,m=A.m,e="%s Si impugna dallo zaino o a una focara."%A.x,svg=A.svg})
+func mostra_lama(id:String): var A:Dictionary=D.armi[id]; g.sfx("pick"); g.hud.reliquia({n=A.n,m=A.m,e=Lingua.t("%s Si impugna dallo zaino o a una focara.")%A.x,svg=A.svg})
 func _raccogli_lama(q): q.n.visible=false; lam.erase(q); prendi_lama(q.q.id)
 # ---- casse: una cassapanca col coperchio, che resta aperta ----
 var cas:=[]
@@ -276,30 +276,30 @@ func apri_cassa(q):
 	var tw:=create_tween(); tw.tween_property(q.c,"rotation:x",-1.75,.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); g.lampi.getta(q.n.position+Vector3.UP*.7,18,Color(2.4,1.7,.6),1.8,.8,-1.4,.03); g.salva(); g.poi(.5,ricevi.bind(q.q.d))
 func ricevi(d:Dictionary): # veste, ferro, lacrime, usi
 	var L:=[]
-	if d.has("lacrime"): S().tears+=int(d.lacrime); L.append("%d lacrime d'ulivo."%d.lacrime)
+	if d.has("lacrime"): S().tears+=int(d.lacrime); L.append(Lingua.t("%d lacrime d'ulivo.")%d.lacrime)
 	if d.has("uso"): dai(d.uso,int(d.get("n",1))); L.append("%s ×%d."%[D.usi[d.uso].n,int(d.get("n",1))])
-	if d.has("ferro"): S().ferro+=int(d.ferro); L.append("Ferro battuto ×%d: a una focara tempra una lama."%d.ferro)
+	if d.has("ferro"): S().ferro+=int(d.ferro); L.append(Lingua.t("Ferro battuto ×%d: a una focara tempra una lama.")%d.ferro)
 	if L: g.msg(" ".join(L),6)
 	if d.has("veste"): veste(d.veste)
 	g.sfx("pick"); g.salva()
 func veste(id:String):
 	if S().robe.has(id): return
-	S().robe.append(id); var v:=Robe.di(id); g.M.nuove[id]=true; g.hud.reliquia({n=v.n,m=v.m,e=Robe.dillo(id)+". Si mette dallo zaino.",svg=v.svg}); g.salva()
+	S().robe.append(id); var v:=Robe.di(id); g.M.nuove[id]=true; g.hud.reliquia({n=v.n,m=v.m,e=Robe.dillo(id)+Lingua.t(". Si mette dallo zaino."),svg=v.svg}); g.salva()
 func prendi_rel(q): q.n.visible=false; rel.erase(q); trova(q.r.id)
 func raccogli(q):
 	S().items.append(q.i); q.n.visible=false; ogg.erase(q); g.sfx("pick")
-	if q.k=="oil": fiasca(); g.msg("Un'ampolla d'olio in più.")
-	elif q.k=="tears": var n:=lacrime_a_terra(q.z); S().tears+=n; g.msg("%d lacrime d'ulivo."%n)
+	if q.k=="oil": fiasca(); g.msg(Lingua.t("Un'ampolla d'olio in più."))
+	elif q.k=="tears": var n:=lacrime_a_terra(q.z); S().tears+=n; g.msg(Lingua.t("%d lacrime d'ulivo.")%n)
 	else: dai(q.k); g.msg(D.usi[q.k].n+". "+D.usi[q.k].d,5)
 	g.salva()
 static func lacrime_a_terra(z:float)->int: return 220+110*Nemico.grado(z) # piu' generose verso sud
 func nuova_pagina(p):
 	if not p.has("id") or S().letti.has(p.id): return
-	S().letti.append(p.id); g.sfx("pick"); g.hud.pagina("Nuova pagina: %s"%p.n); g.M.pagU=p.id; g.salva()
+	S().letti.append(p.id); g.sfx("pick"); g.hud.pagina(Lingua.t("Nuova pagina: %s")%p.n); g.M.pagU=p.id; g.salva()
 func trova(id:String):
 	if g.ha(id): return
 	S().rel.append(id); mostra(id); g.salva()
-	if id=="strummolo": g.poi(9.0,func(): g.msg("Tieni premuto %s per avvolgere lo spago, lascia per lanciare. Premilo ancora e la trottola torna, passando in mezzo ai nemici."%g.lab("lancio"),9))
+	if id=="strummolo": g.poi(9.0,func(): g.msg(Lingua.t("Tieni premuto %s per avvolgere lo spago, lascia per lanciare. Premilo ancora e la trottola torna, passando in mezzo ai nemici.")%g.lab("lancio"),9))
 func mostra(id:String): g.sfx("pick"); g.hud.reliquia(scheda(id))
 func scheda(id:String)->Dictionary:
 	for r in D.rel:
@@ -308,32 +308,32 @@ func scheda(id:String)->Dictionary:
 # ---- passaggi. [x, z, boss richiesto, testo, scena, arrivo] ----
 func cunicoli()->Array:
 	var p=D.punti; var b=S().boss; var F=D.focare[4]; var u=p.uscita
-	return [[p.pes[0],p.pes[1],"dama","Scendi nelle segrete","segrete",[p.su[0],p.su[1]+1.6,0.0,"Segrete del castello"]],
-		[p.su[0],p.su[1],"","Risali nel cortile","",[p.pes[0]+2,p.pes[1],PI/2,"Castello di Peschici"]],
-		[p.giu[0],p.giu[1],"","Sali all'abbazia di Calena","calena",[0.0,3613.6,0.0,"Calena"]],
-		[34.6,2007.0,"","Torna a Calena","",[-4.0,3786.6,PI,"Piana di Calena"]],
-		[u[0],u[1],"pizzomunno","Entra nella foresta","umbra",[0.0,4203.6,0.0,"Foresta Umbra"]],
-		[0.0,2601.2,"","Scendi nella foresta","umbra",[0.0,4406.4,PI,"Foresta Umbra"]],
-		[33.6,-618.6,"" if g.ha("remo") else "pizzomunno","Sali sulla barca per le Tremiti","tremiti",[0.0,3002.6,0.0,"San Nicola"]],
-		[0.0,3000.9,"","Sali sulla barca per Peschici","",[37.0,-616.6,.6,"Baia di Peschici"]],
-		[-9.6,2784.0,"gargano","Scendi nelle cripte, verso gli ulivi","uliveto",[0.0,-74.6,0.0,D.focare[0].n]],
-		[0.0,-77.6,"","Prendi la strada del monte","monte",[-7.8,2784.0,PI/2,"Grotta dell'Arcangelo"] if b.get("gargano",false) else [0.0,2602.8,0.0,"Monte Sant'Angelo"]],
-		[0.0,266.0,"tarantata","Prendi la strada del Salento","otranto",[0.0,918.6,0.0,"Otranto"]],
-		[0.0,915.4,"","Torna alla scogliera","",[0.0,262.5,PI,"Scogliera del trabucco"]],
-		[13.2,2239.0,"pizzomunno","Sali sulla barca per le Tremiti","tremiti",[0.0,3002.6,0.0,"San Nicola"]],
-		[-6.4,3000.9,"pizzomunno","Sali sulla barca per Vieste","",[10.8,2238.4,-PI/2,"Spiaggia del Pizzomunno"]],
-		[0.0,3611.0,"","Scendi nella cripta","",[p.giu[0],p.giu[1]-1.6,PI,"Cripta di Calena"] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
-		[-4.0,3789.2,"","Prendi la strada di Vieste","vieste",[37.6,2007.0,PI/2,"Vieste"]],
-		[0.0,4201.4,"","Prendi la strada di Vieste","vieste",[u[0]+1.6,u[1]-1.2,2.2,"Spiaggia del Pizzomunno"] if b.get("pizzomunno",false) else [37.6,2007.0,PI/2,"Vieste"]],
-		[0.0,4409.0,"","Prendi la strada del monte","monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
-		[-54.0,4301.8,"","Prendi il tratturo per Calena","",[46.8,3777.4,PI,"Colle di Sant'Elia"]],
-		[47.0,3779.6,"","Prendi il tratturo per la foresta","",[-53.8,4304.4,0.0,"Foresta Umbra"]],
-		[12.4,3329.8,"diomede","Scendi alle barche","tremiti",[0.0,3004.6,PI,"Marina di San Nicola"]],
-		[54.6,-642.0,"pizzomunno","Sali sul sandalo per il lago di Varano","uria",[0.0,5405.4,0.0,"Riva di Varano"]],
-		[0.0,5403.4,"","Torna alla baia di Peschici","",[52.4,-641.0,-1.2,"Baia di Peschici"]],
-		[0.0,5580.0,"tauro","Riavvolgi il filo","",[2.6,5411.0,1.2,"Casa di Nunzia"]]]
+	return [[p.pes[0],p.pes[1],"dama",Lingua.t("Scendi nelle segrete"),"segrete",[p.su[0],p.su[1]+1.6,0.0,Lingua.t("Segrete del castello")]],
+		[p.su[0],p.su[1],"",Lingua.t("Risali nel cortile"),"",[p.pes[0]+2,p.pes[1],PI/2,Lingua.t("Castello di Peschici")]],
+		[p.giu[0],p.giu[1],"",Lingua.t("Sali all'abbazia di Calena"),"calena",[0.0,3613.6,0.0,"Calena"]],
+		[34.6,2007.0,"",Lingua.t("Torna a Calena"),"",[-4.0,3786.6,PI,Lingua.t("Piana di Calena")]],
+		[u[0],u[1],"pizzomunno",Lingua.t("Entra nella foresta"),"umbra",[0.0,4203.6,0.0,"Foresta Umbra"]],
+		[0.0,2601.2,"",Lingua.t("Scendi nella foresta"),"umbra",[0.0,4406.4,PI,"Foresta Umbra"]],
+		[33.6,-618.6,"" if g.ha("remo") else "pizzomunno",Lingua.t("Sali sulla barca per le Tremiti"),"tremiti",[0.0,3002.6,0.0,"San Nicola"]],
+		[0.0,3000.9,"",Lingua.t("Sali sulla barca per Peschici"),"",[37.0,-616.6,.6,Lingua.t("Baia di Peschici")]],
+		[-9.6,2784.0,"gargano",Lingua.t("Scendi nelle cripte, verso gli ulivi"),"uliveto",[0.0,-74.6,0.0,D.focare[0].n]],
+		[0.0,-77.6,"",Lingua.t("Prendi la strada del monte"),"monte",[-7.8,2784.0,PI/2,Lingua.t("Grotta dell'Arcangelo")] if b.get("gargano",false) else [0.0,2602.8,0.0,"Monte Sant'Angelo"]],
+		[0.0,266.0,"tarantata",Lingua.t("Prendi la strada del Salento"),"otranto",[0.0,918.6,0.0,"Otranto"]],
+		[0.0,915.4,"",Lingua.t("Torna alla scogliera"),"",[0.0,262.5,PI,Lingua.t("Scogliera del trabucco")]],
+		[13.2,2239.0,"pizzomunno",Lingua.t("Sali sulla barca per le Tremiti"),"tremiti",[0.0,3002.6,0.0,"San Nicola"]],
+		[-6.4,3000.9,"pizzomunno",Lingua.t("Sali sulla barca per Vieste"),"",[10.8,2238.4,-PI/2,Lingua.t("Spiaggia del Pizzomunno")]],
+		[0.0,3611.0,"",Lingua.t("Scendi nella cripta"),"",[p.giu[0],p.giu[1]-1.6,PI,Lingua.t("Cripta di Calena")] if b.get("dama",false) else [F.x,F.z-1.8,F.yaw,F.n]],
+		[-4.0,3789.2,"",Lingua.t("Prendi la strada di Vieste"),"vieste",[37.6,2007.0,PI/2,"Vieste"]],
+		[0.0,4201.4,"",Lingua.t("Prendi la strada di Vieste"),"vieste",[u[0]+1.6,u[1]-1.2,2.2,Lingua.t("Spiaggia del Pizzomunno")] if b.get("pizzomunno",false) else [37.6,2007.0,PI/2,"Vieste"]],
+		[0.0,4409.0,"",Lingua.t("Prendi la strada del monte"),"monte",[0.0,2602.8,0.0,"Monte Sant'Angelo"]],
+		[-54.0,4301.8,"",Lingua.t("Prendi il tratturo per Calena"),"",[46.8,3777.4,PI,Lingua.t("Colle di Sant'Elia")]],
+		[47.0,3779.6,"",Lingua.t("Prendi il tratturo per la foresta"),"",[-53.8,4304.4,0.0,"Foresta Umbra"]],
+		[12.4,3329.8,"diomede",Lingua.t("Scendi alle barche"),"tremiti",[0.0,3004.6,PI,Lingua.t("Marina di San Nicola")]],
+		[54.6,-642.0,"pizzomunno",Lingua.t("Sali sul sandalo per il lago di Varano"),"uria",[0.0,5405.4,0.0,Lingua.t("Riva di Varano")]],
+		[0.0,5403.4,"",Lingua.t("Torna alla baia di Peschici"),"",[52.4,-641.0,-1.2,Lingua.t("Baia di Peschici")]],
+		[0.0,5580.0,"tauro",Lingua.t("Riavvolgi il filo"),"",[2.6,5411.0,1.2,Lingua.t("Casa di Nunzia")]]]
 func guarda_barca(): # il remo ce l'ha Pizzomunno
-	g.sfx("v_berta",.9,-14); g.msg("La barca c'è, il remo no: se l'è preso il gigante che aspetta a Vieste. Dal largo, dove stanno le Tremiti, piange un neonato. Poi un altro.",9)
+	g.sfx("v_berta",.9,-14); g.msg(Lingua.t("La barca c'è, il remo no: se l'è preso il gigante che aspetta a Vieste. Dal largo, dove stanno le Tremiti, piange un neonato. Poi un altro."),9)
 # il gozzo sulla spiaggia del Pizzomunno, dalla parte del mare
 func _gozzo():
 	_scafo(15.6,2239,.4,g.T.quota(12.5,2239)-.25)
@@ -377,4 +377,4 @@ func parla(q):
 func saluta():
 	if is_instance_valid(chi) and chi and not chi.has_meta("seduto"): chi.an.fermo=&"Idle_FoldArms" if chi.tipo=="mena" else &"Idle"; chi.an.stacca(.4)
 	chi=null; g.torna(); g.salva()
-func lacrime(n:int): S().tears+=n; g.msg("%d lacrime."%n)
+func lacrime(n:int): S().tears+=n; g.msg(Lingua.t("%d lacrime.")%n)

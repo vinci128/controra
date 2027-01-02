@@ -36,4 +36,4 @@ static func voci_di(f:Dictionary)->Array:
 	var E:Dictionary=Terreno.gioco().effetti; var L:=[]
 	for k in f: L.append(["%s %s%d%s"%[E[k][0],"+" if f[k]>0 else "−",absi(int(f[k])),E[k][1]],f[k]*E[k][2]>0])
 	return L
-static func dillo(id:String)->String: var L:=voci(id); return ", ".join(L.map(func(q): return q[0])) if L else "Nessun effetto."
+static func dillo(id:String)->String: var L:=voci(id); return ", ".join(L.map(func(q): return q[0])) if L else Lingua.t("Nessun effetto.")

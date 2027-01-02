@@ -34,7 +34,7 @@ func lancia(bene:bool):
 		if g.T.dist(n.x,n.z)<.2: break
 		q=n
 	a=g.suolo(q); dur=maxf(.14,P.position.distance_to(a)/17.0); g.sfx("swing",1.7); g.vibra(.08,.3)
-	if not bene: g.consiglio("tiriteppola","Spago corto, trottola che traballa: tieni premuto finché non è tutto avvolto.")
+	if not bene: g.consiglio("tiriteppola",Lingua.t("Spago corto, trottola che traballa: tieni premuto finché non è tutto avvolto."))
 func strappa(): # lo spago la riporta, e chi sta in mezzo la prende
 	if st!="gira" and st!="cade": return
 	presi=[]; st="torna"; t=0; g.sfx("swing",1.3); g.sfx("dodge",1.4,-8); g.lampi.getta(pos+Vector3.UP*.2,12,Color(3,2.2,1),4,.4,4,.03)

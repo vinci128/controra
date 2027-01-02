@@ -68,11 +68,11 @@ func _trullo(k:int):
 func azione():
 	for e in L:
 		if C.d2(e.q.x,e.q.z)>2.0 or Gente.passi(C,e.q.id)>0: continue
-		return ["Accendi il cero",accendi.bind(e)] if e.q.k=="cero" else ["Raccogli "+e.q.act,prendi.bind(e)]
+		return [Lingua.t("Accendi il cero"),accendi.bind(e)] if e.q.k=="cero" else [Lingua.t("Raccogli ")+e.q.act,prendi.bind(e)]
 	return null
 func accendi(e):
 	Gente.avanza(C,e.q.id,1); _acceso(e); C.g.sfx("pick",.8); C.g.lampi.getta(e.n.position+Vector3(0,1.7,0),18,Color(3,1.7,.6),1.4,.8,-1.5,.03); C.g.salva(); var n:=Gente.ceri(C)
-	if n<3: C.g.msg("Il cero prende subito. %s"%("Ne mancano due." if n==1 else "Ne manca uno."),5); return
+	if n<3: C.g.msg(Lingua.t("Il cero prende subito. %s")%(Lingua.t("Ne mancano due.") if n==1 else Lingua.t("Ne manca uno.")),5); return
 	if not S().porte.has("torre"): S().porte.append("torre") # la porta che si apre un giorno solo
 	C.g.sfx("bell",.8,-6); C.g.salva(); C.g.quando_libero(1.6,Gente.vicenda.bind(C,"otto",Gente.dopo_otto.bind(C)))
 func prendi(e): e.n.visible=false; L.erase(e); Gente.avanza(C,e.q.id,1); C.g.sfx("bell" if e.q.id=="campanaccio" else "grind",.62,-6); C.g.hud.reliquia({n=e.q.n,m=e.q.m,e=e.q.e,svg=e.q.svg,id=e.q.id}); C.g.salva()

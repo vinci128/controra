@@ -2,7 +2,7 @@ class_name Terreno
 # Dove si cammina e a che altezza: griglie ricavate dal mondo, una per zona. dist>0 dentro il percorso.
 static var dati:Dictionary; static var zone:={}
 static func gioco()->Dictionary:
-	if dati.is_empty(): dati=JSON.parse_string(FileAccess.get_file_as_string("res://dati/gioco.json"))
+	if dati.is_empty(): dati=JSON.parse_string(FileAccess.get_file_as_string("res://dati/gioco.json")); Lingua.segna(dati)
 	return dati
 static func zona_di(z:float)->String: return "segrete" if z<-800 else "peschici" if z<-200 else "terra" if z<400 else "salento" if z<1600 else "vieste" if z<2500 else "monte" if z<2950 else "tremiti" if z<3500 else "calena" if z<4100 else "umbra" if z<5000 else "sogno" if z<5300 else "uria"
 static func di(n:String)->Terreno:

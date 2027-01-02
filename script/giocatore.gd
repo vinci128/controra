@@ -44,19 +44,19 @@ func prova_azione()->bool:
 		I.buf=""
 		if oil<1: # finito l'olio si mangia
 			if g.S.bag.get("frisella",0)>0: return _usa("frisella")
-			g.msg("Ampolle e friselle finite: colpisci i nemici per riempire un'ampolla."); return false
+			g.msg(Lingua.t("Ampolle e friselle finite: colpisci i nemici per riempire un'ampolla.")); return false
 		set_st("heal"); curato=false; an.azione([[0.0,&"Consume",.1],[.95,&"Consume",Pose.clip[&"Consume"].l*.85]],.15); return true
 	if b in ["pepe","sale","pietra"]:
 		I.buf=""; g.hud.tocco(b)
-		if g.S.bag.get(b,0)<1: g.msg({pepe="Niente peperoncino.",sale="Niente sale grosso.",pietra="Nessuna pietra della grotta."}[b]+" Si trovano per terra, e qualcuno li baratta."); return false
+		if g.S.bag.get(b,0)<1: g.msg({pepe=Lingua.t("Niente peperoncino."),sale=Lingua.t("Niente sale grosso."),pietra=Lingua.t("Nessuna pietra della grotta.")}[b]+Lingua.t(" Si trovano per terra, e qualcuno li baratta.")); return false
 		return _usa(b)
 	if b=="cambio": # l'altra lama, al volo
 		I.buf=""; g.hud.tocco(b)
-		if g.S.w2=="" or not g.S.lame.has(g.S.w2): g.msg("Hai una lama sola."); return false
+		if g.S.w2=="" or not g.S.lame.has(g.S.w2): g.msg(Lingua.t("Hai una lama sola.")); return false
 		set_st("cambio"); fatto=false; an.azione([[0.0,&"Sword_Regular_C",.0],[.16,&"Sword_Regular_C",.1],[.36,&"Sword_Idle",.1]],.08); g.sfx("dodge",1.5,-8); return true
 	if b=="art":
 		I.buf=""
-		if fab<100: g.msg("Arte non pronta: si carica colpendo."); return false
+		if fab<100: g.msg(Lingua.t("Arte non pronta: si carica colpendo.")); return false
 		fab-=100; gira(); atk(Mosse.G[g.S.w]); inv={saracena=0.0,ceppo=0.0,falce=0.0,coltello=.7}.get(g.S.w,.3); return true
 	if b=="light":
 		var q=g.vicino(3.2,func(e,_d): return (e.st=="groggy" or (e.ai=="idle" and not e.boss and absf(ang(e.yaw,e.verso(self)))>1.9)) and absf(ang(yaw,verso(e)))<1.6)
@@ -213,10 +213,10 @@ func subisci(e,dm:float,o:={}):
 		return "p"
 	if gu and not fury:
 		var v:=dm*.5; hp-=v; reg=minf(g.vita()-hp,reg+v); stm-=dm*.85*(.7 if g.ha("occhio") else 1.0)*g.per("guardia")+(42.0 if o.has("rompi") else 0.0); std=.8; g.sfx("block"); g.scuoti(.15); g.vibra(.1,.4); spingi(-sin(al)*.35,-cos(al)*.35); g.lampi.getta(pt,10,Color(3,1.4,.4),4,.4,8,.03); an.scossa=.35; an.scdir=PI/2
-		if stm<=0: stm=0; set_st("hit"); hl=1.05; an.azione([[0.0,&"Idle_Shield_Break",0.0,true],[.5,&"Idle_Shield_Break",.3],[1.05,&"Idle_Shield_Break",.35]],.05); g.msg("Guardia spezzata")
+		if stm<=0: stm=0; set_st("hit"); hl=1.05; an.azione([[0.0,&"Idle_Shield_Break",0.0,true],[.5,&"Idle_Shield_Break",.3],[1.05,&"Idle_Shield_Break",.35]],.05); g.msg(Lingua.t("Guardia spezzata"))
 	else:
 		ritmo=0; var forte:=dm>28; hp-=dm; reg=0; g.sfx("hurt"); g.fermo(.07); g.scuoti(.5); g.vibra(.2,.9); yaw=al; set_st("hit"); hl=.42; inv=.35; bagliore(Color(1,.12,.06),.8); g.schegge.getta(mid(),12,Color(.35,.01,.01),4,.5,9,.035); spingi(-sin(al)*.7,-cos(al)*.7); g.rosso=.9
 		var c:StringName=&"Hit_Knockback" if forte else [&"Hit_Chest",&"Hit_Head"][randi()%2]; an.azione([[0.0,c,.02,true],[.42,c,minf(.45,Pose.clip[c].l)]],.04)
-	if hp<=0 and not scampo and g.ha("pinnacolo"): scampo=true; hp=1; inv=1.5; bagliore(Color(1.2,1,.6),1.2); g.sfx("bell"); g.msg("Il pinnacolo ha retto al posto tuo. Fino al prossimo riposo non reggerà più.",5)
+	if hp<=0 and not scampo and g.ha("pinnacolo"): scampo=true; hp=1; inv=1.5; bagliore(Color(1.2,1,.6),1.2); g.sfx("bell"); g.msg(Lingua.t("Il pinnacolo ha retto al posto tuo. Fino al prossimo riposo non reggerà più."),5)
 	if hp<=0: hp=0; set_st("dead"); an.azione([[0.0,&"Death01",0.0],[Pose.clip[&"Death01"].l*.9,&"Death01",Pose.clip[&"Death01"].l]],.1); g.morte()
 	return ""

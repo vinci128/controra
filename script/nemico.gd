@@ -37,7 +37,7 @@ var gia:=""; var gian:=0; var giaT:=-9.0
 func previsto()->bool:
 	var P=g.P; var k:String="a" if P.a.has("art") else "h" if P.a.has("charge") else "l"; gian=gian+1 if k==gia and g.now-giaT<3.5 else 1; gia=k; giaT=g.now
 	if gian<(3 if k=="l" else 2): return false
-	gian=0; g.consiglio("prevede","«Questo l'ho già visto.» Se ripeti la stessa mossa si scansa: cambia."); return true
+	gian=0; g.consiglio("prevede",Lingua.t("«Questo l'ho già visto.» Se ripeti la stessa mossa si scansa: cambia.")); return true
 # il verso: ogni specie ha il suo, i boss usano quello della loro gente, piu' grave
 const VERSO={uriano=["galeotto",.8],stele=["pietra",.86],prelato=["frate",.66],pescecane=["elefante",.7],cavaliere=["pietra",.72],pizzomunno=["pietra",.6],leucasia=["sirena",.74],carceriere=["galeotto",.62],dragut=["schermidore",.74],rotari=["pietra",.66],orco=["bandista",.62],serpe=["sirena",.62],almissa=["pescatore",.72],cavalletta=["berta",1.6],locusta=["berta",.66],masnadiero=["galeotto",1.06],carbonaio=["pietra",.7],pellegrino=["frate",1.12],longobardo=["galeotto",.8],gargano=["bandista",.72],paladino=["schermidore",.8],decollato=["galeotto",.66],diomede=["schermidore",.6],doppio=["schermidore",.9],scazzamurill=["folletto",1.0],calcante=["frate",.7]}
 const TRE=["leucasia","scazzamurill"] # tre fasi
@@ -57,7 +57,7 @@ func ferisci(dm:float,s:float,big:bool,hv:bool,lieve:=false): # lieve: punge sen
 	if st=="guard" and absf(ang(yaw,verso(P)))<1.5:
 		if hv: barcolla(); cd=1.1; s*=1.6; suona("stag")
 		elif P.a and P.st=="atk" and g.S.w=="ceppo": suona("block")
-		else: dm*=.15; s*=.4; suona("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para","Sta parando: spezza la guardia con un Forte, o passagli alle spalle.")
+		else: dm*=.15; s*=.4; suona("block"); g.lampi.getta(mid(1.2)+Vector3(sin(yaw),0,cos(yaw))*.5,9,Color(3,1.6,.6),4,.4,8,.03); g.consiglio("para",Lingua.t("Sta parando: spezza la guardia con un Forte, o passagli alle spalle."))
 	if not boss and g.grado_di(tipo)==4: dm*=1.05
 	hp-=dm; num=(num if show>0 else 0.0)+dm; show=3; bagliore(Color(1,.8,.6),.5); allerta()
 	var m:=mid(1.15).lerp(P.mid(1.15),.25); var sch:Color=Color(.72,.66,.54) if Corpo.B[tipo].has("pietra") else Color(.5,.36,.22) if tipo in ["contadino","galeotto","pellegrino"] else Color(.3,.02,.02) if tipo in ["schermidore","tarantata"] else Color(.25,.45,.5) if tipo in ["sirena","leucasia","pescatore"] else Color(.5,.45,.4)
@@ -67,7 +67,7 @@ func ferisci(dm:float,s:float,big:bool,hv:bool,lieve:=false): # lieve: punge sen
 	if not (P.a and P.a.has("art")): P.fab=minf(300,P.fab+dm*.62*(1.15 if g.ha("nastro") else 1.0)*g.per("arte"))
 	if P.oil<1:
 		P.oilc+=dm*.5
-		if P.oilc>=100: P.oilc=0; P.oil=1; g.sfx("heal"); g.msg("Un'ampolla si è riempita d'olio.")
+		if P.oilc>=100: P.oilc=0; P.oil=1; g.sfx("heal"); g.msg(Lingua.t("Un'ampolla si è riempita d'olio."))
 	if hp<=0: muori(); return
 	if st=="groggy" or st=="phase": return
 	if rdy>0 and big: ginocchio(); return
@@ -77,9 +77,9 @@ func barcolla(): set_st("hit"); var c:StringName=[&"Hit_Chest",&"Hit_Head"][rand
 func stordisci(v:float):
 	if st=="groggy" or rdy>0: return
 	sg+=v; sgt=4
-	if sg>=d.stag: sg=d.stag; rdy=9; suona("charge"); g.consiglio("pronto","La barra lampeggia: colpiscilo con un Forte caricato (tieni premuto) o un'Arte.")
+	if sg>=d.stag: sg=d.stag; rdy=9; suona("charge"); g.consiglio("pronto",Lingua.t("La barra lampeggia: colpiscilo con un Forte caricato (tieni premuto) o un'Arte."))
 func ginocchio():
-	set_st("groggy"); sg=0; rdy=0; show=4; an.azione([[0.0,&"Hit_Knockback",.05,true],[.35,&"Hit_Knockback",.35],[.9,&"LayToIdle",.95],[4.2,&"LayToIdle",1.02],[4.6,&"LayToIdle",1.5]],.05); suona("stag"); g.fermo(.14); g.scuoti(.5); g.lampi.getta(mid(1.3),20,Color(3,2.6,1.6),7,.6,9,.03); g.consiglio("gin","È in ginocchio: avvicinati e premi Colpo per il colpo fatale.")
+	set_st("groggy"); sg=0; rdy=0; show=4; an.azione([[0.0,&"Hit_Knockback",.05,true],[.35,&"Hit_Knockback",.35],[.9,&"LayToIdle",.95],[4.2,&"LayToIdle",1.02],[4.6,&"LayToIdle",1.5]],.05); suona("stag"); g.fermo(.14); g.scuoti(.5); g.lampi.getta(mid(1.3),20,Color(3,2.6,1.6),7,.6,9,.03); g.consiglio("gin",Lingua.t("È in ginocchio: avvicinati e premi Colpo per il colpo fatale."))
 func emergi():
 	if sotto: sotto=false; vis.visible=true
 func muori():
@@ -118,7 +118,7 @@ func attacca(A,vel:=1.0):
 	mem.push_front(A); mem.resize(mini(mem.size(),4)); g.ult=g.now; tf=null; avv=-1; atk(A,vel)
 	if A.has("fury") or randf()<(.35 if boss else .5): verso_suo(randf_range(1.0,1.15),-10)
 	if A.hits[0].has("cav"): gal=false
-	if A.has("fury"): suona("fury"); g.consiglio("furia","Bagliore rosso: solo la parata perfetta lo ferma. Oppure allontanati.")
+	if A.has("fury"): suona("fury"); g.consiglio("furia",Lingua.t("Bagliore rosso: solo la parata perfetta lo ferma. Oppure allontanati."))
 # cio' che succede durante la mossa: il canto che tira, il tuffo che sparisce e riemerge
 func durante(A,dd:float,al:float,dt:float):
 	var P=g.P
@@ -197,7 +197,7 @@ func regole(dt:float):
 				var o:={fury=A.has("fury")}
 				if h.has("rompi"): o.rompi=1
 				var h0:float=P.hp; P.subisci(self,dm,o)
-				if h.has("olio") and P.hp<h0 and P.oil>0: P.oil-=1; hp=minf(mx,hp+mx*.06); g.sfx("heal",.7); g.lampi.getta(P.mid(.9),14,Color(2.4,1.8,.5),3,.7,2,.03); g.msg("La Serpe ti ha bevuto un'ampolla.")
+				if h.has("olio") and P.hp<h0 and P.oil>0: P.oil-=1; hp=minf(mx,hp+mx*.06); g.sfx("heal",.7); g.lampi.getta(P.mid(.9),14,Color(2.4,1.8,.5),3,.7,2,.03); g.msg(Lingua.t("La Serpe ti ha bevuto un'ampolla."))
 			if st!="atk": break
 		if st=="atk" and t>=A.dur:
 			emergi(); libero(.25); cd=randf_range(d.cd[0],d.cd[1])/vel*(.8 if f3 else 1.0)/(1+.12*mini(2,g.S.ng)); side=1.0 if randf()<.5 else -1.0

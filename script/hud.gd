@@ -14,7 +14,7 @@ func _l(f:Font,s:int,p:Vector2)->Label:
 	var l:=Label.new(); l.add_theme_font_override("font",f); l.add_theme_font_size_override("font_size",s); l.add_theme_color_override("font_color",CH); l.add_theme_color_override("font_shadow_color",Color(0,0,0,.8)); l.add_theme_constant_override("shadow_offset_y",2); l.add_theme_constant_override("shadow_outline_size",6); l.horizontal_alignment=1; l.anchor_left=.18; l.anchor_right=.82; l.anchor_top=p.y; l.anchor_bottom=p.y; l.autowrap_mode=3; l.modulate.a=0; l.mouse_filter=2; add_child(l); return l
 func messaggio(t:String,s:float): m.text=t; mT=s
 func banner(t:String,s:=3.0): b.text=t; bT=s
-func pagina(t:String): pag.text="%s\n%s per leggere"%[t,g.lab("diario")]; pagT=6
+func pagina(t:String): pag.text=Lingua.t("%s\n%s per leggere")%[t,g.lab("diario")]; pagT=6
 func reliquia(r:Dictionary):
 	for n in rq.get_children(): n.queue_free()
 	var h:=HBoxContainer.new(); h.add_theme_constant_override("separation",16); rq.add_child(h); var i:=TextureRect.new(); i.texture=Icone.di(r.id) if r.has("id") else Cose.icona(r.svg); i.custom_minimum_size=Vector2(84,84); i.expand_mode=1; i.stretch_mode=5; i.size_flags_vertical=0; h.add_child(i); var v:=VBoxContainer.new(); v.size_flags_horizontal=3; h.add_child(v)
@@ -50,11 +50,11 @@ func _croce(S:Vector2):
 	if g.ha("strummolo"):
 		var on:bool=g.ST.pronto(); var c:=o+Vector2(l*2.35,l*.62); _casella(c,l+6,u,"lancio"); d.draw_texture_rect(Icone.di("strummolo"),Rect2(c-Vector2.ONE*l*.44,Vector2.ONE*l*.88),false,Color(1,1,1,u) if on else Color(.5,.45,.45,.6*u))
 		if P.st=="fila": d.draw_arc(c,l/2+4,-PI/2,-PI/2+TAU*minf(1,P.t/.6),36,ORO if P.t>.6 else CH,4,true)
-		var t:String=g.lab("lancio")+("" if on else ": richiama"); scritta(c+Vector2(-60,l/2+20),t,17,F,1,120,Color(CH,u))
+		var t:String=g.lab("lancio")+("" if on else Lingua.t(": richiama")); scritta(c+Vector2(-60,l/2+20),t,17,F,1,120,Color(CH,u))
 func _process(dt):
 	if g==null or g.P==null: return
 	var gi:bool=g.modo=="gioco"; if g.modo!="pausa": mT-=dt; bT-=dt; pagT-=dt; rqT-=dt
-	var ve:bool=gi or g.modo=="fuoco"; m.modulate.a=move_toward(m.modulate.a,1.0 if mT>0 and ve else 0.0,dt*4); b.modulate.a=move_toward(b.modulate.a,1.0 if bT>0 and ve else 0.0,dt*1.8); pag.modulate.a=move_toward(pag.modulate.a,1.0 if pagT>0 and gi else 0.0,dt*3); rq.visible=rqT>0 and gi; rq.size.y=0; fps.text="%d fotogrammi al secondo"%Engine.get_frames_per_second() if Salva.O.fps else ""
+	var ve:bool=gi or g.modo=="fuoco"; m.modulate.a=move_toward(m.modulate.a,1.0 if mT>0 and ve else 0.0,dt*4); b.modulate.a=move_toward(b.modulate.a,1.0 if bT>0 and ve else 0.0,dt*1.8); pag.modulate.a=move_toward(pag.modulate.a,1.0 if pagT>0 and gi else 0.0,dt*3); rq.visible=rqT>0 and gi; rq.size.y=0; fps.text=Lingua.t("%d fotogrammi al secondo")%Engine.get_frames_per_second() if Salva.O.fps else ""
 	if g.S and gi:
 		vivo=maxf(0,vivo-dt) if g.in_pace() else maxf(vivo,1.5)
 		hpv+=(g.P.hp/g.vita()-hpv)*(1-exp(-dt*3))
@@ -62,7 +62,7 @@ func _process(dt):
 		if bb: bv+=(bb.hp/bb.mx-bv)*(1-exp(-dt*3))
 		else: bv=1
 func barra(r:Rect2,u:float,c:Color,u2:=0.0,c2:=Color.WHITE): d.draw_rect(r.grow(2),Color(.05,.02,.05,.75)); d.draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(u2,0,1),r.size.y)),c2); d.draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(u,0,1),r.size.y)),c); d.draw_rect(Rect2(r.position,Vector2(r.size.x*clampf(u,0,1),r.size.y*.35)),c.lightened(.25))
-func scritta(p:Vector2,t:String,s:int,f:Font,al:=0,w:=-1.0,c:=CH): d.draw_string_outline(f,p,t,al,w,s,6,Color(0,0,0,.65)); d.draw_string(f,p,t,al,w,s,c)
+func scritta(p:Vector2,t:String,s:int,f:Font,al:=0,w:=-1.0,c:=CH): t=Lingua.t(t); d.draw_string_outline(f,p,t,al,w,s,6,Color(0,0,0,.65)); d.draw_string(f,p,t,al,w,s,c)
 func disegna():
 	if g==null or g.P==null: return
 	var S:=d.size; d.draw_texture_rect(vig,Rect2(Vector2.ZERO,S),false,Color(1,1,1,.86+.14*g.aria.respiro()))
@@ -103,8 +103,8 @@ func _gioco(S:Vector2):
 	if fr>0: var o:=Vector2(42+(((no-1)%10)+1)*31+8,104+((no-1)/10)*38); d.draw_texture_rect(Icone.di("frisella"),Rect2(o-Vector2(18,18),Vector2(36,36)),false,Color.WHITE if P.oil<1 else Color(.8,.76,.74,.8)); scritta(o+Vector2(14,12),str(fr),18,FB)
 	var y:=134+((no-1)/10)*38; _croce(S)
 	var at:=[]
-	if P.unto>g.now: at.append("Olio masciaro %d s"%ceili(P.unto-g.now))
-	if g.S.npc.get("peso",0)==1: at.append("Peso sul petto: meno fiato")
+	if P.unto>g.now: at.append(Lingua.t("Olio masciaro %d s")%ceili(P.unto-g.now))
+	if g.S.npc.get("peso",0)==1: at.append(Lingua.t("Peso sul petto: meno fiato"))
 	if at: scritta(Vector2(28,y+16),"   ".join(at),20,F,0,-1,ORO)
 	scritta(Vector2(S.x-328,44),str(g.S.tears),30,FB,2,262); d.draw_circle(Vector2(S.x-44,37),7,Color(.6,.88,1)); d.draw_colored_polygon(PackedVector2Array([Vector2(S.x-51,34),Vector2(S.x-44,18),Vector2(S.x-37,34)]),Color(.6,.88,1))
 	for e in g.E:

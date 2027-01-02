@@ -2,7 +2,7 @@
 # prova.sh <nome> [variante]: lancia una prova su uno schermo virtuale, con una cartella dati a parte.
 # "tempo" in testa a ogni prova e' il limite in secondi, non la durata. Le foto e il registro restano in /tmp/controra-prove/<nome>. Esce con errore se qualcosa non va.
 Q=$(cd "$(dirname "$0")" && pwd); R=$(cd "$Q/../.." && pwd); G=$R/strumenti/motore/godot
-U=${TMPDIR:-/tmp}/controra-prove/$1${2:+-$2}; rm -rf "$U"; mkdir -p "$U"; export CONTRORA_DATI=$U CONTRORA_PROVA=1 USCITA=$U VARIANTE=$2
+U=${TMPDIR:-/tmp}/controra-prove/$1${2:+-$2}; rm -rf "$U"; mkdir -p "$U"; export CONTRORA_LINGUA=${CONTRORA_LINGUA:-it} CONTRORA_DATI=$U CONTRORA_PROVA=1 USCITA=$U VARIANTE=$2
 if grep -q "^# senza schermo" "$Q/$1.gd"; then nice timeout -k 2 90 "$G" --headless --path "$R" -s "$Q/$1.gd" >"$U/registro.txt" 2>&1
 else
 	S=$(sed -n 's/^# tempo //p' "$Q/$1.gd"); N=controra-$$

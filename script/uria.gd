@@ -29,19 +29,19 @@ func _campana(i:int):
 	cam.append({n=n,b=b,l=l,t=-9.0})
 func azione():
 	if g.zona!="uria" or not g.in_pace(): return null
-	for i in cam.size(): if C.d2(CAMPANE[i][0],CAMPANE[i][1])<2.3 and C.S().npc.get("uria_%d"%i,0)==0: return ["Suona la campana",suona.bind(i)]
+	for i in cam.size(): if C.d2(CAMPANE[i][0],CAMPANE[i][1])<2.3 and C.S().npc.get("uria_%d"%i,0)==0: return [Lingua.t("Suona la campana"),suona.bind(i)]
 	return null
 func suona(i:int):
 	var s=C.S(); s.npc["uria_%d"%i]=1; var c=cam[i]; c.t=g.now; if c.l: c.l.queue_free(); c.l=null
 	g.sfx("bell",TONO[i],2); g.X.onda(c.n.position,7,Color(.5,1.3,1.1)); g.scuoti(.25); var n:=suonate()
 	g.poi(1.3,g.sfx.bind("bell",TONO[i]*.5,-8)); g.lampi.getta(c.n.position+Vector3.UP*2,40,Color(.7,1.7,1.6),3,1.6,2.5,.04)
 	for e in g.E: if e.st!="dead" and g.P.dist(e)<14 and not e.mini: e.barcolla()
-	if n<3: g.msg(["","Il suono sale piano, come una bolla. Da un'altra parte della città una campana risponde da sola.","Due. I pesci si sono voltati tutti dalla stessa parte. Ne manca una."][n],6)
+	if n<3: g.msg(["",Lingua.t("Il suono sale piano, come una bolla. Da un'altra parte della città una campana risponde da sola."),Lingua.t("Due. I pesci si sono voltati tutti dalla stessa parte. Ne manca una.")][n],6)
 	else: g.poi(2.4,_apri)
 	g.salva()
 func _apri():
 	var s=C.S(); if not s.porte.has("uria"): s.porte.append("uria")
-	g.T.cancello(20,false); g.sfx("grind",.45,0); g.scuoti(.5); g.sfx("v_tauro",.9,-6); g.salva(); g.msg("Tre campane. In fondo al foro il cancello del re si apre, e qualcosa, là dietro, muggisce.",7)
+	g.T.cancello(20,false); g.sfx("grind",.45,0); g.scuoti(.5); g.sfx("v_tauro",.9,-6); g.salva(); g.msg(Lingua.t("Tre campane. In fondo al foro il cancello del re si apre, e qualcosa, là dietro, muggisce."),7)
 	for p in C.por: if p.q.id=="uria": C._gira(p)
 # ---- acqua ----
 func _pesci():
@@ -60,5 +60,5 @@ func disegna(dt:float):
 	if absf(u-dentro)<.002: return
 	var a:Environment=g.amb; var f:Dictionary=L.fuori; a.fog_density=lerpf(L.nebbia[3],f.nebbia[3],u); a.fog_light_color=Aria.col(L.nebbia).lerp(Aria.col(f.nebbia),u); a.volumetric_fog_density=lerpf(L.fumo[3],f.fumo[3],u); a.volumetric_fog_albedo=Aria.col(L.fumo).lerp(Aria.col(f.fumo),u); a.ambient_light_color=Aria.col(L.amb).lerp(Aria.col(f.amb),u); a.ambient_light_energy=lerpf(L.amb[3],f.amb[3],u); g.soleN.light_color=Aria.col(L.sole).lerp(Aria.col(f.sole),u); a.tonemap_exposure=lerpf(L.esp,f.esp,u)
 	var c:int=1 if u>.5 else 0
-	if ce>=0 and c!=ce: g.sfx("v_acqua",1.0,-7); g.lampi.getta(g.P.mid(1.2),40,Color(.7,1.6,1.6),2.4,1.1,2.4 if c==0 else -4.0,.04); if c==0: g.consiglio("uria","Si respira. Nel sogno di chi è affogato l'acqua pesa, ma non entra.")
+	if ce>=0 and c!=ce: g.sfx("v_acqua",1.0,-7); g.lampi.getta(g.P.mid(1.2),40,Color(.7,1.6,1.6),2.4,1.1,2.4 if c==0 else -4.0,.04); if c==0: g.consiglio("uria",Lingua.t("Si respira. Nel sogno di chi è affogato l'acqua pesa, ma non entra."))
 	ce=c; dentro=u

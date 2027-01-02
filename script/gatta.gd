@@ -37,7 +37,7 @@ func crea(c,q:Dictionary):
 func regole(dt:float):
 	var P=g.P; var d:float=C.d2(position.x,position.z); t+=dt; ultima=position
 	if st=="seduta" and not ferma and d<5.5 and P.st!="dead":
-		st="corsa"; t=0; sed.visible=false; cor.visible=true; dir=Vector2(position.x-P.position.x,position.z-P.position.z).normalized(); g.S.npc["gatta_"+id]=1; g.sfx("v_gatta",1,-4,position); g.msg("Una gatta nera ti stava guardando.")
+		st="corsa"; t=0; sed.visible=false; cor.visible=true; dir=Vector2(position.x-P.position.x,position.z-P.position.z).normalized(); g.S.npc["gatta_"+id]=1; g.sfx("v_gatta",1,-4,position); g.msg(Lingua.t("Una gatta nera ti stava guardando."))
 	if st=="corsa":
 		var q:Vector3=g.T.muovi(position,Vector3(dir.x,0,dir.y)*7*dt,.2); var v:=Vector2(q.x-position.x,q.z-position.z)
 		if v.length()>.001: yaw=lerp_angle(yaw,atan2(v.x,v.y),1-exp(-dt*14))

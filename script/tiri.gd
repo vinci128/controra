@@ -156,7 +156,7 @@ func galleria(dt:float):
 	var z0:=-1101.5; var z1:=-1031.0; var z:float=g.P.position.z
 	if g.zona!="segrete" or g.P.st in ["dead","rest"] or z<z0 or z>z1: galT=1.2; return
 	galT-=dt; if galT>0: return
-	galT=8.6; if not gal_detto: gal_detto=true; g.msg("La terra trema: riparati in una nicchia!",4)
+	galT=8.6; if not gal_detto: gal_detto=true; g.msg(Lingua.t("La terra trema: riparati in una nicchia!"),4)
 	for k in 2:
 		var n:=Node3D.new(); add_child(n); var m:=MeshInstance3D.new(); m.mesh=cavallo(); n.add_child(m); n.visible=false; n.rotation.y=PI; n.position=Vector3(0,-9,z1+2+k*3.6); var r:=corsia(0,(z0+z1)/2,0,(z1-z0) if k==0 else .01,3.2)
 		L.append({k="cav",n=n,m=m,y0=-9.0,r=r,v=Vector3(0,0,-17),w=2.3,l=(z1+2+k*3.6-z0)/17,dm=34.0,e=null,rg=1.9,preso=false,on=false})
@@ -169,7 +169,7 @@ func _freccia(s,pos:Vector3):
 	if s.own: return
 	var fuori:bool=not g.T.dentro(pos.x,pos.z)
 	if not s.torna and (s.l<2.1 or fuori or pos.y<g.T.quota(pos.x,pos.z)+.2):
-		s.torna=true; s.l=2.4; s.v=(g.P.position+Vector3.UP*1.1-pos).normalized()*14.0; g.sfx("perfect",.6,-8,pos); g.lampi.getta(pos,10,Color(1.4,3,.8),2,.4,0,.03); g.consiglio("freccia","La freccia torna indietro. Parala, o fatti trovare con Gargano in mezzo.")
+		s.torna=true; s.l=2.4; s.v=(g.P.position+Vector3.UP*1.1-pos).normalized()*14.0; g.sfx("perfect",.6,-8,pos); g.lampi.getta(pos,10,Color(1.4,3,.8),2,.4,0,.03); g.consiglio("freccia",Lingua.t("La freccia torna indietro. Parala, o fatti trovare con Gargano in mezzo."))
 	elif s.torna and fuori and s.l<2.1: s.l=0
 	elif s.torna and s.e.st!="dead" and Vector2(pos.x-s.e.position.x,pos.z-s.e.position.z).length()<.95: s.l=0; s.e.ferisci(s.e.mx*.03,45,false,false); g.sfx("hit",1,0,pos)
 func passo(dt:float):
